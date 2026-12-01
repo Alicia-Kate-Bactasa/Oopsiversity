@@ -6,7 +6,8 @@
  *
  * TODO CHECKLIST:
  * - [ ] Set TargetScenePath and TargetSpawnName per instance in each map scene.
- * - [ ] Choose RequiresInteract (press E) vs. walk-in trigger via BodyEntered.
+ * - [x] Choose RequiresInteract (press E) vs. walk-in trigger via BodyEntered.
+ * - [x] Validate TargetScenePath and call GameManager.ChangeMap().
  * - [ ] Block Portal entry unless the violation loophole passes (coordinate with Member 1 & 3).
  *
  * DEPENDENCIES / HANDOFFS:
@@ -32,7 +33,8 @@ public partial class SceneTransition : Area2D, IInteractable
 
     public override void _Ready()
     {
-        // TODO: [Member 4] If !RequiresInteract, connect BodyEntered -> Travel() when body is Player.
+        if (!RequiresInteract)
+            BodyEntered += OnBodyEntered;
     }
 
     public string GetPrompt() => PromptText;
@@ -41,9 +43,20 @@ public partial class SceneTransition : Area2D, IInteractable
 
     public void Interact(Player player) => Travel();
 
+    private void OnBodyEntered(Node2D body)
+    {
+        if (body is Player)
+            Travel();
+    }
+
     private void Travel()
     {
-        // TODO: [Member 4] Validate TargetScenePath, then:
-        //       GetNode<GameManager>("/root/GameManager").ChangeMap(TargetScenePath, TargetSpawnName);
+        if (string.IsNullOrEmpty(TargetScenePath) || !ResourceLoader.Exists(TargetScenePath))
+        {
+            GD.PushWarning($"{Name}: TargetScenePath '{TargetScenePath}' is empty or missing; set it in the Inspector.");
+            return;
+        }
+
+        GetNode<GameManager>("/root/GameManager").ChangeMap(TargetScenePath, TargetSpawnName);
     }
 }

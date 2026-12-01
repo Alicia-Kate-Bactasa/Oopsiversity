@@ -5,9 +5,10 @@
  * PURPOSE: Root script of every map scene. On _Ready() it moves the Player to SpawnPoints/{GameManager.NextSpawnName}.
  *
  * TODO CHECKLIST:
- * - [ ] Look up SpawnPoints/<NextSpawnName> (Marker2D); fall back to SpawnPoints/Default.
- * - [ ] Set the Player's GlobalPosition and reset its Camera2D smoothing so it doesn't slide in.
- * - [ ] Set Camera2D limits from the Floor TileMapLayer's used rect.
+ * - [x] Look up SpawnPoints/<NextSpawnName> (Marker2D); fall back to SpawnPoints/Default.
+ * - [x] Set the Player's GlobalPosition and reset its Camera2D smoothing so it doesn't slide in.
+ * - [x] Set Camera2D limits from the Floor TileMapLayer's used rect.
+ * - [ ] Show MapDisplayName on the HUD (coordinate with Member 3 / HudController).
  *
  * DEPENDENCIES / HANDOFFS:
  * - Connects to: GameManager.NextSpawnName, SceneTransition.cs (sets it), Player.cs, map .tscn files (SpawnPoints node).
@@ -20,16 +21,53 @@ namespace OOPsiversity.World;
 
 public partial class MapController : Node2D
 {
-    // TODO: [Member 4] Readable map name for the HUD, e.g. "Bunzel 1F".
+    /// <summary>Readable map name for the HUD, e.g. "Bunzel 1F".</summary>
     [Export] public string MapDisplayName { get; set; } = "";
 
     [Export] public NodePath PlayerPath { get; set; } = "YSort/Player";
 
+    [Export] public NodePath FloorLayerPath { get; set; } = "TileLayers/Floor";
+
     public override void _Ready()
     {
         var gameManager = GetNode<GameManager>("/root/GameManager");
-        // TODO: [Member 4] var spawn = GetNodeOrNull<Marker2D>($"SpawnPoints/{gameManager.NextSpawnName}")
-        //       ?? GetNode<Marker2D>("SpawnPoints/Default");
-        //       GetNode<Player>(PlayerPath).GlobalPosition = spawn.GlobalPosition;
+        var player = GetNode<Player>(PlayerPath);
+
+        var spawn = GetNodeOrNull<Marker2D>($"SpawnPoints/{gameManager.NextSpawnName}");
+        if (spawn == null)
+        {
+            GD.PushWarning($"{Name}: spawn point '{gameManager.NextSpawnName}' not found, using 'Default'.");
+            spawn = GetNode<Marker2D>("SpawnPoints/Default");
+        }
+
+        player.GlobalPosition = spawn.GlobalPosition;
+
+        var camera = player.GetNodeOrNull<Camera2D>("Camera2D");
+        if (camera != null)
+        {
+            ApplyCameraLimits(camera);
+            camera.ResetSmoothing();
+        }
+    }
+
+    /// <summary>Clamps the camera to the painted Floor area. Does nothing if no floor tiles are painted yet.</summary>
+    private void ApplyCameraLimits(Camera2D camera)
+    {
+        var floor = GetNodeOrNull<TileMapLayer>(FloorLayerPath);
+        if (floor?.TileSet == null)
+            return;
+
+        Rect2I usedCells = floor.GetUsedRect();
+        if (usedCells.Size == Vector2I.Zero)
+            return;
+
+        Vector2I tileSize = floor.TileSet.TileSize;
+        Vector2 topLeft = floor.ToGlobal(usedCells.Position * tileSize);
+        Vector2 bottomRight = floor.ToGlobal(usedCells.End * tileSize);
+
+        camera.LimitLeft = Mathf.FloorToInt(topLeft.X);
+        camera.LimitTop = Mathf.FloorToInt(topLeft.Y);
+        camera.LimitRight = Mathf.CeilToInt(bottomRight.X);
+        camera.LimitBottom = Mathf.CeilToInt(bottomRight.Y);
     }
 }
