@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+
+[sub_resource type="RectangleShape2D" id="trigger_box"]
+size = Vector2(16, 16)
+
+[node name="TaskItem" type="Area2D"]
+collision_layer = 16
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("trigger_box")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]

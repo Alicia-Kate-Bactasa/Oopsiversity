@@ -14,3 +14,6 @@ obj/
 .DS_Store
 Thumbs.db
 *.swp
+
+# Exports
+exports/

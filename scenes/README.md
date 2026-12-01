@@ -1,0 +1,63 @@
+# scenes/
+
+## Naming
+- Scenes are **snake_case** `.tscn`: `bunzel_1f.tscn`, `scene_transition.tscn`.
+- Node names inside scenes are **PascalCase**: `SpawnPoints`, `FromStairs1F`.
+- Scripts are **PascalCase** `.cs` in `scripts/<Folder>/`, namespace `OOPsiversity.<Folder>`.
+
+## Sizes
+- Viewport 320×180. Tiles 16×16. Characters and furniture 32×32 with a **12×6 foot hitbox** at the sprite's feet (sprite `offset = (0, -13)`).
+- Everything that moves or can be walked behind goes under a `y_sort_enabled` node.
+
+## Required Map Scene Tree
+All 3 maps (`maps/outside_street.tscn`, `maps/bunzel_1f.tscn`, `maps/bunzel_2f.tscn`) **must** use this hierarchy. `MapController.cs` and the other scripts look nodes up by these names.
+
+```
+<MapRoot> (Node2D)                 MapController.cs  (MapDisplayName export)
+├── TileLayers (Node2D)
+│   ├── Floor  (TileMapLayer)      campus_tileset.tres
+│   ├── Walls  (TileMapLayer)      campus_tileset.tres, Physics Layer 0 collision
+│   └── Decor  (TileMapLayer)      campus_tileset.tres, no collision
+├── YSort (Node2D, y_sort_enabled)
+│   ├── Player   (player.tscn instance)   <- MapController.PlayerPath = "YSort/Player"
+│   ├── Guards   (Node2D, y_sort)  guard.tscn instances (group "guards")
+│   ├── Npcs     (Node2D, y_sort)  npc.tscn instances
+│   └── Props    (Node2D, y_sort)  32×32 furniture with foot hitboxes
+├── Interactables (Node2D)         task_item, hint_paper, distraction, backpack_pickup, exit_gate
+├── Transitions   (Node2D)         scene_transition.tscn instances (portals, stairs)
+├── SpawnPoints   (Node2D)         Marker2D children; "Default" is required
+├── Events (Node)                  SideEventManager.cs (2F also has ProctorEvent child)
+└── Hud (hud.tscn instance)
+```
+
+### Spawn point names
+A `SceneTransition`'s `TargetSpawnName` must match a Marker2D under `SpawnPoints/` in its target map.
+
+| Map | Spawn points |
+|---|---|
+| outside_street | `Default`, `FromPortal1`, `FromPortal2` |
+| bunzel_1f | `Default`, `FromPortal1`, `FromPortal2`, `FromStairs2F` |
+| bunzel_2f | `Default`, `FromStairs1F` |
+
+### Map contents
+- **outside_street**: safe street, Siomai ni Ki, Outdoor Canteen, Portals 1 & 2 (Portal guards).
+- **bunzel_1f**: Lobby, Lockers, Library, Org Booth, Lost & Found, Stairs.
+- **bunzel_2f**: Classrooms (LB286), DCISM Faculty, Stairs.
+
+## Other scenes
+| Scene | Root | Script |
+|---|---|---|
+| `main.tscn` | Node | none (instances title_screen; set as main scene) |
+| `entities/player.tscn` | CharacterBody2D | Player.cs (+ NoiseEmitter, InventorySystem, Abilities/*) |
+| `entities/guard.tscn` | CharacterBody2D | Guard.cs (+ VisionCone with SightRay) |
+| `entities/decoy.tscn` | Node2D | **none yet** (spawned by DecoyAbility) |
+| `entities/npc.tscn` | Area2D | FavorNpc.cs |
+| `interactables/scene_transition.tscn` | Area2D | SceneTransition.cs |
+| `interactables/exit_gate.tscn` | Area2D | ExitGate.cs |
+| `interactables/task_item.tscn` | Area2D | **none yet** (needs a pickup script) |
+| `interactables/backpack_pickup.tscn` | Area2D | **none yet** (calls InventorySystem.UnlockBag) |
+| `interactables/hint_paper.tscn` | Area2D | HintPaper.cs |
+| `interactables/distraction.tscn` | Area2D | Distraction.cs |
+| `ui/*.tscn` | Control / CanvasLayer | TitleScreen, RunSetupMenu, HudController, DialogueBox, ReportCard (pause_menu & game_over have none yet) |
+
+Interactable scenes are Area2D roots on layer 5 (`interactables`) so the Player's `InteractArea` can find them and cast them to `IInteractable`.

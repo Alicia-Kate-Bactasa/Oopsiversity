@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Entities/Guard.cs" id="1_script"]
+[ext_resource type="Script" path="res://scripts/Entities/VisionCone.cs" id="2_vision"]
+
+[sub_resource type="RectangleShape2D" id="foot_box"]
+size = Vector2(12, 6)
+
+[node name="Guard" type="CharacterBody2D" groups=["guards"]]
+collision_layer = 4
+collision_mask = 1
+motion_mode = 1
+script = ExtResource("1_script")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+offset = Vector2(0, -13)
+
+[node name="FootHitbox" type="CollisionShape2D" parent="."]
+shape = SubResource("foot_box")
+
+[node name="VisionCone" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("2_vision")
+
+[node name="ConeShape" type="CollisionPolygon2D" parent="VisionCone"]
+polygon = PackedVector2Array(0, 0, 80, -46, 80, 46)
+
+[node name="SightRay" type="RayCast2D" parent="VisionCone"]
+collision_mask = 3
+
+[node name="AlertIcon" type="Sprite2D" parent="."]
+position = Vector2(0, -34)

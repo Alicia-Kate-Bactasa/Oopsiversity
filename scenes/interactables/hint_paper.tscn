@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/World/HintPaper.cs" id="1_script"]
+
+[sub_resource type="RectangleShape2D" id="trigger_box"]
+size = Vector2(16, 16)
+
+[node name="HintPaper" type="Area2D"]
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("1_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("trigger_box")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]

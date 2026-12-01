@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Events/FavorNpc.cs" id="1_script"]
+
+[sub_resource type="RectangleShape2D" id="foot_box"]
+size = Vector2(12, 6)
+
+[sub_resource type="CircleShape2D" id="talk_radius"]
+radius = 16.0
+
+[node name="Npc" type="Area2D" groups=["npcs"]]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("1_script")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+offset = Vector2(0, -13)
+
+[node name="TalkArea" type="CollisionShape2D" parent="."]
+shape = SubResource("talk_radius")
+
+[node name="Body" type="StaticBody2D" parent="."]
+collision_layer = 8
+collision_mask = 0
+
+[node name="FootHitbox" type="CollisionShape2D" parent="Body"]
+shape = SubResource("foot_box")
