@@ -7,6 +7,36 @@
 [ext_resource type="Script" path="res://scripts/Entities/Abilities/TimeFreezeAbility.cs" id="5_lily"]
 [ext_resource type="Script" path="res://scripts/Entities/Abilities/SpeedBoostAbility.cs" id="6_kensu"]
 [ext_resource type="Script" path="res://scripts/Entities/Abilities/DecoyAbility.cs" id="7_ishie"]
+[ext_resource type="Texture2D" uid="uid://c3b7y3m6ci2ca" path="res://assets/characters/ishie_idle.png" id="8_idle"]
+
+[sub_resource type="AtlasTexture" id="idle_0"]
+atlas = ExtResource("8_idle")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="idle_1"]
+atlas = ExtResource("8_idle")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="idle_2"]
+atlas = ExtResource("8_idle")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="player_frames"]
+animations = [{
+"frames": [{
+"duration": 2.11,
+"texture": SubResource("idle_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_2")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
 
 [sub_resource type="RectangleShape2D" id="foot_box"]
 size = Vector2(12, 6)
@@ -21,6 +51,7 @@ motion_mode = 1
 script = ExtResource("1_script")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("player_frames")
 offset = Vector2(0, -13)
 
 [node name="FootHitbox" type="CollisionShape2D" parent="."]
@@ -54,4 +85,4 @@ script = ExtResource("6_kensu")
 script = ExtResource("7_ishie")
 
 [node name="Camera2D" type="Camera2D" parent="."]
-position_smoothing_enabled = true
+position = Vector2(0, -13)

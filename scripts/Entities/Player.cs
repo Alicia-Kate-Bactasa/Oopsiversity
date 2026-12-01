@@ -46,6 +46,12 @@ public partial class Player : CampusEntity
 
     public ICharacterAbility Ability => _ability;
 
+    public Player()
+    {
+        // Overrides CampusEntity's 60 px/s default for the player only; guards keep theirs.
+        MoveSpeed = 75f;
+    }
+
     public override void _Ready()
     {
         _stamina = MaxStamina;
