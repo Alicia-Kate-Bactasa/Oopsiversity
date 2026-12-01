@@ -1,0 +1,37 @@
+/*
+ * FILE: IViolation.cs
+ * OWNER: Member 1
+ * OOP PILLAR: Polymorphism
+ * PURPOSE: Contract for every entry violation. Each violation decides for itself whether the current guard lets the player in (its loophole).
+ *
+ * TODO CHECKLIST:
+ * - [ ] Keep CheckEntryLoophole() pure: return a result, let ExitGate/Guard react.
+ * - [ ] Use DetectionMultiplier for violations that make the player easier to spot.
+ * - [ ] Add new violation types as new classes, never as switch statements elsewhere.
+ *
+ * DEPENDENCIES / HANDOFFS:
+ * - Connects to: ViolationManager (holds ActiveViolation), Guard.cs (argument), ExitGate.cs and portal guards (callers), VisionCone (DetectionMultiplier).
+ */
+using OOPsiversity.Core;
+using OOPsiversity.Entities;
+
+namespace OOPsiversity.Violations;
+
+public interface IViolation
+{
+    string DisplayName { get; }
+
+    ViolationTier Tier { get; }
+
+    /// <summary>Short hint shown on the HUD / hint papers.</summary>
+    string Description { get; }
+
+    /// <summary>True if spotting the player at all ends the run (e.g. no school ID).</summary>
+    bool IsInstantFailOnSight { get; }
+
+    /// <summary>Multiplies guard view distance (1.0 = normal).</summary>
+    float DetectionMultiplier { get; }
+
+    /// <summary>Returns true if the loophole works against this guard (player may pass).</summary>
+    bool CheckEntryLoophole(Guard currentGuard);
+}

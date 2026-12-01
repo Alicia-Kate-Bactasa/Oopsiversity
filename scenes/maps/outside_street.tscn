@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/World/MapController.cs" id="1_script"]
+[ext_resource type="TileSet" path="res://resources/tilesets/campus_tileset.tres" id="2_tiles"]
+[ext_resource type="PackedScene" path="res://scenes/entities/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
+[ext_resource type="Script" path="res://scripts/Events/SideEventManager.cs" id="5_events"]
+
+
+[node name="OutsideStreet" type="Node2D"]
+script = ExtResource("1_script")
+MapDisplayName = "Outside Street"
+
+[node name="TileLayers" type="Node2D" parent="."]
+
+[node name="Floor" type="TileMapLayer" parent="TileLayers"]
+tile_set = ExtResource("2_tiles")
+
+[node name="Walls" type="TileMapLayer" parent="TileLayers"]
+tile_set = ExtResource("2_tiles")
+
+[node name="Decor" type="TileMapLayer" parent="TileLayers"]
+tile_set = ExtResource("2_tiles")
+
+[node name="YSort" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Player" parent="YSort" instance=ExtResource("3_player")]
+
+[node name="Guards" type="Node2D" parent="YSort"]
+y_sort_enabled = true
+
+[node name="Npcs" type="Node2D" parent="YSort"]
+y_sort_enabled = true
+
+[node name="Props" type="Node2D" parent="YSort"]
+y_sort_enabled = true
+
+[node name="Interactables" type="Node2D" parent="."]
+
+[node name="Transitions" type="Node2D" parent="."]
+
+[node name="SpawnPoints" type="Node2D" parent="."]
+
+[node name="Default" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(160, 120)
+
+[node name="FromPortal1" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(96, 64)
+
+[node name="FromPortal2" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(224, 64)
+
+[node name="Events" type="Node" parent="."]
+script = ExtResource("5_events")
+
+[node name="Hud" parent="." instance=ExtResource("4_hud")]

@@ -30,13 +30,46 @@ An 8-bit, quest-centered campus stealth web game built with **Godot (.NET)** and
 
 ## Project Structure
 
+The repo root is the Godot project root (`res://`).
+
 ```text
 Oopsiversity/
-├── scenes/        # Scene files (.tscn), starting with test_world.tscn (TestWorld root)[cite: 4, 5]
-├── scripts/       # C# scripts (.cs), starting with TestWorld.cs[cite: 4, 5]
-├── assets/        # 8-bit sprites, tilesets, fonts, and sound effects
-└── resources/     # Custom data resources (.tres) and ConfigFile save data
+├── project.godot      # 320x180 viewport, Nearest filter, 3 Autoloads, input map, physics layer names
+├── art_sources/       # Raw .resprite/.aseprite files (.gdignore keeps Godot out)
+├── assets/            # Raw imported media (see assets/README.md)
+├── resources/         # .tres data, campus_tileset.tres, ui_theme.tres (see resources/README.md)
+├── scenes/            # main, maps/, entities/, interactables/, ui/ (see scenes/README.md)
+└── scripts/           # C# source, namespace OOPsiversity.<Folder>
+    ├── Autoload/      # GameManager, ViolationManager, SaveManager
+    ├── Core/          # CampusEntity, IInteractable, GameEnums
+    ├── Entities/      # Player, Guard, VisionCone, NoiseEmitter, Abilities/
+    ├── Violations/    # IViolation, UniformViolation, IdViolation, AppearanceViolation
+    ├── Inventory/     # InventorySystem, Item, Task
+    ├── World/         # MapController, SceneTransition, ExitGate, Distraction, HintPaper
+    ├── Events/        # SideEventManager, ProctorEvent, FavorNpc
+    └── UI/            # HudController, TitleScreen, RunSetupMenu, DialogueBox, ReportCard
 ```
+
+Every `.cs` file starts with a header block (owner, OOP pillar, purpose, TODO checklist, handoffs). Search for `TODO: [Member N]` to find your work.
+
+---
+
+## Team Ownership Map
+
+| Member | Area | Files |
+| :--- | :--- | :--- |
+| **Member 1** | Player, abilities, violations (Abstraction, Inheritance, Polymorphism) | `Core/CampusEntity.cs`, `Core/IInteractable.cs`, `Entities/Player.cs`, `Entities/Abilities/*`, `Violations/*` |
+| **Member 2** | Guards & stealth | `Entities/Guard.cs`, `Entities/VisionCone.cs`, `Entities/NoiseEmitter.cs`, `World/Distraction.cs`, `World/HintPaper.cs` |
+| **Member 3** | Game state, inventory, events, UI (Encapsulation) | `Autoload/*`, `Inventory/*`, `World/ExitGate.cs`, `Events/*`, `UI/*` |
+| **Member 4** | Maps & scene flow | `World/MapController.cs`, `World/SceneTransition.cs`, `scenes/maps/*` |
+| **Shared** | Enums | `Core/GameEnums.cs` (announce changes before editing) |
+
+### Characters & NPCs
+- **Playable:** June (Invisibility Cloak, 7s), Lily (Time Freeze, 7s), Kensu (Speed Boost, 5s), Ishie (Decoy).
+- **NPCs:** Siomai ni Ki (vendor), Meebo (10s Emergency Proctor: -0.35, +-0.15 for catching the cheater), Sir Edwin (-0.25 paper delivery), Benjiro (-0.25 feed the dog).
+
+### Controls
+WASD move · Shift sprint · E / Space interact · F ability · 1-3 select slot · Q drop · Esc pause
 
 ---
 
@@ -45,7 +78,7 @@ Oopsiversity/
 1. **Install prerequisites:** Install a **Godot .NET** build and the **.NET SDK** (verify in terminal with `dotnet --version`).
 2. **Clone and open:** Clone the repository, open Godot, and select the project folder containing `project.godot`.
 3. **Configure VS Code:** In Godot, open **Editor Settings**, search `dotnet`, go to **Dotnet > Editor**, and set **External Editor** to **Visual Studio Code**[cite: 3, 5].
-4. **Build and run:** Click the **Build (hammer)** icon in the top-right corner of Godot so C# compiles with `0 Error(s)`, then run a scene (`test_world.tscn`)[cite: 4, 5].
+4. **Build and run:** Click the **Build (hammer)** icon in the top-right corner of Godot so C# compiles with `0 Error(s)`, then press Play (main scene: `scenes/main.tscn`)[cite: 4, 5].
 
 ---
 

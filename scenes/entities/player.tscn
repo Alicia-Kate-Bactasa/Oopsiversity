@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Entities/Player.cs" id="1_script"]
+[ext_resource type="Script" path="res://scripts/Entities/NoiseEmitter.cs" id="2_noise"]
+[ext_resource type="Script" path="res://scripts/Inventory/InventorySystem.cs" id="3_inv"]
+[ext_resource type="Script" path="res://scripts/Entities/Abilities/InvisibilityAbility.cs" id="4_june"]
+[ext_resource type="Script" path="res://scripts/Entities/Abilities/TimeFreezeAbility.cs" id="5_lily"]
+[ext_resource type="Script" path="res://scripts/Entities/Abilities/SpeedBoostAbility.cs" id="6_kensu"]
+[ext_resource type="Script" path="res://scripts/Entities/Abilities/DecoyAbility.cs" id="7_ishie"]
+
+[sub_resource type="RectangleShape2D" id="foot_box"]
+size = Vector2(12, 6)
+
+[sub_resource type="CircleShape2D" id="interact_radius"]
+radius = 14.0
+
+[node name="Player" type="CharacterBody2D" groups=["player"]]
+collision_layer = 2
+collision_mask = 1
+motion_mode = 1
+script = ExtResource("1_script")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+offset = Vector2(0, -13)
+
+[node name="FootHitbox" type="CollisionShape2D" parent="."]
+shape = SubResource("foot_box")
+
+[node name="InteractArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 16
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractArea"]
+shape = SubResource("interact_radius")
+
+[node name="NoiseEmitter" type="Node2D" parent="."]
+script = ExtResource("2_noise")
+
+[node name="InventorySystem" type="Node" parent="."]
+script = ExtResource("3_inv")
+
+[node name="Abilities" type="Node" parent="."]
+
+[node name="InvisibilityAbility" type="Node" parent="Abilities"]
+script = ExtResource("4_june")
+
+[node name="TimeFreezeAbility" type="Node" parent="Abilities"]
+script = ExtResource("5_lily")
+
+[node name="SpeedBoostAbility" type="Node" parent="Abilities"]
+script = ExtResource("6_kensu")
+
+[node name="DecoyAbility" type="Node" parent="Abilities"]
+script = ExtResource("7_ishie")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position_smoothing_enabled = true
