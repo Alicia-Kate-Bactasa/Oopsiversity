@@ -5,7 +5,8 @@
  * PURPOSE: Playable character. Inherits CampusEntity and adds WASD movement, Shift sprint with stamina, E/Space interaction, and the character's ability hotkey.
  *
  * TODO CHECKLIST:
- * - [ ] Implement Move(): read move_* actions, apply sprint multiplier while stamina > 0, MoveAndSlide().
+ * - [x] Implement Move(): 8-way WASD (move_*) and arrow key (ui_*) input, MoveAndSlide().
+ * - [ ] Sprint: apply SprintMultiplier while stamina > 0, drain/regen stamina.
  * - [ ] Track nearest IInteractable from InteractArea area_entered/area_exited and call Interact() on the interact action.
  * - [ ] On _Ready(), attach the correct ICharacterAbility child for GameManager.SelectedCharacter; trigger it on the ability action.
  *
@@ -61,8 +62,20 @@ public partial class Player : CampusEntity
 
     public override void Move(double delta)
     {
-        // TODO: [Member 1] Input.GetVector("move_left", "move_right", "move_up", "move_down"),
-        //       sprint while "sprint" held and _stamina > 0, update Facing, Velocity, MoveAndSlide().
+        Vector2 direction = ReadMoveDirection();
+        if (direction != Vector2.Zero)
+            Facing = direction.Normalized();
+
+        // TODO: [Member 1] Sprint while "sprint" is held and _stamina > 0 (drain/regen stamina).
+        Velocity = direction * MoveSpeed * _speedMultiplier;
+        MoveAndSlide();
+    }
+
+    /// <summary>8-way input from WASD (move_* actions) or the arrow keys (built-in ui_* actions). Length is at most 1.</summary>
+    private static Vector2 ReadMoveDirection()
+    {
+        Vector2 wasd = Input.GetVector("move_left", "move_right", "move_up", "move_down");
+        return wasd != Vector2.Zero ? wasd : Input.GetVector("ui_left", "ui_right", "ui_up", "ui_down");
     }
 
     /// <summary>Used by SpeedBoostAbility (Kensu). 1.0 = normal speed.</summary>
