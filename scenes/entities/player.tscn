@@ -22,9 +22,10 @@ atlas = ExtResource("8_idle")
 region = Rect2(64, 0, 32, 32)
 
 [sub_resource type="SpriteFrames" id="player_frames"]
-animations = [{
+animations = [
+{
 "frames": [{
-"duration": 2.11,
+"duration": 1.0,
 "texture": SubResource("idle_0")
 }, {
 "duration": 1.0,
@@ -33,9 +34,79 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("idle_2")
 }],
-"loop": 1,
-"name": &"default",
-"speed": 5.0
+"loop": true,
+"name": &"idle_down",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("idle_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_2")
+}],
+"loop": true,
+"name": &"idle_up",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("idle_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_2")
+}],
+"loop": true,
+"name": &"idle_side",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("idle_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_2")
+}],
+"loop": true,
+"name": &"walk_down",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("idle_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_2")
+}],
+"loop": true,
+"name": &"walk_up",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("idle_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_2")
+}],
+"loop": true,
+"name": &"walk_side",
+"speed": 8.0
 }]
 
 [sub_resource type="RectangleShape2D" id="foot_box"]
@@ -52,6 +123,8 @@ script = ExtResource("1_script")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 sprite_frames = SubResource("player_frames")
+animation = &"idle_down"
+autoplay = "idle_down"
 offset = Vector2(0, -13)
 
 [node name="FootHitbox" type="CollisionShape2D" parent="."]
@@ -86,3 +159,6 @@ script = ExtResource("7_ishie")
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(0, -13)
+zoom = Vector2(1, 1)
+position_smoothing_enabled = true
+position_smoothing_speed = 5.0

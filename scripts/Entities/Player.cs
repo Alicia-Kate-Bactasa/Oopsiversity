@@ -6,7 +6,7 @@
  *
  * TODO CHECKLIST:
  * - [x] Implement Move(): 8-way WASD (move_*) and arrow key (ui_*) input, MoveAndSlide().
- * - [ ] Sprint: apply SprintMultiplier while stamina > 0, drain/regen stamina.
+ * - [x] Sprint: apply SprintMultiplier while stamina > 0, drain/regen stamina, emit StaminaChanged, play idle/walk animations.
  * - [x] Track nearest IInteractable from InteractArea area_entered/area_exited and call Interact() on the interact action.
  * - [ ] On _Ready(), attach the correct ICharacterAbility child for GameManager.SelectedCharacter; trigger it on the ability action.
  *
@@ -21,7 +21,7 @@ namespace OOPsiversity.Entities;
 
 public partial class Player : CampusEntity
 {
-    // TODO: [Member 1] Emit when stamina changes so HudController can update the bar.
+    // Emitted from Move() whenever stamina changes so HudController can update the bar.
     [Signal] public delegate void StaminaChangedEventHandler(float current, float max);
 
     // Emitted when the nearest usable interactable changes ("" when none); HudController shows it as the prompt.
@@ -131,9 +131,30 @@ public partial class Player : CampusEntity
         if (direction != Vector2.Zero)
             Facing = direction.Normalized();
 
-        // TODO: [Member 1] Sprint while "sprint" is held and _stamina > 0 (drain/regen stamina).
-        Velocity = direction * MoveSpeed * _speedMultiplier;
+        bool moving = direction != Vector2.Zero;
+        float previousStamina = _stamina;
+        float multiplier = _speedMultiplier;
+
+        if (moving && Input.IsActionPressed("sprint") && _stamina > 0f)
+        {
+            IsSprinting = true;
+            multiplier *= SprintMultiplier;
+            _stamina -= StaminaDrainPerSecond * (float)delta;
+        }
+        else
+        {
+            IsSprinting = false;
+            _stamina += StaminaRegenPerSecond * (float)delta;
+        }
+
+        _stamina = Mathf.Clamp(_stamina, 0f, MaxStamina);
+        if (!Mathf.IsEqualApprox(_stamina, previousStamina))
+            EmitSignal(SignalName.StaminaChanged, _stamina, MaxStamina);
+
+        Velocity = direction * MoveSpeed * multiplier;
         MoveAndSlide();
+
+        PlayDirectional(moving ? "walk" : "idle");
     }
 
     /// <summary>8-way input from WASD (move_* actions) or the arrow keys (built-in ui_* actions). Length is at most 1.</summary>
