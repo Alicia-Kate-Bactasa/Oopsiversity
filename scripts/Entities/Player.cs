@@ -7,7 +7,7 @@
  * TODO CHECKLIST:
  * - [x] Implement Move(): 8-way WASD (move_*) and arrow key (ui_*) input, MoveAndSlide().
  * - [ ] Sprint: apply SprintMultiplier while stamina > 0, drain/regen stamina.
- * - [ ] Track nearest IInteractable from InteractArea area_entered/area_exited and call Interact() on the interact action.
+ * - [x] Track nearest IInteractable from InteractArea area_entered/area_exited and call Interact() on the interact action.
  * - [ ] On _Ready(), attach the correct ICharacterAbility child for GameManager.SelectedCharacter; trigger it on the ability action.
  *
  * DEPENDENCIES / HANDOFFS:
@@ -24,7 +24,7 @@ public partial class Player : CampusEntity
     // TODO: [Member 1] Emit when stamina changes so HudController can update the bar.
     [Signal] public delegate void StaminaChangedEventHandler(float current, float max);
 
-    // TODO: [Member 1] Emit when the nearest interactable changes ("" when none) for the HUD prompt.
+    // Emitted when the nearest usable interactable changes ("" when none); HudController shows it as the prompt.
     [Signal] public delegate void InteractPromptChangedEventHandler(string prompt);
 
     // TODO: [Member 1] Tune for feel; sprint should make NoiseEmitter louder.
@@ -36,6 +36,7 @@ public partial class Player : CampusEntity
     private float _stamina;
     private float _speedMultiplier = 1f;
     private IInteractable _nearestInteractable;
+    private readonly System.Collections.Generic.List<IInteractable> _nearby = new();
     private ICharacterAbility _ability;
 
     public float Stamina => _stamina;
@@ -55,13 +56,71 @@ public partial class Player : CampusEntity
     public override void _Ready()
     {
         _stamina = MaxStamina;
-        // TODO: [Member 1] Connect $InteractArea AreaEntered/AreaExited to track _nearestInteractable.
+
+        var interactArea = GetNode<Area2D>("InteractArea");
+        interactArea.AreaEntered += OnInteractAreaEntered;
+        interactArea.AreaExited += OnInteractAreaExited;
         // TODO: [Member 1] Pick the ability node for GameManager.SelectedCharacter (June/Lily/Kensu/Ishie).
+    }
+
+    public override void _Process(double delta)
+    {
+        RefreshNearestInteractable();
+    }
+
+    private void OnInteractAreaEntered(Area2D area)
+    {
+        if (area is IInteractable interactable && !_nearby.Contains(interactable))
+            _nearby.Add(interactable);
+    }
+
+    private void OnInteractAreaExited(Area2D area)
+    {
+        if (area is IInteractable interactable)
+            _nearby.Remove(interactable);
+    }
+
+    /// <summary>Picks the closest usable interactable in reach and tells the HUD when it changes.</summary>
+    private void RefreshNearestInteractable()
+    {
+        IInteractable best = null;
+        float bestDistance = float.MaxValue;
+
+        // Iterate backwards so freed nodes (e.g. after a scene change) can be dropped safely.
+        for (int i = _nearby.Count - 1; i >= 0; i--)
+        {
+            if (_nearby[i] is not Area2D node || !IsInstanceValid(node))
+            {
+                _nearby.RemoveAt(i);
+                continue;
+            }
+
+            if (!_nearby[i].CanInteract(this))
+                continue;
+
+            float distance = GlobalPosition.DistanceSquaredTo(node.GlobalPosition);
+            if (distance < bestDistance)
+            {
+                bestDistance = distance;
+                best = _nearby[i];
+            }
+        }
+
+        if (best == _nearestInteractable)
+            return;
+
+        _nearestInteractable = best;
+        EmitSignal(SignalName.InteractPromptChanged, best?.GetPrompt() ?? "");
     }
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        // TODO: [Member 1] "interact" -> _nearestInteractable?.Interact(this) if CanInteract(this).
+        if (@event.IsActionPressed("interact") && _nearestInteractable != null && _nearestInteractable.CanInteract(this))
+        {
+            GetViewport().SetInputAsHandled();
+            _nearestInteractable.Interact(this);
+            return;
+        }
         // TODO: [Member 1] "use_ability" -> _ability?.Activate(this) if CanActivate.
         // TODO: [Member 3] "slot_1".."slot_3" and "drop_item" are handled by InventorySystem.
     }
