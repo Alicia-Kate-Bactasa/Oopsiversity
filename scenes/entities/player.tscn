@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/Entities/Abilities/TimeFreezeAbility.cs" id="5_lily"]
 [ext_resource type="Script" path="res://scripts/Entities/Abilities/SpeedBoostAbility.cs" id="6_kensu"]
 [ext_resource type="Script" path="res://scripts/Entities/Abilities/DecoyAbility.cs" id="7_ishie"]
+[ext_resource type="PackedScene" path="res://scenes/entities/decoy.tscn" id="decoy_scene"]
 [ext_resource type="Texture2D" path="res://assets/sprites/characters/ishie_idle.png" id="tex_idle"]
 [ext_resource type="Texture2D" path="res://assets/sprites/characters/ishie_walk_down.png" id="tex_wd"]
 [ext_resource type="Texture2D" path="res://assets/sprites/characters/ishie_walk_up.png" id="tex_wu"]
@@ -203,6 +204,7 @@ script = ExtResource("6_kensu")
 
 [node name="DecoyAbility" type="Node" parent="Abilities"]
 script = ExtResource("7_ishie")
+DecoyScene = ExtResource("decoy_scene")
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(0, -13)

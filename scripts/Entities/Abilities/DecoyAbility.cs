@@ -5,9 +5,9 @@
  * PURPOSE: Ishie's Decoy: spawns a decoy entity at the player's position that lures nearby guards away.
  *
  * TODO CHECKLIST:
- * - [ ] Instantiate scenes/entities/decoy.tscn at player.GetLocation() and add it to the current map's YSort node.
- * - [ ] Make the decoy call Guard.HearNoise() on guards in range and free itself after a lifetime.
- * - [ ] Only allow one active decoy at a time.
+ * - [x] Instantiate scenes/entities/decoy.tscn at player.GetLocation() and add it to the current map's YSort node.
+ * - [x] Make the decoy call Guard.HearNoise() on guards in range and free itself after a lifetime (see Decoy.cs).
+ * - [x] Only allow one active decoy at a time.
  *
  * DEPENDENCIES / HANDOFFS:
  * - Connects to: scenes/entities/decoy.tscn, Guard.HearNoise(), MapController (YSort parent), HudController (cooldown).
@@ -18,40 +18,72 @@ namespace OOPsiversity.Entities.Abilities;
 
 public partial class DecoyAbility : Node, ICharacterAbility
 {
-    // TODO: [Member 1] Emit when the ability starts and ends (HudController cooldown icon).
+    // HudController can listen to these for its cooldown icon.
     [Signal] public delegate void ActivatedEventHandler();
     [Signal] public delegate void EndedEventHandler();
 
     [Export] public float Duration { get; set; } = 0f;
 
-    // TODO: [Member 1] Balance cooldown with the team.
+    // Placeholder cooldown until the team balances it.
     [Export] public float Cooldown { get; set; } = 18f;
 
-    // TODO: [Member 1] Assign res://scenes/entities/decoy.tscn in the inspector.
+    // Set to res://scenes/entities/decoy.tscn in player.tscn.
     [Export] public PackedScene DecoyScene { get; set; }
 
     private double _activeTimeLeft;
     private double _cooldownLeft;
-    private Player _owner;
+    private Node2D _decoy;
 
     public string DisplayName => "Decoy";
     public bool IsActive => _activeTimeLeft > 0;
     public float CooldownRemaining => (float)_cooldownLeft;
 
-    public bool CanActivate(Player player) => !IsActive && _cooldownLeft <= 0;
+    public bool CanActivate(Player player) =>
+        !IsActive && _cooldownLeft <= 0 && DecoyScene != null && !IsInstanceValid(_decoy);
 
     public void Activate(Player player)
     {
-        // TODO: [Member 1] Instance DecoyScene at player.GetLocation(), notify nearby guards, start cooldown, emit Activated.
+        if (!CanActivate(player))
+            return;
+
+        SpawnDecoy(player);
+        _activeTimeLeft = Duration;
+        EmitSignal(SignalName.Activated);
+
+        // Instant ability: the cooldown starts right away.
+        if (Duration <= 0)
+            EndEffect();
     }
 
     public override void _Process(double delta)
     {
-        // TODO: [Member 1] Count down _activeTimeLeft then _cooldownLeft; call EndEffect() when active time hits 0.
+        if (_activeTimeLeft > 0)
+        {
+            _activeTimeLeft -= delta;
+            if (_activeTimeLeft <= 0)
+                EndEffect();
+        }
+        else if (_cooldownLeft > 0)
+        {
+            _cooldownLeft = Mathf.Max(_cooldownLeft - delta, 0.0);
+        }
     }
 
+    /// <summary>Nothing to undo: the decoy removes itself.</summary>
     private void EndEffect()
     {
-        // TODO: [Member 1] Instant ability: nothing to undo; emit Ended right after Activate.
+        _activeTimeLeft = 0;
+        _cooldownLeft = Cooldown;
+        EmitSignal(SignalName.Ended);
+    }
+
+    private void SpawnDecoy(Player player)
+    {
+        // Maps keep moving things under YSort; fall back to the player's parent in test scenes.
+        Node parent = GetTree().CurrentScene?.GetNodeOrNull("YSort") ?? player.GetParent();
+
+        _decoy = DecoyScene.Instantiate<Node2D>();
+        parent.AddChild(_decoy);
+        _decoy.GlobalPosition = player.GetLocation();
     }
 }
