@@ -7,23 +7,73 @@
 [ext_resource type="Script" path="res://scripts/Entities/Abilities/TimeFreezeAbility.cs" id="5_lily"]
 [ext_resource type="Script" path="res://scripts/Entities/Abilities/SpeedBoostAbility.cs" id="6_kensu"]
 [ext_resource type="Script" path="res://scripts/Entities/Abilities/DecoyAbility.cs" id="7_ishie"]
-[ext_resource type="Texture2D" uid="uid://c3b7y3m6ci2ca" path="res://assets/characters/ishie_idle.png" id="8_idle"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/ishie_idle.png" id="tex_idle"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/ishie_walk_down.png" id="tex_wd"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/ishie_walk_up.png" id="tex_wu"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/ishie_walk_side.png" id="tex_ws"]
 
 [sub_resource type="AtlasTexture" id="idle_0"]
-atlas = ExtResource("8_idle")
+atlas = ExtResource("tex_idle")
 region = Rect2(0, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="idle_1"]
-atlas = ExtResource("8_idle")
+atlas = ExtResource("tex_idle")
 region = Rect2(32, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="idle_2"]
-atlas = ExtResource("8_idle")
+atlas = ExtResource("tex_idle")
 region = Rect2(64, 0, 32, 32)
 
+[sub_resource type="AtlasTexture" id="wd_0"]
+atlas = ExtResource("tex_wd")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="wd_1"]
+atlas = ExtResource("tex_wd")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="wd_2"]
+atlas = ExtResource("tex_wd")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="wd_3"]
+atlas = ExtResource("tex_wd")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="wu_0"]
+atlas = ExtResource("tex_wu")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="wu_1"]
+atlas = ExtResource("tex_wu")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="wu_2"]
+atlas = ExtResource("tex_wu")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="wu_3"]
+atlas = ExtResource("tex_wu")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="ws_0"]
+atlas = ExtResource("tex_ws")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="ws_1"]
+atlas = ExtResource("tex_ws")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="ws_2"]
+atlas = ExtResource("tex_ws")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="ws_3"]
+atlas = ExtResource("tex_ws")
+region = Rect2(96, 0, 32, 32)
+
 [sub_resource type="SpriteFrames" id="player_frames"]
-animations = [
-{
+animations = [{
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("idle_0")
@@ -40,13 +90,7 @@ animations = [
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("idle_0")
-}, {
-"duration": 1.0,
-"texture": SubResource("idle_1")
-}, {
-"duration": 1.0,
-"texture": SubResource("idle_2")
+"texture": SubResource("wu_0")
 }],
 "loop": true,
 "name": &"idle_up",
@@ -54,13 +98,7 @@ animations = [
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("idle_0")
-}, {
-"duration": 1.0,
-"texture": SubResource("idle_1")
-}, {
-"duration": 1.0,
-"texture": SubResource("idle_2")
+"texture": SubResource("ws_0")
 }],
 "loop": true,
 "name": &"idle_side",
@@ -68,13 +106,16 @@ animations = [
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("idle_0")
+"texture": SubResource("wd_0")
 }, {
 "duration": 1.0,
-"texture": SubResource("idle_1")
+"texture": SubResource("wd_1")
 }, {
 "duration": 1.0,
-"texture": SubResource("idle_2")
+"texture": SubResource("wd_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("wd_3")
 }],
 "loop": true,
 "name": &"walk_down",
@@ -82,13 +123,16 @@ animations = [
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("idle_0")
+"texture": SubResource("wu_0")
 }, {
 "duration": 1.0,
-"texture": SubResource("idle_1")
+"texture": SubResource("wu_1")
 }, {
 "duration": 1.0,
-"texture": SubResource("idle_2")
+"texture": SubResource("wu_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("wu_3")
 }],
 "loop": true,
 "name": &"walk_up",
@@ -96,13 +140,16 @@ animations = [
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("idle_0")
+"texture": SubResource("ws_0")
 }, {
 "duration": 1.0,
-"texture": SubResource("idle_1")
+"texture": SubResource("ws_1")
 }, {
 "duration": 1.0,
-"texture": SubResource("idle_2")
+"texture": SubResource("ws_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("ws_3")
 }],
 "loop": true,
 "name": &"walk_side",
