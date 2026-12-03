@@ -7,7 +7,7 @@
  * TODO CHECKLIST:
  * - [ ] Keep the interface minimal; put optional behavior in implementing classes.
  * - [ ] Player.cs finds the nearest IInteractable inside its InteractArea and calls Interact().
- * - [ ] HudController shows GetPrompt() text above the nearest interactable.
+ * - [x] HudController shows GetPrompt() text above the nearest interactable.
  *
  * DEPENDENCIES / HANDOFFS:
  * - Connects to: Player.cs (caller); FavorNpc, SceneTransition, ExitGate, HintPaper, Distraction (implementers); HudController (prompt text).
