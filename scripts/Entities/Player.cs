@@ -8,12 +8,13 @@
  * - [x] Implement Move(): 8-way WASD (move_*) and arrow key (ui_*) input, MoveAndSlide().
  * - [x] Sprint: apply SprintMultiplier while stamina > 0, drain/regen stamina, emit StaminaChanged, play idle/walk animations.
  * - [x] Track nearest IInteractable from InteractArea area_entered/area_exited and call Interact() on the interact action.
- * - [ ] On _Ready(), attach the correct ICharacterAbility child for GameManager.SelectedCharacter; trigger it on the ability action.
+ * - [x] On _Ready(), attach the correct ICharacterAbility child for GameManager.SelectedCharacter; trigger it on the ability action.
  *
  * DEPENDENCIES / HANDOFFS:
  * - Connects to: CampusEntity (base), ICharacterAbility children, NoiseEmitter (walk/sprint radius), InventorySystem, HudController (StaminaChanged), Guard/VisionCone (IsInvisible), MapController (spawn).
  */
 using Godot;
+using OOPsiversity.Autoload;
 using OOPsiversity.Core;
 using OOPsiversity.Entities.Abilities;
 
@@ -60,7 +61,28 @@ public partial class Player : CampusEntity
         var interactArea = GetNode<Area2D>("InteractArea");
         interactArea.AreaEntered += OnInteractAreaEntered;
         interactArea.AreaExited += OnInteractAreaExited;
-        // TODO: [Member 1] Pick the ability node for GameManager.SelectedCharacter (June/Lily/Kensu/Ishie).
+
+        SelectAbility();
+    }
+
+    /// <summary>Keeps the Abilities child that matches the chosen character and frees the other three.</summary>
+    private void SelectAbility()
+    {
+        string keep = GetNode<GameManager>("/root/GameManager").SelectedCharacter switch
+        {
+            CharacterId.Lily => "TimeFreezeAbility",
+            CharacterId.Kensu => "SpeedBoostAbility",
+            CharacterId.Ishie => "DecoyAbility",
+            _ => "InvisibilityAbility",
+        };
+
+        foreach (Node child in GetNode("Abilities").GetChildren())
+        {
+            if (child.Name == keep)
+                _ability = child as ICharacterAbility;
+            else
+                child.QueueFree();
+        }
     }
 
     public override void _Process(double delta)
@@ -121,7 +143,12 @@ public partial class Player : CampusEntity
             _nearestInteractable.Interact(this);
             return;
         }
-        // TODO: [Member 1] "use_ability" -> _ability?.Activate(this) if CanActivate.
+        if (@event.IsActionPressed("use_ability") && _ability != null && _ability.CanActivate(this))
+        {
+            GetViewport().SetInputAsHandled();
+            _ability.Activate(this);
+            return;
+        }
         // TODO: [Member 3] "slot_1".."slot_3" and "drop_item" are handled by InventorySystem.
     }
 

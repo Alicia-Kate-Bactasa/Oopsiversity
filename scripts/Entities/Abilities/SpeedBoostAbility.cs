@@ -5,8 +5,8 @@
  * PURPOSE: Kensu's Speed Boost: increases movement speed for 5 seconds.
  *
  * TODO CHECKLIST:
- * - [ ] Call player.SetSpeedMultiplier(SpeedMultiplier) on Activate.
- * - [ ] Reset to 1.0 on EndEffect.
+ * - [x] Call player.SetSpeedMultiplier(SpeedMultiplier) on Activate.
+ * - [x] Reset to 1.0 on EndEffect.
  * - [ ] Add an afterimage/dust particle while active (optional polish).
  *
  * DEPENDENCIES / HANDOFFS:
@@ -18,14 +18,16 @@ namespace OOPsiversity.Entities.Abilities;
 
 public partial class SpeedBoostAbility : Node, ICharacterAbility
 {
-    // TODO: [Member 1] Emit when the ability starts and ends (HudController cooldown icon).
+    // HudController can listen to these for its cooldown icon.
     [Signal] public delegate void ActivatedEventHandler();
     [Signal] public delegate void EndedEventHandler();
 
     [Export] public float Duration { get; set; } = 5f;
 
-    // TODO: [Member 1] Balance cooldown with the team.
+    // Placeholder cooldown until the team balances it.
     [Export] public float Cooldown { get; set; } = 15f;
+
+    [Export] public float SpeedMultiplier { get; set; } = 1.8f;
 
     private double _activeTimeLeft;
     private double _cooldownLeft;
@@ -39,16 +41,34 @@ public partial class SpeedBoostAbility : Node, ICharacterAbility
 
     public void Activate(Player player)
     {
-        // TODO: [Member 1] Store _owner, SetSpeedMultiplier(1.8f) (add an [Export] if needed), start timers, emit Activated.
+        if (!CanActivate(player))
+            return;
+
+        _owner = player;
+        _owner.SetSpeedMultiplier(SpeedMultiplier);
+        _activeTimeLeft = Duration;
+        EmitSignal(SignalName.Activated);
     }
 
     public override void _Process(double delta)
     {
-        // TODO: [Member 1] Count down _activeTimeLeft then _cooldownLeft; call EndEffect() when active time hits 0.
+        if (_activeTimeLeft > 0)
+        {
+            _activeTimeLeft -= delta;
+            if (_activeTimeLeft <= 0)
+                EndEffect();
+        }
+        else if (_cooldownLeft > 0)
+        {
+            _cooldownLeft = Mathf.Max(_cooldownLeft - delta, 0.0);
+        }
     }
 
     private void EndEffect()
     {
-        // TODO: [Member 1] _owner.SetSpeedMultiplier(1f), start cooldown, emit Ended.
+        _owner.SetSpeedMultiplier(1f);
+        _activeTimeLeft = 0;
+        _cooldownLeft = Cooldown;
+        EmitSignal(SignalName.Ended);
     }
 }

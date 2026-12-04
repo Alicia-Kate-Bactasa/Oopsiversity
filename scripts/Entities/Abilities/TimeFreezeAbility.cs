@@ -5,9 +5,10 @@
  * PURPOSE: Lily's Time Freeze: every guard stops moving and rotating for 7 seconds.
  *
  * TODO CHECKLIST:
- * - [ ] On Activate, set IsFrozen = true on every node in group "guards".
- * - [ ] Pause guard AnimatedSprite2D playback and tint the screen while active.
- * - [ ] On EndEffect, unfreeze every guard (including any spawned during the freeze).
+ * - [x] On Activate, set IsFrozen = true on every node in group "guards".
+ * - [x] Pause guard AnimatedSprite2D playback while active.
+ * - [ ] Tint the screen while active (optional polish).
+ * - [x] On EndEffect, unfreeze every guard (including any spawned during the freeze).
  *
  * DEPENDENCIES / HANDOFFS:
  * - Connects to: Guard.IsFrozen, VisionCone (stops rotating), group "guards", HudController (cooldown).
@@ -18,18 +19,17 @@ namespace OOPsiversity.Entities.Abilities;
 
 public partial class TimeFreezeAbility : Node, ICharacterAbility
 {
-    // TODO: [Member 1] Emit when the ability starts and ends (HudController cooldown icon).
+    // HudController can listen to these for its cooldown icon.
     [Signal] public delegate void ActivatedEventHandler();
     [Signal] public delegate void EndedEventHandler();
 
     [Export] public float Duration { get; set; } = 7f;
 
-    // TODO: [Member 1] Balance cooldown with the team.
+    // Placeholder cooldown until the team balances it.
     [Export] public float Cooldown { get; set; } = 25f;
 
     private double _activeTimeLeft;
     private double _cooldownLeft;
-    private Player _owner;
 
     public string DisplayName => "Time Freeze";
     public bool IsActive => _activeTimeLeft > 0;
@@ -39,16 +39,50 @@ public partial class TimeFreezeAbility : Node, ICharacterAbility
 
     public void Activate(Player player)
     {
-        // TODO: [Member 1] Freeze all guards in group "guards", start timers, emit Activated.
+        if (!CanActivate(player))
+            return;
+
+        SetGuardsFrozen(true);
+        _activeTimeLeft = Duration;
+        EmitSignal(SignalName.Activated);
     }
 
     public override void _Process(double delta)
     {
-        // TODO: [Member 1] Count down _activeTimeLeft then _cooldownLeft; call EndEffect() when active time hits 0.
+        if (_activeTimeLeft > 0)
+        {
+            _activeTimeLeft -= delta;
+            if (_activeTimeLeft <= 0)
+                EndEffect();
+        }
+        else if (_cooldownLeft > 0)
+        {
+            _cooldownLeft = Mathf.Max(_cooldownLeft - delta, 0.0);
+        }
     }
 
     private void EndEffect()
     {
-        // TODO: [Member 1] Unfreeze all guards, start cooldown, emit Ended.
+        SetGuardsFrozen(false);
+        _activeTimeLeft = 0;
+        _cooldownLeft = Cooldown;
+        EmitSignal(SignalName.Ended);
+    }
+
+    private void SetGuardsFrozen(bool frozen)
+    {
+        foreach (var node in GetTree().GetNodesInGroup("guards"))
+        {
+            if (node is not Guard guard)
+                continue;
+
+            guard.IsFrozen = frozen;
+
+            var sprite = guard.GetNodeOrNull<AnimatedSprite2D>("AnimatedSprite2D");
+            if (frozen)
+                sprite?.Pause();
+            else
+                sprite?.Play();
+        }
     }
 }
