@@ -76,12 +76,32 @@ public partial class GameManager : Node
     }
 }
 
-    public void StartRun(CharacterId character, Difficulty difficulty, RunTimer timer)
-    {
-        // TODO: [Member 3] Store selections, reset _pullUpLog, set _timeRemaining = (double)timer,
-        //       set the base grade (decide per difficulty), ask ViolationManager to roll a violation,
-        //       then ChangeMap("res://scenes/maps/outside_street.tscn", "Default").
-    }
+   public void StartRun(CharacterId character, Difficulty difficulty, RunTimer timer)
+{
+    _selectedCharacter = character;
+    _currentDifficulty = difficulty;
+    _selectedTimer = timer;
+
+    _pullUpLog.Clear();
+
+    _timeRemaining = (double)timer;
+
+    // Temporary starting grade for all difficulties
+    _totalScore = 3.0f;
+
+    _isRunActive = true;
+
+    EmitSignal(SignalName.TimerTicked, _timeRemaining);
+    EmitSignal(SignalName.GradeChanged, _totalScore);
+
+    GetNode<ViolationManager>("/root/ViolationManager")
+        .RollViolation(difficulty);
+
+    ChangeMap(
+        "res://scenes/maps/outside_street.tscn",
+        "Default"
+    );
+}
 
     /// <summary>Pull-ups improve (lower) the grade. Pass positive amounts, e.g. 0.25f.</summary>
    public void ApplyPullUp(float amount, string reason)
