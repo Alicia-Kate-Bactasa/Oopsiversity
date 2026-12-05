@@ -5,46 +5,104 @@
  * PURPOSE: Guard child that detects the Player inside a cone Area2D and confirms wall-occluded line of sight with a RayCast2D.
  *
  * TODO CHECKLIST:
- * - [ ] Track the Player on BodyEntered/BodyExited of this Area2D.
- * - [ ] Each physics frame, aim the RayCast2D at the player's GetLocation() and only report if it hits the player, not a wall (Physics Layer 0).
- * - [ ] Ignore the player while Player.IsInvisible (June) and stop rotating while the parent Guard IsFrozen (Lily).
+ * - [x] Track Player entry/exit and confirm line-of-sight through the SightRay.
+ * - [x] Ignore invisible players and emit sight/lost transitions appropriately.
+ * - [x] Scale cone distance by the active violation's detection multiplier.
  *
  * DEPENDENCIES / HANDOFFS:
  * - Connects to: Guard.cs (parent, listens to PlayerSpotted/PlayerLost), Player.cs (IsInvisible), AppearanceViolation (detection range multiplier).
  */
 using Godot;
+using OOPsiversity.Autoload;
+using OOPsiversity.Violations;
 
 namespace OOPsiversity.Entities;
 
 /// <summary>Attach to an Area2D (cone CollisionPolygon2D) with a RayCast2D child named "SightRay".</summary>
 public partial class VisionCone : Area2D
 {
-    // TODO: [Member 2] Emit every frame the player is visible (Guard raises alert while it fires).
     [Signal] public delegate void PlayerSpottedEventHandler(Player player);
-
-    // TODO: [Member 2] Emit once when line of sight is broken.
     [Signal] public delegate void PlayerLostEventHandler();
 
-    // TODO: [Member 2] Match the cone polygon length; AppearanceViolation may scale this.
     [Export] public float ViewDistance { get; set; } = 80f;
     [Export] public float ViewAngleDegrees { get; set; } = 60f;
 
     private Player _playerInCone;
     private RayCast2D _sightRay;
+    private CollisionPolygon2D _coneShape;
+    private ViolationManager _violationManager;
     private bool _canSeePlayer;
+    private float _appliedDistance = -1f;
 
     public bool CanSeePlayer => _canSeePlayer;
 
     public override void _Ready()
     {
         _sightRay = GetNodeOrNull<RayCast2D>("SightRay");
-        // TODO: [Member 2] Connect BodyEntered / BodyExited and filter for Player.
+        _coneShape = GetNodeOrNull<CollisionPolygon2D>("ConeShape");
+        _violationManager = GetNodeOrNull<ViolationManager>("/root/ViolationManager");
+
+        BodyEntered += OnBodyEntered;
+        BodyExited += OnBodyExited;
+
+        if (_sightRay != null)
+            _sightRay.Enabled = true;
+
+        UpdateDetectionShape();
     }
 
     public override void _PhysicsProcess(double delta)
     {
-        // TODO: [Member 2] If _playerInCone != null && !_playerInCone.IsInvisible:
-        //       _sightRay.TargetPosition = ToLocal(_playerInCone.GetLocation());
-        //       _sightRay.ForceRaycastUpdate(); check GetCollider() == _playerInCone.
+        UpdateDetectionShape();
+
+        bool visible = false;
+        if (_sightRay != null && _playerInCone != null && IsInstanceValid(_playerInCone)
+            && !_playerInCone.IsInvisible)
+        {
+            _sightRay.TargetPosition = _sightRay.ToLocal(_playerInCone.GetLocation());
+            _sightRay.ForceRaycastUpdate();
+            visible = _sightRay.GetCollider() == _playerInCone;
+        }
+
+        if (visible)
+            EmitSignal(SignalName.PlayerSpotted, _playerInCone);
+        else if (_canSeePlayer)
+            EmitSignal(SignalName.PlayerLost);
+
+        _canSeePlayer = visible;
+    }
+
+    private void OnBodyEntered(Node2D body)
+    {
+        if (body is Player player)
+            _playerInCone = player;
+    }
+
+    private void OnBodyExited(Node2D body)
+    {
+        if (body == _playerInCone)
+            _playerInCone = null;
+    }
+
+    private void UpdateDetectionShape()
+    {
+        IViolation violation = _violationManager?.ActiveViolation;
+        float multiplier = violation?.DetectionMultiplier ?? 1f;
+        if (!float.IsFinite(multiplier) || multiplier < 0f)
+            multiplier = 1f;
+
+        float effectiveDistance = Mathf.Max(0f, ViewDistance) * multiplier;
+        if (_coneShape == null || Mathf.IsEqualApprox(effectiveDistance, _appliedDistance))
+            return;
+
+        float halfAngle = Mathf.DegToRad(Mathf.Clamp(ViewAngleDegrees, 0f, 179f) * 0.5f);
+        float halfWidth = Mathf.Tan(halfAngle) * effectiveDistance;
+        _coneShape.Polygon = new Vector2[]
+        {
+            Vector2.Zero,
+            new Vector2(effectiveDistance, -halfWidth),
+            new Vector2(effectiveDistance, halfWidth),
+        };
+        _appliedDistance = effectiveDistance;
     }
 }

@@ -7,13 +7,15 @@
  * TODO CHECKLIST:
  * - [x] Implement Portal vision sweep, Roving patrols, and alert-state movement.
  * - [x] Implement private alert meter transitions, decay, and alert icon updates.
- * - [ ] Implement catching the Player while Chasing in a later milestone.
+ * - [x] Connect vision alerts, noise investigation, instant-fail violations, and chasing catches.
  *
  * DEPENDENCIES / HANDOFFS:
- * - Connects to: CampusEntity (base), VisionCone (PlayerSpotted), NoiseEmitter/Distraction (HearNoise), ViolationManager.ActiveViolation.CheckEntryLoophole(this), TimeFreezeAbility (IsFrozen), DecoyAbility (lure target), HudController (suspicion eye).
+ * - Connects to: CampusEntity (base), VisionCone, NoiseEmitter/Distraction (HearNoise), GameManager.ReportCaught(), ViolationManager.ActiveViolation, TimeFreezeAbility (IsFrozen), DecoyAbility (lure target), HudController (suspicion eye).
  */
 using Godot;
+using OOPsiversity.Autoload;
 using OOPsiversity.Core;
+using OOPsiversity.Violations;
 using System.Collections.Generic;
 
 namespace OOPsiversity.Entities;
@@ -23,41 +25,51 @@ public partial class Guard : CampusEntity
 	[Signal] public delegate void AlertStateChangedEventHandler(AlertState newState);
 
 	[Export] public GuardType Type { get; set; } = GuardType.Roving;
-
 	[Export] public NodePath PatrolPath { get; set; }
-
 	[Export] public float ChaseSpeedMultiplier { get; set; } = 1.4f;
 	[Export] public float SuspiciousThreshold { get; set; } = 40f;
 	[Export] public float ChasingThreshold { get; set; } = 100f;
 
-	// Encapsulated alert meter (0-100); only RaiseAlert/LowerAlert may change it.
 	private float _alertLevel;
 	private AlertState _state = AlertState.Patrolling;
 	private Vector2? _investigateTarget;
 	private readonly List<Vector2> _patrolPoints = new();
 	private AnimatedSprite2D _sprite;
 	private Node2D _visionCone;
+	private VisionCone _visionConeNode;
 	private Sprite2D _alertIcon;
+	private GameManager _gameManager;
+	private ViolationManager _violationManager;
+	private Player _visiblePlayer;
 	private int _patrolPointIndex;
 	private float _patrolWaitRemaining;
 	private bool _isWaitingAtPatrolPoint;
 	private float _portalRotationTime;
 	private float _startingVisionRotation;
+	private float _investigationLookTimeRemaining;
+	private bool _isLookingAround;
+	private bool _hasReportedCatch;
 
 	public AlertState State => _state;
 	public float AlertLevel => _alertLevel;
-
-	/// <summary>Set by TimeFreezeAbility (Lily). Frozen guards don't move or rotate.</summary>
 	public bool IsFrozen { get; set; }
 
 	public override void _Ready()
 	{
 		_sprite = GetNodeOrNull<AnimatedSprite2D>("AnimatedSprite2D");
 		_visionCone = GetNodeOrNull<Node2D>("VisionCone");
+		_visionConeNode = GetNodeOrNull<VisionCone>("VisionCone");
 		_alertIcon = GetNodeOrNull<Sprite2D>("AlertIcon");
+		_gameManager = GetNodeOrNull<GameManager>("/root/GameManager");
+		_violationManager = GetNodeOrNull<ViolationManager>("/root/ViolationManager");
 
 		if (_visionCone != null)
 			_startingVisionRotation = _visionCone.Rotation;
+		if (_visionConeNode != null)
+		{
+			_visionConeNode.PlayerSpotted += OnPlayerSpotted;
+			_visionConeNode.PlayerLost += OnPlayerLost;
+		}
 
 		if (PatrolPath != null && !PatrolPath.IsEmpty)
 		{
@@ -85,6 +97,9 @@ public partial class Guard : CampusEntity
 			return;
 		}
 
+		if (_visionConeNode?.CanSeePlayer == true && _visiblePlayer != null && IsInstanceValid(_visiblePlayer))
+			RaiseAlert(60f * (float)delta);
+
 		if (_state != AlertState.Chasing)
 			LowerAlert(10f * (float)delta);
 
@@ -98,25 +113,35 @@ public partial class Guard : CampusEntity
 				_visionCone.Rotation = _startingVisionRotation
 					+ Mathf.Sin(_portalRotationTime * Mathf.Pi) * (Mathf.Pi / 4f);
 			}
+			CheckCatchDistance(_visiblePlayer);
 			return;
 		}
 
 		if (_state == AlertState.Chasing)
 		{
-			Player player = FindPlayer();
-			if (player != null)
-				MoveTowardTarget(player.GlobalPosition, MoveSpeed * ChaseSpeedMultiplier, delta);
+			Player player = IsPlayerValid(_visiblePlayer) ? _visiblePlayer : FindPlayer();
+			if (IsPlayerValid(player))
+			{
+				CheckCatchDistance(player);
+				if (!_hasReportedCatch)
+					MoveTowardTarget(player.GlobalPosition, MoveSpeed * ChaseSpeedMultiplier, delta);
+			}
 			else
+			{
 				StopAndIdle();
+			}
+			return;
+		}
+
+		if (_investigateTarget.HasValue)
+		{
+			ProcessInvestigation(delta);
 			return;
 		}
 
 		if (_state == AlertState.Suspicious)
 		{
-			if (_investigateTarget.HasValue)
-				MoveTowardTarget(_investigateTarget.Value, MoveSpeed, delta);
-			else
-				StopAndIdle();
+			StopAndIdle();
 			return;
 		}
 
@@ -154,27 +179,84 @@ public partial class Guard : CampusEntity
 		UpdateStateFromAlertLevel();
 	}
 
-	/// <summary>Called by NoiseEmitter, Distraction, and Ishie's Decoy.</summary>
 	public void HearNoise(Vector2 sourcePosition, float loudness)
 	{
 		_investigateTarget = sourcePosition;
+		_isLookingAround = false;
+		_investigationLookTimeRemaining = 0f;
 		RaiseAlert(loudness);
+	}
+
+	private void OnPlayerSpotted(Player player)
+	{
+		_visiblePlayer = player;
+		if (IsFrozen || _hasReportedCatch)
+			return;
+
+		if (_violationManager?.ActiveViolation?.IsInstantFailOnSight == true)
+			ReportCaughtOnce("Spotted without ID");
+	}
+
+	private void OnPlayerLost()
+	{
+		_visiblePlayer = null;
+	}
+
+	private void ProcessInvestigation(double delta)
+	{
+		Vector2 target = _investigateTarget.Value;
+		if (!_isLookingAround && GlobalPosition.DistanceTo(target) > 2f)
+		{
+			MoveTowardTarget(target, MoveSpeed, delta);
+			return;
+		}
+
+		if (!_isLookingAround)
+		{
+			_isLookingAround = true;
+			_investigationLookTimeRemaining = 2f;
+		}
+
+		Velocity = Vector2.Zero;
+		PlayDirectional("idle");
+		_investigationLookTimeRemaining -= (float)delta;
+		if (_visionCone != null)
+			_visionCone.Rotation += Mathf.Pi * (float)delta;
+
+		if (_investigationLookTimeRemaining <= 0f)
+		{
+			_investigateTarget = null;
+			_isLookingAround = false;
+			if (_state == AlertState.Suspicious)
+				LowerAlert(_alertLevel);
+		}
+	}
+
+	private void CheckCatchDistance(Player player)
+	{
+		if (IsPlayerValid(player) && GlobalPosition.DistanceTo(player.GlobalPosition) <= 10f)
+			ReportCaughtOnce("Caught by a guard");
+	}
+
+	private void ReportCaughtOnce(string reason)
+	{
+		if (_hasReportedCatch)
+			return;
+
+		_hasReportedCatch = true;
+		_gameManager?.ReportCaught(reason);
 	}
 
 	private void MoveTowardPatrolPoint(double delta)
 	{
 		Vector2 destination = _patrolPoints[_patrolPointIndex];
-		Vector2 offset = destination - GlobalPosition;
-		float distance = offset.Length();
-
-		if (distance <= 2f)
+		if (GlobalPosition.DistanceTo(destination) <= 2f)
 		{
 			BeginPatrolWait();
 			return;
 		}
 
 		MoveTowardTarget(destination, MoveSpeed, delta);
-
 		if (GlobalPosition.DistanceTo(destination) <= 2f)
 			BeginPatrolWait();
 	}
@@ -190,9 +272,9 @@ public partial class Guard : CampusEntity
 		}
 
 		Facing = offset / distance;
-		GetNode<Node2D>("VisionCone").Rotation = Facing.Angle();
+		if (_visionCone != null)
+			_visionCone.Rotation = Facing.Angle();
 
-		// Limit this frame's speed to the remaining distance so the body cannot pass its target.
 		float frameSpeed = Mathf.Min(speed, distance / (float)delta);
 		Velocity = Facing * frameSpeed;
 		MoveAndSlide();
@@ -208,6 +290,11 @@ public partial class Guard : CampusEntity
 		}
 
 		return null;
+	}
+
+	private static bool IsPlayerValid(Player player)
+	{
+		return player != null && GodotObject.IsInstanceValid(player);
 	}
 
 	private void StopAndIdle()

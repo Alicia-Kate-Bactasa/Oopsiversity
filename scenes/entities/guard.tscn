@@ -110,6 +110,7 @@ polygon = PackedVector2Array(0, 0, 80, -46, 80, 46)
 
 [node name="SightRay" type="RayCast2D" parent="VisionCone" unique_id=1405290398]
 position = Vector2(-1, 1)
+enabled = true
 collision_mask = 3
 
 [node name="AlertIcon" type="Sprite2D" parent="." unique_id=232260729]
