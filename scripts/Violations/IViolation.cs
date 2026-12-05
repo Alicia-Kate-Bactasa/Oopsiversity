@@ -5,9 +5,9 @@
  * PURPOSE: Contract for every entry violation. Each violation decides for itself whether the current guard lets the player in (its loophole).
  *
  * TODO CHECKLIST:
- * - [ ] Keep CheckEntryLoophole() pure: return a result, let ExitGate/Guard react.
- * - [ ] Use DetectionMultiplier for violations that make the player easier to spot.
- * - [ ] Add new violation types as new classes, never as switch statements elsewhere.
+ * - [x] Keep CheckEntryLoophole() pure: return a result, let ExitGate/Guard react.
+ * - [x] Use DetectionMultiplier for violations that make the player easier to spot.
+ * - [x] Add new violation types as new classes, never as switch statements elsewhere.
  *
  * DEPENDENCIES / HANDOFFS:
  * - Connects to: ViolationManager (holds ActiveViolation), Guard.cs (argument), ExitGate.cs and portal guards (callers), VisionCone (DetectionMultiplier).
