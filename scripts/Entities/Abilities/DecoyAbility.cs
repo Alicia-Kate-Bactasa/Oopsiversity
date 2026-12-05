@@ -2,12 +2,13 @@
  * FILE: DecoyAbility.cs
  * OWNER: Member 1
  * OOP PILLAR: Polymorphism
- * PURPOSE: Ishie's Decoy: spawns a decoy entity at the player's position that lures nearby guards away.
+ * PURPOSE: Decoy ability: spawns a decoy entity at the player's position that lures nearby guards away.
  *
  * TODO CHECKLIST:
  * - [x] Instantiate scenes/entities/decoy.tscn at player.GetLocation() and add it to the current map's YSort node.
  * - [x] Make the decoy call Guard.HearNoise() on guards in range and free itself after a lifetime (see Decoy.cs).
  * - [x] Only allow one active decoy at a time.
+ * - [x] Copy the player's current animations so the decoy looks like Mochi or Dango.
  *
  * DEPENDENCIES / HANDOFFS:
  * - Connects to: scenes/entities/decoy.tscn, Guard.HearNoise(), MapController (YSort parent), HudController (cooldown).
@@ -85,5 +86,14 @@ public partial class DecoyAbility : Node, ICharacterAbility
         _decoy = DecoyScene.Instantiate<Node2D>();
         parent.AddChild(_decoy);
         _decoy.GlobalPosition = player.GetLocation();
+
+        // The decoy looks like whichever character is playing (Mochi or Dango).
+        var playerSprite = player.GetNodeOrNull<AnimatedSprite2D>("AnimatedSprite2D");
+        var decoySprite = _decoy.GetNodeOrNull<AnimatedSprite2D>("AnimatedSprite2D");
+        if (playerSprite?.SpriteFrames != null && decoySprite != null && playerSprite.SpriteFrames.HasAnimation("idle_down"))
+        {
+            decoySprite.SpriteFrames = playerSprite.SpriteFrames;
+            decoySprite.Play("idle_down");
+        }
     }
 }

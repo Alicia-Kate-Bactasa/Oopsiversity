@@ -2,7 +2,7 @@
  * FILE: GameManager.cs
  * OWNER: Member 3
  * OOP PILLAR: Encapsulation
- * PURPOSE: Autoload that owns run state: selected character, difficulty, countdown timer, private score, next spawn point, and the 1.0-5.0 grade calculation.
+ * PURPOSE: Autoload that owns run state: selected character and ability, difficulty, countdown timer, private score, next spawn point, and the 1.0-5.0 grade calculation.
  *
  * TODO CHECKLIST:
  * - [ ] Implement StartRun(): store selections, set _timeRemaining from RunTimer, set base grade, load first map.
@@ -39,7 +39,8 @@ public partial class GameManager : Node
     // ── Encapsulated state: other scripts read through properties, never write directly ──
     private float _totalScore = FailingGrade;
     private Difficulty _currentDifficulty = Difficulty.Easy;
-    private CharacterId _selectedCharacter = CharacterId.June;
+    private CharacterId _selectedCharacter = CharacterId.Mochi;
+    private AbilityId _selectedAbility = AbilityId.Invisibility;
     private RunTimer _selectedTimer = RunTimer.FiveMinutes;
     private double _timeRemaining;
     private bool _isRunActive;
@@ -50,6 +51,7 @@ public partial class GameManager : Node
 
     public Difficulty CurrentDifficulty => _currentDifficulty;
     public CharacterId SelectedCharacter => _selectedCharacter;
+    public AbilityId SelectedAbility => _selectedAbility;
     public RunTimer SelectedTimer => _selectedTimer;
     public double TimeRemaining => _timeRemaining;
     public float TotalScore => _totalScore;
@@ -64,7 +66,7 @@ public partial class GameManager : Node
         // TODO: [Member 3] Subtract delta, clamp at 0, emit TimerTicked, handle expiry.
     }
 
-    public void StartRun(CharacterId character, Difficulty difficulty, RunTimer timer)
+    public void StartRun(CharacterId character, AbilityId ability, Difficulty difficulty, RunTimer timer)
     {
         // TODO: [Member 3] Store selections, reset _pullUpLog, set _timeRemaining = (double)timer,
         //       set the base grade (decide per difficulty), ask ViolationManager to roll a violation,
