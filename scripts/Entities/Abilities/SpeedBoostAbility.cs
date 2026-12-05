@@ -2,7 +2,7 @@
  * FILE: SpeedBoostAbility.cs
  * OWNER: Member 1
  * OOP PILLAR: Polymorphism
- * PURPOSE: Kensu's Speed Boost: increases movement speed for 5 seconds.
+ * PURPOSE: Speed Boost ability: increases movement speed for 5 seconds.
  *
  * TODO CHECKLIST:
  * - [x] Call player.SetSpeedMultiplier(SpeedMultiplier) on Activate.

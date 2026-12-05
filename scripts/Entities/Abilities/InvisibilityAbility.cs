@@ -2,7 +2,7 @@
  * FILE: InvisibilityAbility.cs
  * OWNER: Member 1
  * OOP PILLAR: Polymorphism
- * PURPOSE: June's Invisibility Cloak: the player cannot be seen by vision cones for 7 seconds.
+ * PURPOSE: Invisibility Cloak ability: the player cannot be seen by vision cones for 7 seconds.
  *
  * TODO CHECKLIST:
  * - [x] Set player.IsInvisible = true on Activate and false on EndEffect.

@@ -2,7 +2,7 @@
  * FILE: Decoy.cs
  * OWNER: Member 1
  * OOP PILLAR: Encapsulation
- * PURPOSE: Ishie's decoy in the world: makes noise that lures nearby guards, then removes itself.
+ * PURPOSE: The Decoy ability's decoy in the world: makes noise that lures nearby guards, then removes itself.
  *
  * TODO CHECKLIST:
  * - [x] Call Guard.HearNoise() on guards within LureRadius every LureInterval seconds.

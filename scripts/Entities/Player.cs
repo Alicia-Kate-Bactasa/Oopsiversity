@@ -8,7 +8,7 @@
  * - [x] Implement Move(): 8-way WASD (move_*) and arrow key (ui_*) input, MoveAndSlide().
  * - [x] Sprint: apply SprintMultiplier while stamina > 0, drain/regen stamina, emit StaminaChanged, play idle/walk animations.
  * - [x] Track nearest IInteractable from InteractArea area_entered/area_exited and call Interact() on the interact action.
- * - [x] On _Ready(), attach the correct ICharacterAbility child for GameManager.SelectedCharacter; trigger it on the ability action.
+ * - [x] On _Ready(), attach the correct ICharacterAbility child for GameManager.SelectedAbility; trigger it on the ability action.
  *
  * DEPENDENCIES / HANDOFFS:
  * - Connects to: CampusEntity (base), ICharacterAbility children, NoiseEmitter (walk/sprint radius), InventorySystem, HudController (StaminaChanged), Guard/VisionCone (IsInvisible), MapController (spawn).
@@ -43,7 +43,7 @@ public partial class Player : CampusEntity
     public float Stamina => _stamina;
     public bool IsSprinting { get; private set; }
 
-    /// <summary>Set by InvisibilityAbility (June). VisionCone ignores the player while true.</summary>
+    /// <summary>Set by InvisibilityAbility. VisionCone ignores the player while true.</summary>
     public bool IsInvisible { get; set; }
 
     public ICharacterAbility Ability => _ability;
@@ -65,14 +65,14 @@ public partial class Player : CampusEntity
         SelectAbility();
     }
 
-    /// <summary>Keeps the Abilities child that matches the chosen character and frees the other three.</summary>
+    /// <summary>Keeps the Abilities child that matches the ability picked in the run setup menu and frees the other three.</summary>
     private void SelectAbility()
     {
-        string keep = GetNode<GameManager>("/root/GameManager").SelectedCharacter switch
+        string keep = GetNode<GameManager>("/root/GameManager").SelectedAbility switch
         {
-            CharacterId.Lily => "TimeFreezeAbility",
-            CharacterId.Kensu => "SpeedBoostAbility",
-            CharacterId.Ishie => "DecoyAbility",
+            AbilityId.TimeFreeze => "TimeFreezeAbility",
+            AbilityId.SpeedBoost => "SpeedBoostAbility",
+            AbilityId.Decoy => "DecoyAbility",
             _ => "InvisibilityAbility",
         };
 
@@ -191,7 +191,7 @@ public partial class Player : CampusEntity
         return wasd != Vector2.Zero ? wasd : Input.GetVector("ui_left", "ui_right", "ui_up", "ui_down");
     }
 
-    /// <summary>Used by SpeedBoostAbility (Kensu). 1.0 = normal speed.</summary>
+    /// <summary>Used by SpeedBoostAbility. 1.0 = normal speed.</summary>
     public void SetSpeedMultiplier(float multiplier)
     {
         _speedMultiplier = multiplier;

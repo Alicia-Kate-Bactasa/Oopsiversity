@@ -65,7 +65,7 @@ Every `.cs` file starts with a header block (owner, OOP pillar, purpose, TODO ch
 | **Shared** | Enums | `Core/GameEnums.cs` (announce changes before editing) |
 
 ### Characters & NPCs
-- **Playable:** June (Invisibility Cloak, 7s), Lily (Time Freeze, 7s), Kensu (Speed Boost, 5s), Ishie (Decoy).
+- **Playable:** Mochi (girl) or Dango (boy). Before the run, alongside the difficulty, the player picks one of four abilities: Invisibility Cloak (7s), Time Freeze (7s), Speed Boost (5s) or Decoy.
 - **NPCs:** Siomai ni Ki (vendor), Meebo (10s Emergency Proctor: -0.35, +-0.15 for catching the cheater), Sir Edwin (-0.25 paper delivery), Benjiro (-0.25 feed the dog).
 
 ### Controls

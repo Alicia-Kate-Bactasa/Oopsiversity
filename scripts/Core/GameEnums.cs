@@ -30,12 +30,20 @@ public enum RunTimer
     OneMinute = 60,
 }
 
+/// <summary>Playable look. Only changes the sprite; the ability is chosen separately (AbilityId).</summary>
 public enum CharacterId
 {
-    June,   // Invisibility Cloak, 7s
-    Lily,   // Time Freeze, 7s
-    Kensu,  // Speed Boost, 5s
-    Ishie,  // Decoy
+    Mochi,  // Girl
+    Dango,  // Boy
+}
+
+/// <summary>Ability picked in the run setup menu, independent of the character.</summary>
+public enum AbilityId
+{
+    Invisibility,  // Invisibility Cloak, 7s
+    TimeFreeze,    // Time Freeze, 7s
+    SpeedBoost,    // Speed Boost, 5s
+    Decoy,         // Decoy
 }
 
 public enum AlertState

@@ -2,7 +2,7 @@
  * FILE: TimeFreezeAbility.cs
  * OWNER: Member 1
  * OOP PILLAR: Polymorphism
- * PURPOSE: Lily's Time Freeze: every guard stops moving and rotating for 7 seconds.
+ * PURPOSE: Time Freeze ability: every guard stops moving and rotating for 7 seconds.
  *
  * TODO CHECKLIST:
  * - [x] On Activate, set IsFrozen = true on every node in group "guards".

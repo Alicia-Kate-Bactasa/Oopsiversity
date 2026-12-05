@@ -2,7 +2,7 @@
  * FILE: DecoyAbility.cs
  * OWNER: Member 1
  * OOP PILLAR: Polymorphism
- * PURPOSE: Ishie's Decoy: spawns a decoy entity at the player's position that lures nearby guards away.
+ * PURPOSE: Decoy ability: spawns a decoy entity at the player's position that lures nearby guards away.
  *
  * TODO CHECKLIST:
  * - [x] Instantiate scenes/entities/decoy.tscn at player.GetLocation() and add it to the current map's YSort node.

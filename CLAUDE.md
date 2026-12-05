@@ -23,7 +23,7 @@ OOPsiversity is an 8-bit top-down campus stealth game for a university OOP cours
   - `Core/CampusEntity` (abstract `CharacterBody2D`): `_PhysicsProcess` is the *only* caller of the abstract `Move(delta)`. `Player` and `Guard` subclass it.
   - `Core/IInteractable` (`GetPrompt`/`CanInteract`/`Interact(Player)`): implemented by Area2D roots on physics layer 5 `interactables`; the Player's `InteractArea` detects them and casts to the interface.
   - `Violations/IViolation`: each violation implements its own `CheckEntryLoophole(Guard)`. Add new violations as new classes, never as switch statements elsewhere.
-  - `Entities/Abilities/ICharacterAbility`: one implementation per playable character (June=Invisibility, Lily=TimeFreeze, Kensu=SpeedBoost, Ishie=Decoy); `Player` picks one from `GameManager.SelectedCharacter`.
+  - `Entities/Abilities/ICharacterAbility`: one implementation per ability (Invisibility, TimeFreeze, SpeedBoost, Decoy). The player picks the ability separately from the character (Mochi or Dango, which only changes the look) in the run setup menu; `Player` keeps the one matching `GameManager.SelectedAbility`.
 - **Shared enums** live only in `Core/GameEnums.cs` (Difficulty, RunTimer in seconds, CharacterId, AlertState, GradeRank, ...). Don't redefine enums elsewhere; this file is shared across team members.
 - **Grades** run 1.0 (best) to 5.0 (fail/INC). "Pull-ups" *lower* the grade: pass positive amounts to `ApplyPullUp`.
 - `Inventory/Item` and `Inventory/Task` are `[GlobalClass]` Resources (`.tres` in `resources/`). Resources are shared between scenes, so reset run state (`Task.ResetProgress()`) or `Duplicate()` before mutating. Note `Task` shadows `System.Threading.Tasks.Task`.
