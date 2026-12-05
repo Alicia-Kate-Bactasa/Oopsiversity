@@ -2,15 +2,16 @@
  * FILE: AppearanceViolation.cs
  * OWNER: Member 1
  * OOP PILLAR: Polymorphism
- * PURPOSE: Unauthorized hair color violation. The player is easier to spot, so guard vision reaches farther.
+ * PURPOSE: Unauthorized hair color violation (Hard). The player is easier to spot, so guard vision reaches farther.
  *
  * TODO CHECKLIST:
- * - [ ] Set DetectionMultiplier > 1 (e.g. 1.35) and have VisionCone apply it.
- * - [ ] Implement CheckEntryLoophole() (e.g. wearing a cap/hood item hides the hair).
- * - [ ] Add a cure path (item) with Member 3 if the design calls for it.
+ * - [x] DetectionMultiplier = 1.35 (VisionCone multiplies ViewDistance by it).
+ * - [x] CheckEntryLoophole(): the guard is not watching, with the watch range also stretched by DetectionMultiplier.
+ * - [x] No cure item: the scenario list has no cap or hood, so hair can only be snuck past.
+ * - [ ] Balance DetectionMultiplier with Member 2 once vision cones work.
  *
  * DEPENDENCIES / HANDOFFS:
- * - Connects to: ViolationManager, VisionCone.cs (DetectionMultiplier), Guard.cs, Item.cs (hood/cap cure).
+ * - Connects to: ViolationManager, GuardWatch, VisionCone.cs (DetectionMultiplier), Guard.cs.
  */
 using Godot;
 using OOPsiversity.Core;
@@ -20,17 +21,14 @@ namespace OOPsiversity.Violations;
 
 public partial class AppearanceViolation : RefCounted, IViolation
 {
-    public string DisplayName => "Unauthorized Hair Color";
+    public string DisplayName => "Unauthorized hair color";
     public ViolationTier Tier => ViolationTier.Appearance;
-    public string Description => ""; // TODO: [Member 1] Hint text.
+    public string Description => "Neon hair is seen from far away. Give guards a wide berth and only cross when they are turned away.";
     public bool IsInstantFailOnSight => false;
-
-    // TODO: [Member 1] Balance with Member 2.
     public float DetectionMultiplier => 1.35f;
 
     public bool CheckEntryLoophole(Guard currentGuard)
     {
-        // TODO: [Member 1] e.g. true if the player holds a cap/hood Cure item.
-        return false;
+        return GuardWatch.IsNotWatching(currentGuard, GuardWatch.DefaultWatchRange * DetectionMultiplier);
     }
 }

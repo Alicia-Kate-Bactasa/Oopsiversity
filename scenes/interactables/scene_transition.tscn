@@ -1,16 +1,17 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://idr8po6xnace"]
 
-[ext_resource type="Script" path="res://scripts/World/SceneTransition.cs" id="1_script"]
+[ext_resource type="Script" uid="uid://ke2bq6mxicus" path="res://scripts/World/SceneTransition.cs" id="1_script"]
 
 [sub_resource type="RectangleShape2D" id="trigger_box"]
-size = Vector2(16, 16)
+size = Vector2(20, 28)
 
-[node name="SceneTransition" type="Area2D"]
+[node name="SceneTransition" type="Area2D" unique_id=596664926]
 collision_layer = 16
 collision_mask = 2
 script = ExtResource("1_script")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=219638688]
+position = Vector2(2, 6)
 shape = SubResource("trigger_box")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=236789519]

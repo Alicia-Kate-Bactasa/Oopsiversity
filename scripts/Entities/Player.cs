@@ -8,12 +8,14 @@
  * - [x] Implement Move(): 8-way WASD (move_*) and arrow key (ui_*) input, MoveAndSlide().
  * - [x] Sprint: apply SprintMultiplier while stamina > 0, drain/regen stamina, emit StaminaChanged, play idle/walk animations.
  * - [x] Track nearest IInteractable from InteractArea area_entered/area_exited and call Interact() on the interact action.
- * - [ ] On _Ready(), attach the correct ICharacterAbility child for GameManager.SelectedCharacter; trigger it on the ability action.
+ * - [x] On _Ready(), attach the correct ICharacterAbility child for GameManager.SelectedAbility; trigger it on the ability action.
+ * - [x] On _Ready(), show the chosen character: Mochi keeps the AnimatedSprite2D frames in player.tscn (Ishie art), Dango swaps in DangoFrames.
  *
  * DEPENDENCIES / HANDOFFS:
  * - Connects to: CampusEntity (base), ICharacterAbility children, NoiseEmitter (walk/sprint radius), InventorySystem, HudController (StaminaChanged), Guard/VisionCone (IsInvisible), MapController (spawn).
  */
 using Godot;
+using OOPsiversity.Autoload;
 using OOPsiversity.Core;
 using OOPsiversity.Entities.Abilities;
 
@@ -39,10 +41,13 @@ public partial class Player : CampusEntity
     private readonly System.Collections.Generic.List<IInteractable> _nearby = new();
     private ICharacterAbility _ability;
 
+    // Dango's animations (resources/characters/dango_frames.tres). Mochi uses the frames already on the AnimatedSprite2D.
+    [Export] public SpriteFrames DangoFrames { get; set; }
+
     public float Stamina => _stamina;
     public bool IsSprinting { get; private set; }
 
-    /// <summary>Set by InvisibilityAbility (June). VisionCone ignores the player while true.</summary>
+    /// <summary>Set by InvisibilityAbility. VisionCone ignores the player while true.</summary>
     public bool IsInvisible { get; set; }
 
     public ICharacterAbility Ability => _ability;
@@ -60,7 +65,40 @@ public partial class Player : CampusEntity
         var interactArea = GetNode<Area2D>("InteractArea");
         interactArea.AreaEntered += OnInteractAreaEntered;
         interactArea.AreaExited += OnInteractAreaExited;
-        // TODO: [Member 1] Pick the ability node for GameManager.SelectedCharacter (June/Lily/Kensu/Ishie).
+
+        ApplyCharacterLook();
+        SelectAbility();
+    }
+
+    /// <summary>Swaps in Dango's animations when Dango is the selected character.</summary>
+    private void ApplyCharacterLook()
+    {
+        if (GetNode<GameManager>("/root/GameManager").SelectedCharacter != CharacterId.Dango || DangoFrames == null)
+            return;
+
+        var sprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
+        sprite.SpriteFrames = DangoFrames;
+        sprite.Play("idle_down");
+    }
+
+    /// <summary>Keeps the Abilities child that matches the ability picked in the run setup menu and frees the other three.</summary>
+    private void SelectAbility()
+    {
+        string keep = GetNode<GameManager>("/root/GameManager").SelectedAbility switch
+        {
+            AbilityId.TimeFreeze => "TimeFreezeAbility",
+            AbilityId.SpeedBoost => "SpeedBoostAbility",
+            AbilityId.Decoy => "DecoyAbility",
+            _ => "InvisibilityAbility",
+        };
+
+        foreach (Node child in GetNode("Abilities").GetChildren())
+        {
+            if (child.Name == keep)
+                _ability = child as ICharacterAbility;
+            else
+                child.QueueFree();
+        }
     }
 
     public override void _Process(double delta)
@@ -121,7 +159,12 @@ public partial class Player : CampusEntity
             _nearestInteractable.Interact(this);
             return;
         }
-        // TODO: [Member 1] "use_ability" -> _ability?.Activate(this) if CanActivate.
+        if (@event.IsActionPressed("use_ability") && _ability != null && _ability.CanActivate(this))
+        {
+            GetViewport().SetInputAsHandled();
+            _ability.Activate(this);
+            return;
+        }
         // TODO: [Member 3] "slot_1".."slot_3" and "drop_item" are handled by InventorySystem.
     }
 
@@ -164,7 +207,7 @@ public partial class Player : CampusEntity
         return wasd != Vector2.Zero ? wasd : Input.GetVector("ui_left", "ui_right", "ui_up", "ui_down");
     }
 
-    /// <summary>Used by SpeedBoostAbility (Kensu). 1.0 = normal speed.</summary>
+    /// <summary>Used by SpeedBoostAbility. 1.0 = normal speed.</summary>
     public void SetSpeedMultiplier(float multiplier)
     {
         _speedMultiplier = multiplier;

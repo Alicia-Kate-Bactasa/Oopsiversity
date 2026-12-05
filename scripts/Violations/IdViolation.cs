@@ -5,12 +5,12 @@
  * PURPOSE: No school ID violation (Hard). Being spotted by any guard is an instant fail unless the ID is recovered.
  *
  * TODO CHECKLIST:
- * - [ ] Return IsInstantFailOnSight = true until the Lost ID favor or Lost & Found returns the ID.
- * - [ ] Implement CheckEntryLoophole() (e.g. sneaking past while the Portal guard is distracted).
- * - [ ] Coordinate with Member 2 so Guard calls GameManager.ReportCaught() immediately on sight.
+ * - [x] IsInstantFailOnSight is true until HasRecoveredId is set (Lost ID favor / Lost & Found, if the team adds one).
+ * - [x] CheckEntryLoophole(): stricter than the others. The guard must be frozen, the player invisible, or the guard both turned away and away from its post.
+ * - [ ] Coordinate with Member 2 so Guard calls GameManager.ReportCaught() immediately on sight while IsInstantFailOnSight.
  *
  * DEPENDENCIES / HANDOFFS:
- * - Connects to: ViolationManager, Guard.cs/VisionCone (instant fail), FavorNpc (Lost ID favor), ExitGate.cs.
+ * - Connects to: ViolationManager, GuardWatch, Guard.cs/VisionCone (instant fail), FavorNpc (sets HasRecoveredId), ExitGate.cs.
  */
 using Godot;
 using OOPsiversity.Core;
@@ -20,15 +20,26 @@ namespace OOPsiversity.Violations;
 
 public partial class IdViolation : RefCounted, IViolation
 {
-    public string DisplayName => "No School ID";
+    public string DisplayName => "No school ID";
     public ViolationTier Tier => ViolationTier.Id;
-    public string Description => ""; // TODO: [Member 1] Hint text, e.g. "Check Lost & Found on 1F."
-    public bool IsInstantFailOnSight => true; // TODO: [Member 1] false once the ID is recovered.
+    public string Description => "No ID means instant failure if any guard sees you. Take the back routes and only cross when the guard is turned away and far off.";
+
+    /// <summary>Set by June's Lost ID favor. Once true, being seen is no longer an instant fail.</summary>
+    public bool HasRecoveredId { get; set; }
+
+    public bool IsInstantFailOnSight => !HasRecoveredId;
     public float DetectionMultiplier => 1.0f;
 
     public bool CheckEntryLoophole(Guard currentGuard)
     {
-        // TODO: [Member 1] Define the ID loophole with the team.
-        return false;
+        var player = GuardWatch.FindPlayer(currentGuard);
+        if (player == null || currentGuard.State == AlertState.Chasing)
+            return false;
+
+        if (GuardWatch.IsNeutralized(currentGuard, player))
+            return true;
+
+        return GuardWatch.IsFacingAway(currentGuard, player)
+            && GuardWatch.IsAway(currentGuard, player, GuardWatch.DefaultWatchRange);
     }
 }

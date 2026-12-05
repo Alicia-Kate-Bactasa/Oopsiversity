@@ -5,8 +5,8 @@
  * PURPOSE: Shared contract for anything the player can use with E / Space (NPCs, task items, transitions, hint papers, distractions, exit gate).
  *
  * TODO CHECKLIST:
- * - [ ] Keep the interface minimal; put optional behavior in implementing classes.
- * - [ ] Player.cs finds the nearest IInteractable inside its InteractArea and calls Interact().
+ * - [x] Keep the interface minimal; put optional behavior in implementing classes.
+ * - [x] Player.cs finds the nearest IInteractable inside its InteractArea and calls Interact().
  * - [x] HudController shows GetPrompt() text above the nearest interactable.
  *
  * DEPENDENCIES / HANDOFFS:
