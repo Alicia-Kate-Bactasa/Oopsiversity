@@ -9,6 +9,7 @@
  * - [x] Sprint: apply SprintMultiplier while stamina > 0, drain/regen stamina, emit StaminaChanged, play idle/walk animations.
  * - [x] Track nearest IInteractable from InteractArea area_entered/area_exited and call Interact() on the interact action.
  * - [x] On _Ready(), attach the correct ICharacterAbility child for GameManager.SelectedAbility; trigger it on the ability action.
+ * - [x] On _Ready(), show the chosen character: Mochi keeps the AnimatedSprite2D frames in player.tscn (Ishie art), Dango swaps in DangoFrames.
  *
  * DEPENDENCIES / HANDOFFS:
  * - Connects to: CampusEntity (base), ICharacterAbility children, NoiseEmitter (walk/sprint radius), InventorySystem, HudController (StaminaChanged), Guard/VisionCone (IsInvisible), MapController (spawn).
@@ -40,6 +41,9 @@ public partial class Player : CampusEntity
     private readonly System.Collections.Generic.List<IInteractable> _nearby = new();
     private ICharacterAbility _ability;
 
+    // Dango's animations (resources/characters/dango_frames.tres). Mochi uses the frames already on the AnimatedSprite2D.
+    [Export] public SpriteFrames DangoFrames { get; set; }
+
     public float Stamina => _stamina;
     public bool IsSprinting { get; private set; }
 
@@ -62,7 +66,19 @@ public partial class Player : CampusEntity
         interactArea.AreaEntered += OnInteractAreaEntered;
         interactArea.AreaExited += OnInteractAreaExited;
 
+        ApplyCharacterLook();
         SelectAbility();
+    }
+
+    /// <summary>Swaps in Dango's animations when Dango is the selected character.</summary>
+    private void ApplyCharacterLook()
+    {
+        if (GetNode<GameManager>("/root/GameManager").SelectedCharacter != CharacterId.Dango || DangoFrames == null)
+            return;
+
+        var sprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
+        sprite.SpriteFrames = DangoFrames;
+        sprite.Play("idle_down");
     }
 
     /// <summary>Keeps the Abilities child that matches the ability picked in the run setup menu and frees the other three.</summary>
