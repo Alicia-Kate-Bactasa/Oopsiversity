@@ -113,7 +113,8 @@ public partial class Guard : CampusEntity
 				_visionCone.Rotation = _startingVisionRotation
 					+ Mathf.Sin(_portalRotationTime * Mathf.Pi) * (Mathf.Pi / 4f);
 			}
-			CheckCatchDistance(_visiblePlayer);
+			if (_state == AlertState.Chasing)
+				CheckCatchDistance(_visiblePlayer);
 			return;
 		}
 
