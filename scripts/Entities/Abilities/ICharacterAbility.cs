@@ -5,9 +5,9 @@
  * PURPOSE: Contract every character ability implements so Player can call Activate() without knowing which character is selected.
  *
  * TODO CHECKLIST:
- * - [ ] Keep members limited to what Player and HudController need.
- * - [ ] Each ability node emits its own Activated/Ended signals for the HUD cooldown icon.
- * - [ ] Document duration and cooldown values in the implementing class.
+ * - [x] Keep members limited to what Player and HudController need.
+ * - [x] Each ability node emits its own Activated/Ended signals for the HUD cooldown icon.
+ * - [x] Document duration and cooldown values in the implementing class.
  *
  * DEPENDENCIES / HANDOFFS:
  * - Connects to: Player.cs (caller), InvisibilityAbility, TimeFreezeAbility, SpeedBoostAbility, DecoyAbility (implementers), HudController (cooldown display).
