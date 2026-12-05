@@ -35,8 +35,16 @@ public partial class Task : Resource
 
     public bool TryComplete(InventorySystem inventory)
     {
-        // TODO: [Member 3] If RequiredItem is null or inventory.HasItem(RequiredItem): mark done, emit Completed.
-        return false;
+        if (_isCompleted)
+            return true;
+
+        bool hasRequirement = RequiredItem == null || (inventory != null && inventory.HasItem(RequiredItem));
+        if (!hasRequirement)
+            return false;
+
+        _isCompleted = true;
+        EmitSignal(SignalName.Completed, this);
+        return true;
     }
 
     /// <summary>Call at the start of each run because Resources are shared between scenes.</summary>

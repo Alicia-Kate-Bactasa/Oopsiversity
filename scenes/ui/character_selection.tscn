@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://b2aijm4e0f8nr"]
+
+[ext_resource type="Texture2D" uid="uid://bl61jadp3ek6r" path="res://assets/extras/OOPSIVERSITY (10).png" id="1_7nuc1"]
+[ext_resource type="Texture2D" uid="uid://dgcpgalrj2qod" path="res://assets/extras/OOPSIVERSITY (5).png" id="2_g7mbk"]
+[ext_resource type="Texture2D" uid="uid://bw1w2ul50rpme" path="res://assets/extras/OOPSIVERSITY (9).png" id="3_7nuc1"]
+[ext_resource type="Texture2D" uid="uid://0bplf5fkirjb" path="res://assets/extras/OOPSIVERSITY (6).png" id="4_hnrdf"]
+[ext_resource type="Texture2D" uid="uid://b785e1ah1ar08" path="res://assets/extras/OOPSIVERSITY (8).png" id="5_epxdy"]
+
+[node name="character_selection" type="Node2D" unique_id=331018446]
+
+[node name="Oopsiversity(10)" type="Sprite2D" parent="." unique_id=1282095854]
+position = Vector2(162.5, 90)
+scale = Vector2(0.16927083, 0.16666669)
+texture = ExtResource("1_7nuc1")
+
+[node name="TextureButton" type="TextureButton" parent="." unique_id=204169133]
+offset_left = 60.000004
+offset_top = 42.0
+offset_right = 565.0
+offset_bottom = 876.0
+scale = Vector2(0.15, 0.15)
+texture_normal = ExtResource("2_g7mbk")
+texture_hover = ExtResource("3_7nuc1")
+
+[node name="TextureButton2" type="TextureButton" parent="." unique_id=164226389]
+offset_left = 180.0
+offset_top = 43.0
+offset_right = 685.0
+offset_bottom = 877.0
+scale = Vector2(0.15, 0.15)
+texture_normal = ExtResource("4_hnrdf")
+texture_hover = ExtResource("5_epxdy")

@@ -1,0 +1,49 @@
+[gd_scene format=3 uid="uid://b2u54fkkh8rl8"]
+
+[ext_resource type="Texture2D" uid="uid://kal74rbfkt7o" path="res://assets/extras/4.png" id="1_j7vw8"]
+[ext_resource type="Texture2D" uid="uid://bth8xejdcb3nw" path="res://assets/extras/OOPSIVERSITY (18).png" id="2_6sdj7"]
+[ext_resource type="Texture2D" uid="uid://s0dbrcxpldy1" path="res://assets/extras/OOPSIVERSITY (27).png" id="3_j7vw8"]
+[ext_resource type="Texture2D" uid="uid://bo261sfqfv2te" path="res://assets/extras/OOPSIVERSITY (21).png" id="4_x744d"]
+[ext_resource type="Texture2D" uid="uid://cyr6mghsuwvyb" path="res://assets/extras/OOPSIVERSITY (19).png" id="5_w46fk"]
+[ext_resource type="Texture2D" uid="uid://cc4brogjxpbcm" path="res://assets/extras/OOPSIVERSITY (28).png" id="6_6sdj7"]
+[ext_resource type="Texture2D" uid="uid://batrm5ebwg200" path="res://assets/extras/OOPSIVERSITY (22).png" id="7_bj8bo"]
+[ext_resource type="Texture2D" uid="uid://b0ocvrdedncoq" path="res://assets/extras/OOPSIVERSITY (20).png" id="8_2yu4s"]
+[ext_resource type="Texture2D" uid="uid://cor80ery1dsnu" path="res://assets/extras/OOPSIVERSITY (29).png" id="9_w5dlr"]
+[ext_resource type="Texture2D" uid="uid://b8vi62xdnfaix" path="res://assets/extras/OOPSIVERSITY (23).png" id="10_dhmd7"]
+
+[node name="difficulty_pick" type="Node2D" unique_id=1877017032]
+
+[node name="4" type="Sprite2D" parent="." unique_id=822083129]
+position = Vector2(159.75, 89.999985)
+scale = Vector2(0.16380207, 0.16481481)
+texture = ExtResource("1_j7vw8")
+
+[node name="TextureButton" type="TextureButton" parent="." unique_id=83720834]
+offset_left = 110.000015
+offset_top = 66.00001
+offset_right = 665.0
+offset_bottom = 289.0
+scale = Vector2(0.18, 0.18)
+texture_normal = ExtResource("2_6sdj7")
+texture_pressed = ExtResource("3_j7vw8")
+texture_hover = ExtResource("4_x744d")
+
+[node name="TextureButton2" type="TextureButton" parent="." unique_id=1099643551]
+offset_left = 109.99999
+offset_top = 96.0
+offset_right = 665.0
+offset_bottom = 319.0
+scale = Vector2(0.18, 0.18)
+texture_normal = ExtResource("5_w46fk")
+texture_pressed = ExtResource("6_6sdj7")
+texture_hover = ExtResource("7_bj8bo")
+
+[node name="TextureButton3" type="TextureButton" parent="." unique_id=297564450]
+offset_left = 109.99999
+offset_top = 125.00001
+offset_right = 665.0
+offset_bottom = 348.0
+scale = Vector2(0.18, 0.18)
+texture_normal = ExtResource("8_2yu4s")
+texture_pressed = ExtResource("9_w5dlr")
+texture_hover = ExtResource("10_dhmd7")
