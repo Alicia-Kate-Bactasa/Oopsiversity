@@ -1,27 +1,47 @@
+/*
+ * FILE: ItemPickup.cs
+ * OWNER: Member 3 (cure pickups added by Member 1 in step 5)
+ * OOP PILLAR: Encapsulation
+ * PURPOSE: World pickup Area2D implementing IInteractable for items and the backpack unlock.
+ *
+ * TODO CHECKLIST:
+ * - [x] Pick up into InventorySystem; backpack unlocks the bag.
+ * - [x] Cure items (black socks, shoes) only appear when they fix the active violation, and are worn right away (Item.Use).
+ *
+ * DEPENDENCIES / HANDOFFS:
+ * - Connects to: Item.cs, InventorySystem, ViolationManager (CureItemId, IsCured), DialogueBox, scenes/interactables/task_item.tscn.
+ */
 using Godot;
+using OOPsiversity.Autoload;
 using OOPsiversity.Core;
 using OOPsiversity.Entities;
+using OOPsiversity.UI;
 
 namespace OOPsiversity.Inventory;
 
-/*
-- FILE: ItemPickup.cs
-- OWNER: Member 3
-- OOP PILLAR: Encapsulation
-- PURPOSE: World pickup Area2D implementing IInteractable for items and the backpack unlock.
- */
 public partial class ItemPickup : Area2D, IInteractable
 {
     [Export] public Item Item { get; set; }
     [Export] public bool IsBackpack { get; set; }
 
+    public override void _Ready()
+    {
+        // Cure items only show up in runs where they fix the violation (black socks for socks, shoes for slippers).
+        if (Item?.Type == ItemType.Cure)
+        {
+            var violations = GetNode<ViolationManager>("/root/ViolationManager");
+            if (violations.IsCured || violations.ActiveViolation?.CureItemId != Item.Id)
+                QueueFree();
+        }
+    }
+
     public string GetPrompt()
     {
         if (IsBackpack)
-            return "[E] Pick up Backpack";
+            return "E: Pick up Backpack";
 
         string itemName = string.IsNullOrWhiteSpace(Item?.DisplayName) ? "Item" : Item.DisplayName;
-        return $"[E] Pick up {itemName}";
+        return Item?.Type == ItemType.Cure ? $"E: Put on {itemName}" : $"E: Pick up {itemName}";
     }
 
     public bool CanInteract(Player player)
@@ -33,6 +53,15 @@ public partial class ItemPickup : Area2D, IInteractable
     {
         if (!CanInteract(player))
             return;
+
+        if (Item?.Type == ItemType.Cure)
+        {
+            Item.Use(player); // cures the violation; the player switches back to the normal look
+            string who = GetNode<GameManager>("/root/GameManager").SelectedCharacter.ToString();
+            DialogueBox.Get(this).ShowLines(who, new[] { $"{Item.DisplayName}! Now I look like I belong here." });
+            QueueFree();
+            return;
+        }
 
         InventorySystem inventory = FindInventory(player);
         if (inventory == null)

@@ -11,7 +11,8 @@
  * - [x] Highest AlertState among guards (Guard.AlertStateChanged) as text.
  * - [x] Ability name and cooldown from Player.Ability every frame.
  * - [x] Objective line: next route checkpoints, then the exit portal (GameManager.CheckpointVisited).
- * - [ ] Task checklist and inventory slots (step 5, InventorySystem.InventoryChanged).
+ * - [x] Task checklist under the objective ([ ] / [x] with points), refreshed on GameManager.TaskCompleted.
+ * - [ ] Inventory slots (InventorySystem.InventoryChanged) once there are item icons.
  * - [ ] Swap the alert text for the suspicion eye art.
  *
  * DEPENDENCIES / HANDOFFS:
@@ -34,6 +35,7 @@ public partial class HudController : CanvasLayer
     private Label _promptLabel;
     private Label _abilityLabel;
     private Label _objectiveLabel;
+    private VBoxContainer _checklist;
 
     private GameManager _gameManager;
     private ViolationManager _violations;
@@ -49,16 +51,19 @@ public partial class HudController : CanvasLayer
         _promptLabel = GetNodeOrNull<Label>("%PromptLabel");
         _abilityLabel = GetNodeOrNull<Label>("%AbilityLabel");
         _objectiveLabel = GetNodeOrNull<Label>("%ObjectiveLabel");
+        _checklist = GetNodeOrNull<VBoxContainer>("%Checklist");
 
         _gameManager = GetNode<GameManager>("/root/GameManager");
         _violations = GetNode<ViolationManager>("/root/ViolationManager");
         _gameManager.TimerTicked += UpdateTimer;
         _violations.ViolationCured += UpdateViolation;
         _gameManager.CheckpointVisited += OnCheckpointVisited;
+        _gameManager.TaskCompleted += OnTaskCompleted;
 
         UpdateTimer(_gameManager.IsRunActive ? _gameManager.TimeRemaining : (double)_gameManager.SelectedTimer);
         UpdateViolation();
         UpdateObjective();
+        UpdateChecklist();
         UpdatePrompt("");
 
         // The player and guards are siblings in the map; wait one frame so they are all ready.
@@ -71,6 +76,7 @@ public partial class HudController : CanvasLayer
         _gameManager.TimerTicked -= UpdateTimer;
         _violations.ViolationCured -= UpdateViolation;
         _gameManager.CheckpointVisited -= OnCheckpointVisited;
+        _gameManager.TaskCompleted -= OnTaskCompleted;
     }
 
     private void ConnectToMap()
@@ -160,6 +166,32 @@ public partial class HudController : CanvasLayer
 
     private void OnCheckpointVisited(Checkpoint checkpoint) => UpdateObjective();
 
+    private void OnTaskCompleted(string taskId)
+    {
+        UpdateObjective();
+        UpdateChecklist();
+    }
+
+    /// <summary>One line per scenario task: "[ ] Buy coffee 15" or "[x] Buy coffee 15" in green.</summary>
+    private void UpdateChecklist()
+    {
+        if (_checklist == null)
+            return;
+
+        foreach (var child in _checklist.GetChildren())
+            child.QueueFree();
+
+        foreach (var task in _gameManager.RunTasks)
+        {
+            var line = new Label
+            {
+                Text = $"{(task.IsCompleted ? "[x]" : "[ ]")} {task.Description}  {task.Points}",
+                Modulate = task.IsCompleted ? new Color(0.55f, 0.95f, 0.55f) : new Color(1f, 1f, 1f, 0.9f),
+            };
+            _checklist.AddChild(line);
+        }
+    }
+
     /// <summary>"Go: Bunzel 2F > Canteen" until the route is done, then "Escape: Portal 2".</summary>
     private void UpdateObjective()
     {
@@ -174,9 +206,10 @@ public partial class HudController : CanvasLayer
         }
 
         var remaining = _gameManager.RemainingCheckpoints;
-        _objectiveLabel.Text = remaining.Count > 0
-            ? "Go: " + string.Join(" > ", remaining.ConvertAll(Violations.Scenario.CheckpointName))
-            : $"Escape: {Violations.Scenario.PortalName(scenario.ExitPortal)}";
+        string exit = Violations.Scenario.PortalName(scenario.ExitPortal);
+        _objectiveLabel.Text = remaining.Count > 0 ? "Go: " + string.Join(" > ", remaining.ConvertAll(Violations.Scenario.CheckpointName))
+            : !_gameManager.HasCompletedMainTask ? $"Do a task, then escape: {exit}"
+            : $"Escape: {exit}";
     }
 
     public void UpdatePrompt(string prompt)

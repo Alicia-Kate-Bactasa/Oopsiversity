@@ -6,6 +6,7 @@
  *
  * TODO CHECKLIST:
  * - [x] StartRun(): store selections, roll the scenario, open the roulette/briefing. BeginScenario() (briefing's Start) starts the timer at the scenario's start portal.
+ * - [x] CompleteTask(id): marks the run task done and pulls the grade up by Points / 100 (TaskSpot).
  * - [x] Checkpoints (VisitCheckpoint / RemainingCheckpoints) and CanExtract for the scenario's exit portal (ExitGate).
  * - [x] Tick the timer in _Process, emit TimerTicked, and on 0:00 emit TimeExpired and load game_over.tscn (5.0 INC).
  * - [x] Remember LastFailReason for the Game Over screen; RestartRun() for its Retry button.
@@ -36,8 +37,8 @@ public partial class GameManager : Node
     public const string ScenarioRevealScene = "res://scenes/ui/scenario_reveal.tscn";
     public const string StreetScene = "res://scenes/maps/outside_street.tscn";
 
-    // TODO: [Member 1] Step 5: set true once task items/spots are in the maps, so escaping needs at least one task done.
-    public const bool RequireTaskToExtract = false;
+    /// <summary>Escaping needs at least one scenario task done (TaskSpots in the maps).</summary>
+    public const bool RequireTaskToExtract = true;
 
     // TODO: [Member 3] Emit every frame (or once per second) while a run is active.
     [Signal] public delegate void TimerTickedEventHandler(double secondsRemaining);
@@ -53,6 +54,9 @@ public partial class GameManager : Node
 
     /// <summary>Emitted when the player reaches a checkpoint of the scenario's route for the first time.</summary>
     [Signal] public delegate void CheckpointVisitedEventHandler(Checkpoint checkpoint);
+
+    /// <summary>Emitted when a scenario task is completed (HUD checklist, objective line).</summary>
+    [Signal] public delegate void TaskCompletedEventHandler(string taskId);
 
     // ── Encapsulated state: other scripts read through properties, never write directly ──
     private float _totalScore = FailingGrade;
@@ -164,6 +168,20 @@ public partial class GameManager : Node
 
         string spawn = scenario != null ? $"Start{scenario.StartPortal}" : "Default";
         ChangeMap(StreetScene, spawn);
+    }
+
+    /// <summary>TaskSpot: completes the run's task with this id and pulls the grade up by its Points / 100.</summary>
+    public void CompleteTask(string taskId)
+    {
+        if (!_isRunActive)
+            return;
+
+        var task = _runTasks.Find(t => t.Id == taskId);
+        if (task == null || task.IsCompleted || !task.TryComplete(null))
+            return;
+
+        ApplyPullUp(task.Points / 100f, task.Description);
+        EmitSignal(SignalName.TaskCompleted, taskId);
     }
 
     /// <summary>MapController (Bunzel floors) and CheckpointArea (Canteen) report the places the player reaches.</summary>

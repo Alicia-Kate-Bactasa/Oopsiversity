@@ -5,8 +5,8 @@
  * PURPOSE: Resource describing one item: task objective, bonus collectible (-0.15), violation cure, or throwable lure. Saved as .tres under resources/items/.
  *
  * TODO CHECKLIST:
- * - [ ] Fill exports and create resources/items/*.tres (usb_drive, scantron, black_socks, ...).
- * - [ ] Implement Use(Player): Cure -> ViolationManager.CureViolation(); Throwable -> spawn Distraction; Bonus -> pull-up.
+ * - [x] resources/items/black_socks.tres and shoes.tres (Cure). Task objectives use TaskSpot instead of items.
+ * - [x] Use(Player): Cure -> ViolationManager.CureViolation(Id); Throwable -> spawn Distraction; Bonus -> pull-up.
  * - [ ] Keep item behavior here so InventorySystem never switches on ItemType.
  *
  * DEPENDENCIES / HANDOFFS:
@@ -51,7 +51,7 @@ public partial class Item : Resource
         switch (Type)
         {
             case ItemType.Cure:
-                tree.Root.GetNode<ViolationManager>("ViolationManager").CureViolation();
+                tree.Root.GetNode<ViolationManager>("ViolationManager").CureViolation(Id); // only cures if this is the right item
                 break;
 
             case ItemType.Bonus:

@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/scene_transition.tscn" id="4_sea71"]
 [ext_resource type="Script" uid="uid://dktsm2043r4j6" path="res://scripts/Events/SideEventManager.cs" id="5_events"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_spot.tscn" id="20_taskspot"]
 
 [sub_resource type="RectangleShape2D" id="wallcol_1"]
 size = Vector2(176, 32)
@@ -312,6 +313,36 @@ y_sort_enabled = true
 [node name="RoomLabels" type="Node2D" parent="." unique_id=1137545840]
 
 [node name="Interactables" type="Node2D" parent="." unique_id=89748382]
+
+[node name="Tasks" type="Node2D" parent="Interactables"]
+
+[node name="SignAttendance" parent="Interactables/Tasks" instance=ExtResource("20_taskspot")]
+position = Vector2(0, 56)
+TaskId = "sign_attendance"
+
+[node name="Highlighter" parent="Interactables/Tasks" instance=ExtResource("20_taskspot")]
+position = Vector2(-96, 64)
+TaskId = "highlighter"
+
+[node name="ReturnBook" parent="Interactables/Tasks" instance=ExtResource("20_taskspot")]
+position = Vector2(304, 28)
+TaskId = "return_book"
+
+[node name="OrgFee" parent="Interactables/Tasks" instance=ExtResource("20_taskspot")]
+position = Vector2(112, 48)
+TaskId = "org_fee"
+
+[node name="Syllabus" parent="Interactables/Tasks" instance=ExtResource("20_taskspot")]
+position = Vector2(-128, 24)
+TaskId = "syllabus"
+
+[node name="ExcuseLetter" parent="Interactables/Tasks" instance=ExtResource("20_taskspot")]
+position = Vector2(160, 88)
+TaskId = "excuse_letter"
+
+[node name="IdLanyard" parent="Interactables/Tasks" instance=ExtResource("20_taskspot")]
+position = Vector2(48, 24)
+TaskId = "id_lanyard"
 
 [node name="laboratory" parent="Interactables" unique_id=419327161 instance=ExtResource("4_5we7r")]
 position = Vector2(-288, 72)

@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://btanro0e2er"]
 
 [ext_resource type="Script" uid="uid://cug0l776fgki5" path="res://scripts/Inventory/ItemPickup.cs" id="1_7ym23"]
+[ext_resource type="Script" path="res://scripts/World/PickupMarker.cs" id="2_marker"]
 
 [sub_resource type="RectangleShape2D" id="trigger_box"]
 size = Vector2(16, 16)
@@ -8,9 +9,13 @@ size = Vector2(16, 16)
 [node name="TaskItem" type="Area2D" unique_id=3632189]
 collision_layer = 16
 collision_mask = 2
+script = ExtResource("1_7ym23")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=250384948]
 shape = SubResource("trigger_box")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=103627916]
-script = ExtResource("1_7ym23")
+
+[node name="Marker" type="Node2D" parent="."]
+script = ExtResource("2_marker")
+Color = Color(0.4, 0.9, 1, 1)

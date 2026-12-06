@@ -57,7 +57,7 @@ public partial class ReportCard : Control
 
     private static void AddLine(VBoxContainer list, string text, Color color)
     {
-        var label = new Label { Text = text, HorizontalAlignment = HorizontalAlignment.Center, Modulate = color };
+        var label = new Label { Text = text, HorizontalAlignment = HorizontalAlignment.Left, Modulate = color, AutowrapMode = TextServer.AutowrapMode.WordSmart };
         list.AddChild(label);
     }
 
