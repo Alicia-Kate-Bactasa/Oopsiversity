@@ -8,6 +8,7 @@
  * - [x] Keep CheckEntryLoophole() pure: return a result, let ExitGate/Guard react.
  * - [x] Use DetectionMultiplier for violations that make the player easier to spot.
  * - [x] Add new violation types as new classes, never as switch statements elsewhere.
+ * - [x] LookKey names the sprite folder for the player's look while the violation is active (Player falls back to the normal look if the folder is missing).
  *
  * DEPENDENCIES / HANDOFFS:
  * - Connects to: ViolationManager (holds ActiveViolation), Guard.cs (argument), ExitGate.cs and portal guards (callers), VisionCone (DetectionMultiplier).
@@ -31,6 +32,12 @@ public interface IViolation
 
     /// <summary>Multiplies guard view distance (1.0 = normal).</summary>
     float DetectionMultiplier { get; }
+
+    /// <summary>Folder name under assets/sprites/violations/<character>/ with the player's look for this violation (e.g. "socks").</summary>
+    string LookKey { get; }
+
+    /// <summary>Id of the Item that cures this violation (e.g. "black_socks"), or null if it can only be snuck past.</summary>
+    string CureItemId { get; }
 
     /// <summary>Returns true if the loophole works against this guard (player may pass).</summary>
     bool CheckEntryLoophole(Guard currentGuard);

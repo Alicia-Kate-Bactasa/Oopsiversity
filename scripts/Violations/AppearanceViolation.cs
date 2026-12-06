@@ -26,6 +26,8 @@ public partial class AppearanceViolation : RefCounted, IViolation
     public string Description => "Neon hair is seen from far away. Give guards a wide berth and only cross when they are turned away.";
     public bool IsInstantFailOnSight => false;
     public float DetectionMultiplier => 1.35f;
+    public string LookKey => "hair_color";
+    public string CureItemId => null;
 
     public bool CheckEntryLoophole(Guard currentGuard)
     {

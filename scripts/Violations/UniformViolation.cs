@@ -2,16 +2,17 @@
  * FILE: UniformViolation.cs
  * OWNER: Member 1
  * OOP PILLAR: Polymorphism
- * PURPOSE: Uniform-related violations: wrong socks, slippers, skirt length, shoes, PE or org shirt, wrong bottoms, alterations, or an incomplete uniform.
+ * PURPOSE: Uniform-related violations: wrong socks, slippers, skirt length, shoes, PE or org shirt, or wrong bottoms, or alterations (Easy and Medium).
  *
  * TODO CHECKLIST:
  * - [x] Issue is chosen by ViolationManager: new UniformViolation(UniformIssue.Socks), or set Issue.
  * - [x] CheckEntryLoophole(): cured with the issue's Cure item (Socks, Slippers), or the guard is not watching (GuardWatch).
- * - [x] Per-issue DisplayName/Description strings for the HUD and hint papers.
+ * - [x] Per-issue DisplayName/Description strings for the HUD and hint papers. Skirt reads "Pants above prescribed length" when playing Dango.
+ * - [x] LookKey per issue for the player sprites.
  *
  * DEPENDENCIES / HANDOFFS:
  * - Connects to: ViolationManager (creates, IsCured), GuardWatch, Guard.cs, ExitGate.cs, Item.cs (Cure items: black_socks, shoes).
- * - Difficulty pools (for ViolationManager): Easy = Socks, Slippers, Skirt, Shoes. Medium = PeShirt, OrgShirt, Bottoms, Alterations. Hard = IncompleteUniform.
+ * - Difficulty pools (for ViolationManager): Easy = Socks, Slippers, Skirt, Shoes. Medium = PeShirt, OrgShirt, Bottoms, Alterations. (Hard uses AppearanceViolation and IdViolation only.)
  */
 using Godot;
 using OOPsiversity.Core;
@@ -29,7 +30,6 @@ public enum UniformIssue
     OrgShirt,
     Bottoms,
     Alterations,
-    IncompleteUniform,
 }
 
 public partial class UniformViolation : RefCounted, IViolation
@@ -51,13 +51,12 @@ public partial class UniformViolation : RefCounted, IViolation
     {
         UniformIssue.Socks => "Incorrect sock color",
         UniformIssue.Slippers => "Wearing slippers",
-        UniformIssue.Skirt => "Skirt above prescribed length",
+        UniformIssue.Skirt => IsDango() ? "Pants above prescribed length" : "Skirt above prescribed length",
         UniformIssue.Shoes => "Wearing the wrong shoes",
         UniformIssue.PeShirt => "PE uniform on a regular day",
         UniformIssue.OrgShirt => "Unauthorized org shirt",
         UniformIssue.Bottoms => "Incorrect uniform bottoms",
         UniformIssue.Alterations => "Unauthorized uniform alterations",
-        UniformIssue.IncompleteUniform => "Incomplete uniform",
         _ => Issue.ToString(),
     };
 
@@ -71,7 +70,20 @@ public partial class UniformViolation : RefCounted, IViolation
         UniformIssue.OrgShirt => "Dodge the lobby guards. They step out for snacks now and then.",
         UniformIssue.Bottoms => "The gate guards are strict. Toss something to turn their heads, then slip past.",
         UniformIssue.Alterations => "The guard at the gate stays put. Time your move for when they turn away.",
-        UniformIssue.IncompleteUniform => "No polo. Skip the main entrance and wait for the guard's restroom break.",
+        _ => "",
+    };
+
+    /// <summary>Sprite folder name for the player's look (assets/sprites/violations/<character>/<LookKey>/).</summary>
+    public string LookKey => Issue switch
+    {
+        UniformIssue.Socks => "socks",
+        UniformIssue.Slippers => "slippers",
+        UniformIssue.Skirt => "skirt",
+        UniformIssue.Shoes => "shoes",
+        UniformIssue.PeShirt => "pe_shirt",
+        UniformIssue.OrgShirt => "org_shirt",
+        UniformIssue.Bottoms => "bottoms",
+        UniformIssue.Alterations => "alterations",
         _ => "",
     };
 
@@ -82,6 +94,13 @@ public partial class UniformViolation : RefCounted, IViolation
         UniformIssue.Slippers => "shoes",
         _ => null,
     };
+
+    /// <summary>Dango wears pants, so the Skirt issue reads as pants for him.</summary>
+    private static bool IsDango()
+    {
+        var gm = (Engine.GetMainLoop() as SceneTree)?.Root.GetNodeOrNull<Autoload.GameManager>("GameManager");
+        return gm?.SelectedCharacter == CharacterId.Dango;
+    }
 
     public bool CheckEntryLoophole(Guard currentGuard)
     {
