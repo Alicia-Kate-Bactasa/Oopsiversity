@@ -1,41 +1,47 @@
 /*
  * FILE: ExitGate.cs
- * OWNER: Member 3
- * OOP PILLAR: Supporting
- * PURPOSE: Portal extraction trigger. Lets the player win if at least one main task is done and the loophole check passes, then shows the Report Card.
+ * OWNER: Member 3 (written by Member 1 for the game loop)
+ * OOP PILLAR: Inheritance / Polymorphism
+ * PURPOSE: The campus exit portal. It IS a SceneTransition (inherits it): before your objective is done it just walks you
+ *          back out to the street like any portal; once a main task is done, pressing E finishes the run and shows the Report Card.
  *
  * TODO CHECKLIST:
- * - [ ] Implement CanInteract(): at least one Task.IsCompleted.
- * - [ ] On Interact, run ViolationManager.ActiveViolation.CheckEntryLoophole(guard) (or IsCured).
- * - [ ] On success, stop the run, call GameManager.CalculateFinalGrade() and load report_card.tscn.
+ * - [x] Inherit SceneTransition and override GetPrompt/Interact.
+ * - [x] Objective check: GameManager.HasCompletedMainTask (true while the run has no tasks yet, until step 5 adds them).
+ * - [x] On success call GameManager.CompleteRun() (time and cure pull-ups, final grade, save, report_card.tscn).
+ * - [ ] Step 4: only the scenario's exit portal (Portal 1 or 2) finishes the run.
  *
  * DEPENDENCIES / HANDOFFS:
- * - Connects to: GameManager, ViolationManager, Task.cs, Guard.cs (portal guard), ReportCard.cs, scenes/interactables/exit_gate.tscn.
+ * - Connects to: SceneTransition.cs (base class), GameManager (HasCompletedMainTask, CompleteRun), ReportCard.cs.
+ * - Used by: bunzel_1f.tscn Transitions/Portal1Exit (script override on the scene_transition instance), scenes/interactables/exit_gate.tscn.
  */
 using Godot;
-using OOPsiversity.Core;
+using OOPsiversity.Autoload;
 using OOPsiversity.Entities;
 
 namespace OOPsiversity.World;
 
-public partial class ExitGate : Area2D, IInteractable
+public partial class ExitGate : SceneTransition
 {
-    // TODO: [Member 3] Emit on successful extraction (ReportCard listens or GameManager changes scene).
     [Signal] public delegate void ExtractedEventHandler(float finalGrade);
 
-    // TODO: [Member 3] Point to the Portal guard that checks the loophole at this gate.
-    [Export] public NodePath PortalGuardPath { get; set; }
+    [Export] public string ExtractPromptText { get; set; } = "E: Leave campus (finish)";
 
-    public string GetPrompt() => "E: Extract";
+    private GameManager GameManager => GetNode<GameManager>("/root/GameManager");
 
-    public bool CanInteract(Player player)
+    public override string GetPrompt() => GameManager.HasCompletedMainTask ? ExtractPromptText : base.GetPrompt();
+
+    public override bool CanInteract(Player player) => true;
+
+    public override void Interact(Player player)
     {
-        // TODO: [Member 3] return true if at least one main task is completed.
-        return false;
-    }
+        if (!GameManager.HasCompletedMainTask)
+        {
+            Travel();
+            return;
+        }
 
-    public void Interact(Player player)
-    {
-        // TODO: [Member 3] Loophole check -> GameManager.CalculateFinalGrade() -> emit Extracted -> report_card.tscn.
+        float finalGrade = GameManager.CompleteRun();
+        EmitSignal(SignalName.Extracted, finalGrade);
     }
 }

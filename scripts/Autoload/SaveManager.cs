@@ -1,16 +1,16 @@
 /*
  * FILE: SaveManager.cs
- * OWNER: Member 3
+ * OWNER: Member 3 (implemented by Member 1 for the game loop)
  * OOP PILLAR: Encapsulation
  * PURPOSE: Autoload that stores and loads local high scores per difficulty and timer using ConfigFile at user://highscores.cfg.
  *
  * TODO CHECKLIST:
- * - [ ] Implement Load() in _Ready() and Save() after each finished run.
- * - [ ] Implement TrySubmitScore(): lower grade is better, only overwrite if improved.
- * - [ ] Expose GetBestGrade() for ReportCard and TitleScreen's Report Card button.
+ * - [x] Load() in _Ready() (a missing file on first launch is fine) and Save() after each new best.
+ * - [x] TrySubmitScore(): lower grade is better, only overwrite if improved.
+ * - [x] GetBestGrade() / HasBest() for ReportCard (and a future title-screen Report Card button).
  *
  * DEPENDENCIES / HANDOFFS:
- * - Connects to: ReportCard.cs (submit/read), TitleScreen.cs (view high scores), GameManager (final grade).
+ * - Connects to: GameManager.CompleteRun (submit), ReportCard.cs (read), TitleScreen.cs (view high scores later).
  */
 using Godot;
 using OOPsiversity.Core;
@@ -27,30 +27,41 @@ public partial class SaveManager : Node
 
     public override void _Ready()
     {
-        // TODO: [Member 3] Call Load(); ignore Error.FileNotFound on first launch.
+        Load();
     }
 
     public void Load()
     {
-        // TODO: [Member 3] _config.Load(SavePath)
+        Error error = _config.Load(SavePath);
+        if (error != Error.Ok && error != Error.FileNotFound)
+            GD.PushWarning($"SaveManager: could not load {SavePath} ({error}).");
     }
 
     public void Save()
     {
-        // TODO: [Member 3] _config.Save(SavePath)
+        Error error = _config.Save(SavePath);
+        if (error != Error.Ok)
+            GD.PushWarning($"SaveManager: could not save {SavePath} ({error}).");
     }
 
     /// <summary>Returns true if this grade is a new best for the difficulty + timer combo.</summary>
     public bool TrySubmitScore(Difficulty difficulty, RunTimer timer, float grade)
     {
-        // TODO: [Member 3] Compare with GetBestGrade(); lower is better; save if improved.
-        return false;
+        if (grade >= GameManager.FailingGrade)
+            return false;
+        if (HasBest(difficulty, timer) && grade >= GetBestGrade(difficulty, timer))
+            return false;
+
+        _config.SetValue(Section, MakeKey(difficulty, timer), grade);
+        Save();
+        return true;
     }
+
+    public bool HasBest(Difficulty difficulty, RunTimer timer) => _config.HasSectionKey(Section, MakeKey(difficulty, timer));
 
     public float GetBestGrade(Difficulty difficulty, RunTimer timer)
     {
-        // TODO: [Member 3] return (float)_config.GetValue(Section, MakeKey(difficulty, timer), 5.0f);
-        return 5.0f;
+        return (float)_config.GetValue(Section, MakeKey(difficulty, timer), GameManager.FailingGrade);
     }
 
     private static string MakeKey(Difficulty difficulty, RunTimer timer) => $"{difficulty}_{timer}";

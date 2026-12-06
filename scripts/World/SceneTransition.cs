@@ -8,6 +8,7 @@
  * - [ ] Set TargetScenePath and TargetSpawnName per instance in each map scene.
  * - [x] Choose RequiresInteract (press E) vs. walk-in trigger via BodyEntered.
  * - [x] Validate TargetScenePath and call GameManager.ChangeMap().
+ * - [x] GetPrompt/CanInteract/Interact are virtual so ExitGate (the campus exit portal) can extend this class.
  * - [ ] Block Portal entry unless the violation loophole passes (coordinate with Member 1 & 3).
  *
  * DEPENDENCIES / HANDOFFS:
@@ -37,11 +38,11 @@ public partial class SceneTransition : Area2D, IInteractable
             BodyEntered += OnBodyEntered;
     }
 
-    public string GetPrompt() => PromptText;
+    public virtual string GetPrompt() => PromptText;
 
-    public bool CanInteract(Player player) => RequiresInteract;
+    public virtual bool CanInteract(Player player) => RequiresInteract;
 
-    public void Interact(Player player) => Travel();
+    public virtual void Interact(Player player) => Travel();
 
     private void OnBodyEntered(Node2D body)
     {
@@ -49,7 +50,7 @@ public partial class SceneTransition : Area2D, IInteractable
             Travel();
     }
 
-    private void Travel()
+    protected void Travel()
     {
         if (string.IsNullOrEmpty(TargetScenePath) || !ResourceLoader.Exists(TargetScenePath))
         {

@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/scene_transition.tscn" id="4_sea71"]
 [ext_resource type="Script" uid="uid://dktsm2043r4j6" path="res://scripts/Events/SideEventManager.cs" id="5_events"]
+[ext_resource type="Script" path="res://scripts/World/ExitGate.cs" id="6_exitgate"]
 
 [sub_resource type="RectangleShape2D" id="wallcol_1"]
 size = Vector2(176, 32)
@@ -339,6 +340,7 @@ Target = NodePath("../../SpawnPoints/Lab_in3")
 [node name="Transitions" type="Node2D" parent="." unique_id=574266486]
 
 [node name="Portal1Exit" parent="Transitions" unique_id=88382063 instance=ExtResource("4_sea71")]
+script = ExtResource("6_exitgate")
 position = Vector2(-22, 144)
 scale = Vector2(3, 2)
 TargetScenePath = "res://scenes/maps/outside_street.tscn"

@@ -103,8 +103,7 @@ public partial class HudController : CanvasLayer
         if (_timerLabel == null)
             return;
 
-        int total = Mathf.CeilToInt(secondsRemaining);
-        _timerLabel.Text = $"{total / 60}:{total % 60:00}";
+        _timerLabel.Text = GameManager.FormatTime(secondsRemaining);
         _timerLabel.Modulate = secondsRemaining <= 30 ? new Color(1f, 0.35f, 0.35f) : Colors.White;
     }
 
