@@ -13,6 +13,7 @@
  * - Connects to: InventorySystem (stores), Task.cs (RequiredItem), ViolationManager (cure), GameManager.ApplyPullUp (bonus), Distraction.cs (throwables), HudController (Icon).
  */
 using Godot;
+using OOPsiversity.Autoload;
 using OOPsiversity.Core;
 using OOPsiversity.Entities;
 
@@ -35,8 +36,50 @@ public partial class Item : Resource
     /// <summary>Which violation tier this cures (Cure items only).</summary>
     [Export] public ViolationTier CuresTier { get; set; } = ViolationTier.Uniform;
 
+    /// <summary>Scene spawned and thrown when Type is Throwable.</summary>
+    [Export] public PackedScene DistractionScene { get; set; }
+
     public void Use(Player player)
     {
-        // TODO: [Member 3] Behavior by Type (see TODO CHECKLIST above).
+        if (player == null)
+            return;
+
+        SceneTree tree = player.GetTree();
+        if (tree == null)
+            return;
+
+        switch (Type)
+        {
+            case ItemType.Cure:
+                tree.Root.GetNode<ViolationManager>("ViolationManager").CureViolation();
+                break;
+
+            case ItemType.Bonus:
+                float amount = PullUpAmount > 0f ? PullUpAmount : 0.15f;
+                string label = string.IsNullOrWhiteSpace(DisplayName) ? Id : DisplayName;
+                tree.Root.GetNode<GameManager>("GameManager").ApplyPullUp(amount, label);
+                break;
+
+            case ItemType.Throwable:
+                if (DistractionScene == null)
+                    return;
+
+                Node distractionNode = DistractionScene.Instantiate();
+                Node parent = player.GetParent() ?? tree.CurrentScene ?? tree.Root;
+                parent.AddChild(distractionNode);
+
+                if (distractionNode is Node2D throwable2D)
+                {
+                    Vector2 fromPos = player.GlobalPosition;
+                    Vector2 toPos = fromPos + new Vector2(0f, 24f);
+                    throwable2D.GlobalPosition = fromPos;
+                    throwable2D.Call("Throw", fromPos, toPos);
+                }
+                break;
+
+            case ItemType.Task:
+            default:
+                break;
+        }
     }
 }
