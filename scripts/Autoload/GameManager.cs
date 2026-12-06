@@ -76,9 +76,10 @@ public partial class GameManager : Node
     }
 }
 
-   public void StartRun(CharacterId character, Difficulty difficulty, RunTimer timer)
+   public void StartRun(CharacterId character, AbilityId ability, Difficulty difficulty, RunTimer timer)
 {
     _selectedCharacter = character;
+    _selectedAbility = ability;
     _currentDifficulty = difficulty;
     _selectedTimer = timer;
 
