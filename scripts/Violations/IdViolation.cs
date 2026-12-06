@@ -24,6 +24,18 @@ public partial class IdViolation : RefCounted, IViolation
     public ViolationTier Tier => ViolationTier.Id;
     public string Description => "No ID means instant failure if any guard sees you. Take the back routes and only cross when the guard is turned away and far off.";
 
+    public string[] Rant => new[]
+    {
+        "I left my ID at home. My final project documentation is due TODAY.",
+        "If any guard sees me without it, I'm done. Straight to the discipline office.",
+    };
+
+    public string[] VendorStory => new[]
+    {
+        "No ID? That's serious. The last kid who tried it got walked to the office by two guards.",
+        "His mistake? He strolled right down the middle of the lobby like he owned the place.",
+    };
+
     /// <summary>Set by June's Lost ID favor. Once true, being seen is no longer an instant fail.</summary>
     public bool HasRecoveredId { get; set; }
 

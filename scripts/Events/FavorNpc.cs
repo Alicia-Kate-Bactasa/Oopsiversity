@@ -6,16 +6,21 @@
  *
  * TODO CHECKLIST:
  * - [ ] Set NpcKind, DialogueLines and RequiredItem per instance in each map scene.
- * - [ ] Implement Interact(): show dialogue; if the player has RequiredItem, complete the favor and ApplyPullUp(PullUpReward).
+ * - [x] Interact() opens the DialogueBox with DialogueLines.
+ * - [x] Siomai ni Ki: the player rants about their violation (IViolation.Rant), he tells a story (VendorStory), then gives the tip (Description). Later talks repeat only the tip.
+ * - [ ] Favors (step 6): if the player has RequiredItem, complete the favor and ApplyPullUp(PullUpReward).
  * - [ ] Prevent completing the same favor twice per run.
  *
  * DEPENDENCIES / HANDOFFS:
  * - Connects to: DialogueBox.cs, InventorySystem.HasItem(), GameManager.ApplyPullUp(), ProctorEvent (Meebo), scenes/entities/npc.tscn.
  */
+using System.Collections.Generic;
 using Godot;
 using OOPsiversity.Core;
 using OOPsiversity.Entities;
 using OOPsiversity.Inventory;
+using OOPsiversity.Autoload;
+using OOPsiversity.UI;
 
 namespace OOPsiversity.Events;
 
@@ -49,6 +54,45 @@ public partial class FavorNpc : Area2D, IInteractable
 
     public void Interact(Player player)
     {
-        // TODO: [Member 3] Show DialogueLines; if RequiredItem in inventory and !_favorDone -> complete favor.
+        var box = DialogueBox.Get(this);
+        if (Kind == NpcKind.SiomaiNiKi)
+        {
+            TalkAsVendor(box);
+            return;
+        }
+
+        // TODO: [Member 3] Step 6: if RequiredItem in inventory and !_favorDone -> complete favor.
+        box.ShowLines(NpcName, DialogueLines);
+    }
+
+    private bool _hasToldStory;
+
+    /// <summary>Siomai ni Ki: you rant about your violation, he tells a story, then gives a tip for it.</summary>
+    private void TalkAsVendor(DialogueBox box)
+    {
+        var violation = GetNode<ViolationManager>("/root/ViolationManager").ActiveViolation;
+        string player = GetNode<GameManager>("/root/GameManager").SelectedCharacter.ToString();
+        string greeting = DialogueLines.Length > 0 ? DialogueLines[0] : "Siomai, siomai! Oh, it's you again.";
+
+        var talk = new List<(string Speaker, string Text)> { (NpcName, greeting) };
+        if (violation == null)
+        {
+            talk.Add((NpcName, "You look fine to me. Go on, you'll be late!"));
+        }
+        else if (_hasToldStory)
+        {
+            talk.Add((NpcName, $"Still stuck? Remember: {violation.Description}"));
+        }
+        else
+        {
+            foreach (string line in violation.Rant)
+                talk.Add((player, line));
+            foreach (string line in violation.VendorStory)
+                talk.Add((NpcName, line));
+            talk.Add((NpcName, $"Here's my tip: {violation.Description}"));
+            _hasToldStory = true;
+        }
+
+        box.ShowConversation(talk);
     }
 }

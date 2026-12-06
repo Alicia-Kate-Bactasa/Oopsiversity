@@ -9,6 +9,7 @@
  * - [x] Use DetectionMultiplier for violations that make the player easier to spot.
  * - [x] Add new violation types as new classes, never as switch statements elsewhere.
  * - [x] LookKey names the sprite folder for the player's look while the violation is active (Player falls back to the normal look if the folder is missing).
+ * - [x] Rant / VendorStory: each violation brings its own Siomai ni Ki conversation (FavorNpc plays Rant, VendorStory, then Description as the tip).
  *
  * DEPENDENCIES / HANDOFFS:
  * - Connects to: ViolationManager (holds ActiveViolation), Guard.cs (argument), ExitGate.cs and portal guards (callers), VisionCone (DetectionMultiplier).
@@ -24,8 +25,14 @@ public interface IViolation
 
     ViolationTier Tier { get; }
 
-    /// <summary>Short hint shown on the HUD / hint papers.</summary>
+    /// <summary>Short hint shown on the HUD / hint papers. Siomai ni Ki gives it as his tip.</summary>
     string Description { get; }
+
+    /// <summary>What the player complains about to Siomai ni Ki (spoken by Mochi/Dango).</summary>
+    string[] Rant { get; }
+
+    /// <summary>Siomai ni Ki's story before he gives the tip (Description).</summary>
+    string[] VendorStory { get; }
 
     /// <summary>True if spotting the player at all ends the run (e.g. no school ID).</summary>
     bool IsInstantFailOnSight { get; }

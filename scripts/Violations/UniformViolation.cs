@@ -9,6 +9,7 @@
  * - [x] CheckEntryLoophole(): cured with the issue's Cure item (Socks, Slippers), or the guard is not watching (GuardWatch).
  * - [x] Per-issue DisplayName/Description strings for the HUD and hint papers. Skirt reads "Pants above prescribed length" when playing Dango.
  * - [x] LookKey per issue for the player sprites.
+ * - [x] Rant / VendorStory per issue for the Siomai ni Ki conversation.
  *
  * DEPENDENCIES / HANDOFFS:
  * - Connects to: ViolationManager (creates, IsCured), GuardWatch, Guard.cs, ExitGate.cs, Item.cs (Cure items: black_socks, shoes).
@@ -71,6 +72,34 @@ public partial class UniformViolation : RefCounted, IViolation
         UniformIssue.Bottoms => "The gate guards are strict. Toss something to turn their heads, then slip past.",
         UniformIssue.Alterations => "The guard at the gate stays put. Time your move for when they turn away.",
         _ => "",
+    };
+
+    public string[] Rant => Issue switch
+    {
+        UniformIssue.Socks => new[] { "I wore white socks today. WHITE. The guards check ankles like it's their religion.", "And my IS3106 assignment is due today. I can't get in like this!" },
+        UniformIssue.Slippers => new[] { "I ran out in my slippers. My shoes are still drying from yesterday's rain!", "I have to return a library book today or I pay the fine." },
+        UniformIssue.Skirt => IsDango()
+            ? new[] { "My pants shrank in the wash, I swear! They're way above my ankles now.", "I just need a scantron for my exam." }
+            : new[] { "My skirt shrank in the wash, I swear! Now it's above the prescribed length.", "I just need a scantron for my exam." },
+        UniformIssue.Shoes => new[] { "I grabbed my brightest sneakers by accident. They practically glow.", "I'm late, and I still have to sign the attendance sheet!" },
+        UniformIssue.PeShirt => new[] { "I thought today was PE day. It is NOT PE day.", "My groupmate has our project code, and my charger is still at the canteen." },
+        UniformIssue.OrgShirt => new[] { "I wore my org shirt to go pay my org fee. Turns out that's not allowed today.", "The irony is killing me." },
+        UniformIssue.Bottoms => new[] { "These aren't my uniform bottoms. The real ones are still in the laundry.", "I left my umbrella and water bottle at the canteen yesterday. I need them back!" },
+        UniformIssue.Alterations => new[] { "I had my uniform tailored a little. Just a LITTLE! Now it's an 'unauthorized alteration'.", "All I need is to drop off one excuse letter." },
+        _ => new[] { "I can't get in looking like this." },
+    };
+
+    public string[] VendorStory => Issue switch
+    {
+        UniformIssue.Socks => new[] { "Hah! Back in my day, a student colored his socks with a black marker.", "Worked fine... until it rained." },
+        UniformIssue.Slippers => new[] { "Slippers, huh? Last sem a guy came in barefoot, said his slippers got stolen.", "The guard believed him for two seconds. Two whole seconds." },
+        UniformIssue.Skirt => new[] { "Ah, the laundry excuse. I hear that one from this stall every week.", "The guards hear it too, believe me." },
+        UniformIssue.Shoes => new[] { "Those shoes! A girl once wore a pair so bright the guard thought it was a traffic light.", "Kidding. She got caught. But she was fast, I'll give her that." },
+        UniformIssue.PeShirt => new[] { "Every week someone shows up here in PE clothes on the wrong day.", "Maybe I should sell calendars instead of siomai." },
+        UniformIssue.OrgShirt => new[] { "Org kids! They used to buy siomai by the hundred for their meetings.", "One of them told me the lobby guards get hungry around this time." },
+        UniformIssue.Bottoms => new[] { "The gate guards today are the strict ones. They once sent the dean's own nephew home.", "But even strict guards turn their heads when something clatters." },
+        UniformIssue.Alterations => new[] { "My cousin is a tailor. Half this campus walks around in his 'little' alterations.", "The guard at the gate never moves. But he does look away. Watch him." },
+        _ => new[] { "I've seen worse." },
     };
 
     /// <summary>Sprite folder name for the player's look (assets/sprites/violations/<character>/<LookKey>/).</summary>

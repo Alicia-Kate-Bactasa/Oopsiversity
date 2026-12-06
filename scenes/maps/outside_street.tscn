@@ -14,6 +14,7 @@
 [ext_resource type="Texture2D" uid="uid://c2k7kcpsmha0q" path="res://assets/tiles/Game_Floors_and_Buildings/48x48-School-Buildings.png" id="8_l7sux"]
 [ext_resource type="Texture2D" uid="uid://b2n46u7ucoqd2" path="res://assets/tiles/Game_Floors_and_Buildings/school-buildings.PNG" id="9_hy440"]
 [ext_resource type="Texture2D" uid="uid://cs6r17udld416" path="res://assets/tiles/Game_Floors_and_Buildings/library-dorm-assets.PNG" id="10_bgcko"]
+[ext_resource type="PackedScene" path="res://scenes/entities/npc.tscn" id="11_npc"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_k1a7l"]
 atlas = ExtResource("6_bgcko")
@@ -283,6 +284,10 @@ rotation = 1.5707964
 
 [node name="Npcs" type="Node2D" parent="YSort" unique_id=1010199983]
 y_sort_enabled = true
+
+[node name="SiomaiNiKiVendor" parent="YSort/Npcs" instance=ExtResource("11_npc")]
+position = Vector2(56, 312)
+DialogueLines = PackedStringArray("Siomai, siomai! Oh, it's you again. Late for class?")
 
 [node name="Props" type="Node2D" parent="YSort" unique_id=1359785870]
 y_sort_enabled = true
