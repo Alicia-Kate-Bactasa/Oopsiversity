@@ -29,6 +29,8 @@ public partial class IdViolation : RefCounted, IViolation
 
     public bool IsInstantFailOnSight => !HasRecoveredId;
     public float DetectionMultiplier => 1.0f;
+    public string LookKey => "no_id";
+    public string CureItemId => null;
 
     public bool CheckEntryLoophole(Guard currentGuard)
     {
