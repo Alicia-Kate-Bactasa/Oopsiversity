@@ -1,45 +1,35 @@
 /*
  * FILE: TitleScreen.cs
- * OWNER: Member 3
+ * OWNER: Member 3 (wired by Member 1 for the game loop)
  * OOP PILLAR: Supporting
- * PURPOSE: Retro home screen with Play, Controls, Report Card (high scores), and Quit buttons.
+ * PURPOSE: Home screen (June's design in scenes/ui/title_screen.tscn): START begins run setup, EXIT quits.
  *
  * TODO CHECKLIST:
- * - [ ] Connect each button's Pressed signal.
- * - [ ] Play -> run_setup_menu.tscn; Report Card -> show SaveManager best grades; Quit -> GetTree().Quit().
- * - [ ] Add a Controls panel listing WASD, Shift, E/Space, F, 1-3, Q, Esc.
+ * - [x] START -> character selection; EXIT -> GetTree().Quit().
+ * - [ ] Report Card (SaveManager best grades) and a Controls panel (WASD, Shift, E/Space, F, 1-3, Q, Esc) if the design adds buttons for them.
  *
  * DEPENDENCIES / HANDOFFS:
- * - Connects to: RunSetupMenu.cs, SaveManager, scenes/ui/title_screen.tscn.
+ * - Connects to: Screens.cs, RunSetupMenu.cs, scenes/ui/title_screen.tscn (START and EXIT TextureButtons).
  */
 using Godot;
 
 namespace OOPsiversity.UI;
 
-public partial class TitleScreen : Control
+// Inherits Node so it works on June's Node2D-based screen.
+public partial class TitleScreen : Node
 {
     public override void _Ready()
     {
-        // TODO: [Member 3] GetNode<Button>("%PlayButton").Pressed += OnPlayPressed; (same for others)
-    }
+        var start = GetNodeOrNull<BaseButton>("START");
+        var exit = GetNodeOrNull<BaseButton>("EXIT");
 
-    private void OnPlayPressed()
-    {
-        // TODO: [Member 3] GetTree().ChangeSceneToFile("res://scenes/ui/run_setup_menu.tscn");
-    }
+        if (start != null)
+        {
+            start.Pressed += () => Screens.Go(this, Screens.Character);
+            start.GrabFocus();
+        }
 
-    private void OnControlsPressed()
-    {
-        // TODO: [Member 3] Toggle the controls panel.
-    }
-
-    private void OnReportCardPressed()
-    {
-        // TODO: [Member 3] Show high scores from SaveManager.
-    }
-
-    private void OnQuitPressed()
-    {
-        GetTree().Quit();
+        if (exit != null)
+            exit.Pressed += () => GetTree().Quit();
     }
 }

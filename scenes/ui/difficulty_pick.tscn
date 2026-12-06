@@ -10,8 +10,11 @@
 [ext_resource type="Texture2D" uid="uid://b0ocvrdedncoq" path="res://assets/extras/OOPSIVERSITY (20).png" id="8_2yu4s"]
 [ext_resource type="Texture2D" uid="uid://cor80ery1dsnu" path="res://assets/extras/OOPSIVERSITY (29).png" id="9_w5dlr"]
 [ext_resource type="Texture2D" uid="uid://b8vi62xdnfaix" path="res://assets/extras/OOPSIVERSITY (23).png" id="10_dhmd7"]
+[ext_resource type="Script" path="res://scripts/UI/RunSetupMenu.cs" id="setup_script"]
 
 [node name="difficulty_pick" type="Node2D" unique_id=1877017032]
+script = ExtResource("setup_script")
+Step = 2
 
 [node name="4" type="Sprite2D" parent="." unique_id=822083129]
 position = Vector2(159.75, 89.999985)

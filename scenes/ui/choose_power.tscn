@@ -7,8 +7,12 @@
 [ext_resource type="Texture2D" uid="uid://dne3ewwlmuser" path="res://assets/extras/OOPSIVERSITY (15).png" id="5_gmsgm"]
 [ext_resource type="Texture2D" uid="uid://b5fdj13kt1fyt" path="res://assets/extras/OOPSIVERSITY (13).png" id="6_3mplo"]
 [ext_resource type="Texture2D" uid="uid://4ui4yy4u7c2o" path="res://assets/extras/OOPSIVERSITY (16).png" id="7_nsbtk"]
+[ext_resource type="Script" path="res://scripts/UI/RunSetupMenu.cs" id="setup_script"]
+[ext_resource type="FontFile" path="res://assets/fonts/Minecraftia-Regular.ttf" id="decoy_font"]
 
 [node name="choose_power" type="Node2D" unique_id=93646634]
+script = ExtResource("setup_script")
+Step = 1
 
 [node name="Oopsiversity(17)" type="Sprite2D" parent="." unique_id=617728459]
 position = Vector2(160.25, 90.625)
@@ -17,27 +21,41 @@ texture = ExtResource("1_xi1w1")
 
 [node name="Invisibility" type="TextureButton" parent="." unique_id=314461048]
 offset_left = 93.999985
-offset_top = 53.999996
+offset_top = 48.0
 offset_right = 720.0
-offset_bottom = 214.0
+offset_bottom = 208.0
 scale = Vector2(0.2, 0.2)
 texture_normal = ExtResource("2_phfll")
 texture_hover = ExtResource("3_ibg72")
 
 [node name="SpeedBoost" type="TextureButton" parent="." unique_id=1365063587]
 offset_left = 80.0
-offset_top = 113.0
+offset_top = 100.0
 offset_right = 859.0
-offset_bottom = 273.0
+offset_bottom = 260.0
 scale = Vector2(0.2, 0.2)
 texture_normal = ExtResource("4_1lgwx")
 texture_hover = ExtResource("5_gmsgm")
 
 [node name="Timefreeze" type="TextureButton" parent="." unique_id=1514439015]
 offset_left = 77.0
-offset_top = 83.0
+offset_top = 74.0
 offset_right = 856.0
-offset_bottom = 243.0
+offset_bottom = 234.0
 scale = Vector2(0.2, 0.2)
 texture_normal = ExtResource("6_3mplo")
 texture_hover = ExtResource("7_nsbtk")
+
+[node name="Decoy" type="Button" parent="."]
+offset_left = 110.0
+offset_top = 130.0
+offset_right = 210.0
+offset_bottom = 154.0
+theme_override_colors/font_color = Color(0.957, 0.529, 0.247, 1)
+theme_override_colors/font_hover_color = Color(0.753, 0.376, 0.165, 1)
+theme_override_colors/font_pressed_color = Color(0.753, 0.376, 0.165, 1)
+theme_override_colors/font_focus_color = Color(0.957, 0.529, 0.247, 1)
+theme_override_fonts/font = ExtResource("decoy_font")
+theme_override_font_sizes/font_size = 16
+text = "Decoy"
+flat = true
