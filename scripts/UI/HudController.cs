@@ -1,58 +1,164 @@
 /*
  * FILE: HudController.cs
- * OWNER: Member 3
+ * OWNER: Member 3 (core HUD wired by Member 1 for the game loop)
  * OOP PILLAR: Supporting
- * PURPOSE: 320x180 HUD overlay: timer, stamina bar, suspicion eye, active violation, ability cooldown, task checklist, and inventory slots.
+ * PURPOSE: 320x180 HUD overlay: timer, stamina bar, guard alert, active violation, ability cooldown, interact prompt, task checklist, and inventory slots.
  *
  * TODO CHECKLIST:
- * - [ ] Connect GameManager.TimerTicked, Player.StaminaChanged, InventorySystem.InventoryChanged, ViolationManager.ViolationAssigned.
- * - [ ] Show the highest AlertState among guards in the suspicion eye (Guard.AlertStateChanged).
- * - [ ] Draw the ability cooldown from Player.Ability.CooldownRemaining every frame.
+ * - [x] GameManager.TimerTicked -> m:ss timer, red under 30 s.
+ * - [x] Player.StaminaChanged -> stamina bar; Player.InteractPromptChanged -> prompt label.
+ * - [x] ViolationManager.ActiveViolation name (and "fixed" once cured).
+ * - [x] Highest AlertState among guards (Guard.AlertStateChanged) as text.
+ * - [x] Ability name and cooldown from Player.Ability every frame.
+ * - [ ] Task checklist and inventory slots (step 5, InventorySystem.InventoryChanged).
+ * - [ ] Swap the alert text for the suspicion eye art.
  *
  * DEPENDENCIES / HANDOFFS:
  * - Connects to: GameManager, ViolationManager, Player, InventorySystem, Guard, ICharacterAbility, Task.cs, scenes/ui/hud.tscn.
  */
+using System.Collections.Generic;
 using Godot;
+using OOPsiversity.Autoload;
 using OOPsiversity.Core;
+using OOPsiversity.Entities;
 
 namespace OOPsiversity.UI;
 
 public partial class HudController : CanvasLayer
 {
-    // TODO: [Member 3] Wire node references in hud.tscn (unique names: %TimerLabel, %StaminaBar, ...).
     private Label _timerLabel;
     private ProgressBar _staminaBar;
-    private TextureRect _suspicionEye;
+    private Label _alertLabel;
     private Label _violationLabel;
     private Label _promptLabel;
+    private Label _abilityLabel;
+
+    private GameManager _gameManager;
+    private ViolationManager _violations;
+    private Player _player;
+    private readonly Dictionary<Guard, AlertState> _guardStates = new();
 
     public override void _Ready()
     {
         _timerLabel = GetNodeOrNull<Label>("%TimerLabel");
         _staminaBar = GetNodeOrNull<ProgressBar>("%StaminaBar");
-        _suspicionEye = GetNodeOrNull<TextureRect>("%SuspicionEye");
+        _alertLabel = GetNodeOrNull<Label>("%AlertLabel");
         _violationLabel = GetNodeOrNull<Label>("%ViolationLabel");
         _promptLabel = GetNodeOrNull<Label>("%PromptLabel");
-        // TODO: [Member 3] Connect autoload + player signals listed in the header.
+        _abilityLabel = GetNodeOrNull<Label>("%AbilityLabel");
+
+        _gameManager = GetNode<GameManager>("/root/GameManager");
+        _violations = GetNode<ViolationManager>("/root/ViolationManager");
+        _gameManager.TimerTicked += UpdateTimer;
+        _violations.ViolationCured += UpdateViolation;
+
+        UpdateTimer(_gameManager.IsRunActive ? _gameManager.TimeRemaining : (double)_gameManager.SelectedTimer);
+        UpdateViolation();
+        UpdatePrompt("");
+
+        // The player and guards are siblings in the map; wait one frame so they are all ready.
+        CallDeferred(MethodName.ConnectToMap);
+    }
+
+    public override void _ExitTree()
+    {
+        // GameManager and ViolationManager are autoloads and outlive the HUD.
+        _gameManager.TimerTicked -= UpdateTimer;
+        _violations.ViolationCured -= UpdateViolation;
+    }
+
+    private void ConnectToMap()
+    {
+        _player = GetTree().GetFirstNodeInGroup("player") as Player;
+        if (_player != null)
+        {
+            _player.StaminaChanged += UpdateStamina;
+            _player.InteractPromptChanged += UpdatePrompt;
+            UpdateStamina(_player.Stamina, _player.MaxStamina);
+        }
+
+        foreach (var node in GetTree().GetNodesInGroup("guards"))
+        {
+            if (node is not Guard guard)
+                continue;
+            _guardStates[guard] = guard.State;
+            guard.AlertStateChanged += state => UpdateSuspicion(guard, state);
+        }
+        RefreshAlert();
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_abilityLabel == null || _player?.Ability == null)
+            return;
+
+        var ability = _player.Ability;
+        _abilityLabel.Text = ability.IsActive ? $"F: {ability.DisplayName} ON"
+            : ability.CooldownRemaining > 0 ? $"F: {ability.DisplayName} {Mathf.CeilToInt(ability.CooldownRemaining)}s"
+            : $"F: {ability.DisplayName} ready";
     }
 
     public void UpdateTimer(double secondsRemaining)
     {
-        // TODO: [Member 3] Format as m:ss; flash red under 30s.
+        if (_timerLabel == null)
+            return;
+
+        int total = Mathf.CeilToInt(secondsRemaining);
+        _timerLabel.Text = $"{total / 60}:{total % 60:00}";
+        _timerLabel.Modulate = secondsRemaining <= 30 ? new Color(1f, 0.35f, 0.35f) : Colors.White;
     }
 
     public void UpdateStamina(float current, float max)
     {
-        // TODO: [Member 3] _staminaBar.Value = current / max * 100.
+        if (_staminaBar != null && max > 0)
+            _staminaBar.Value = current / max * 100f;
     }
 
-    public void UpdateSuspicion(AlertState state)
+    private void UpdateSuspicion(Guard guard, AlertState state)
     {
-        // TODO: [Member 3] Swap eye texture (closed / half / open red).
+        _guardStates[guard] = state;
+        RefreshAlert();
+    }
+
+    /// <summary>Shows the most alert guard: nothing, "?" (suspicious) or "!" (chasing).</summary>
+    private void RefreshAlert()
+    {
+        if (_alertLabel == null)
+            return;
+
+        AlertState highest = AlertState.Patrolling;
+        foreach (var (guard, state) in _guardStates)
+        {
+            if (IsInstanceValid(guard) && state > highest)
+                highest = state;
+        }
+
+        _alertLabel.Text = highest switch
+        {
+            AlertState.Chasing => "! CHASED",
+            AlertState.Suspicious => "? Suspicious",
+            _ => "",
+        };
+        _alertLabel.Modulate = highest == AlertState.Chasing ? new Color(1f, 0.35f, 0.35f) : new Color(1f, 0.85f, 0.3f);
+    }
+
+    private void UpdateViolation()
+    {
+        if (_violationLabel == null)
+            return;
+
+        var violation = _violations.ActiveViolation;
+        _violationLabel.Text = violation == null ? ""
+            : _violations.IsCured ? $"{violation.DisplayName} (fixed)"
+            : violation.DisplayName;
     }
 
     public void UpdatePrompt(string prompt)
     {
-        // TODO: [Member 3] Show/hide _promptLabel.
+        if (_promptLabel == null)
+            return;
+
+        _promptLabel.Text = prompt;
+        _promptLabel.Visible = !string.IsNullOrEmpty(prompt);
     }
 }

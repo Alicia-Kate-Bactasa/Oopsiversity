@@ -5,8 +5,11 @@
 [ext_resource type="Texture2D" uid="uid://bw1w2ul50rpme" path="res://assets/extras/OOPSIVERSITY (9).png" id="3_7nuc1"]
 [ext_resource type="Texture2D" uid="uid://0bplf5fkirjb" path="res://assets/extras/OOPSIVERSITY (6).png" id="4_hnrdf"]
 [ext_resource type="Texture2D" uid="uid://b785e1ah1ar08" path="res://assets/extras/OOPSIVERSITY (8).png" id="5_epxdy"]
+[ext_resource type="Script" path="res://scripts/UI/RunSetupMenu.cs" id="setup_script"]
 
 [node name="character_selection" type="Node2D" unique_id=331018446]
+script = ExtResource("setup_script")
+Step = 0
 
 [node name="Oopsiversity(10)" type="Sprite2D" parent="." unique_id=1282095854]
 position = Vector2(162.5, 90)

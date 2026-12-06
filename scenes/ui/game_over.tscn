@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Theme" path="res://resources/ui_theme.tres" id="2_theme"]
+[ext_resource type="Script" path="res://scripts/UI/GameOver.cs" id="3_script"]
 
 [node name="GameOver" type="Control"]
 layout_mode = 3
@@ -8,22 +9,40 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 theme = ExtResource("2_theme")
+script = ExtResource("3_script")
 
-[node name="Layout" type="VBoxContainer" parent="."]
+[node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+color = Color(0.11, 0.09, 0.14, 1)
+
+[node name="Layout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -70.0
+offset_top = -50.0
+offset_right = 70.0
+offset_bottom = 50.0
+alignment = 1
 
 [node name="ReasonLabel" type="Label" parent="Layout"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 16
 text = "Caught!"
+horizontal_alignment = 1
 
 [node name="GradeLabel" type="Label" parent="Layout"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "5.0 INC"
+horizontal_alignment = 1
 
 [node name="RetryButton" type="Button" parent="Layout"]
 unique_name_in_owner = true

@@ -5,9 +5,10 @@
  * PURPOSE: Autoload that owns run state: selected character and ability, difficulty, countdown timer, private score, next spawn point, and the 1.0-5.0 grade calculation.
  *
  * TODO CHECKLIST:
- * - [ ] Implement StartRun(): store selections, set _timeRemaining from RunTimer, set base grade, load first map.
- * - [ ] Tick the timer in _Process, emit TimerTicked, and on 0:00 emit TimeExpired and load game_over.tscn (5.0 INC).
- * - [ ] Implement ApplyPullUp()/CalculateFinalGrade()/GetRank() and log every pull-up for the Report Card breakdown.
+ * - [x] Implement StartRun(): store selections, set _timeRemaining from RunTimer, set base grade (temporary 3.0 for all difficulties), load first map.
+ * - [x] Tick the timer in _Process, emit TimerTicked, and on 0:00 emit TimeExpired and load game_over.tscn (5.0 INC).
+ * - [x] Remember LastFailReason for the Game Over screen; RestartRun() for its Retry button.
+ * - [x] Implement ApplyPullUp()/CalculateFinalGrade()/GetRank() and log every pull-up for the Report Card breakdown.
  *
  * DEPENDENCIES / HANDOFFS:
  * - Connects to: HudController (TimerTicked, GradeChanged), MapController (NextSpawnName), SceneTransition (ChangeMap), ExitGate & ReportCard (CalculateFinalGrade), SaveManager (high scores), ViolationManager (difficulty).
@@ -44,6 +45,7 @@ public partial class GameManager : Node
     private RunTimer _selectedTimer = RunTimer.FiveMinutes;
     private double _timeRemaining;
     private bool _isRunActive;
+    private string _lastFailReason = "";
     private readonly List<(string Reason, float Amount)> _pullUpLog = new();
 
     /// <summary>Marker2D name under SpawnPoints/ that MapController snaps the Player to.</summary>
@@ -56,6 +58,9 @@ public partial class GameManager : Node
     public double TimeRemaining => _timeRemaining;
     public float TotalScore => _totalScore;
     public bool IsRunActive => _isRunActive;
+
+    /// <summary>Why the last run failed ("Caught by a guard", "Time's up!"); shown on the Game Over screen.</summary>
+    public string LastFailReason => _lastFailReason;
     public IReadOnlyList<(string Reason, float Amount)> PullUpLog => _pullUpLog;
 
     public override void _Process(double delta)
@@ -71,6 +76,7 @@ public partial class GameManager : Node
     if (_timeRemaining <= 0.0)
     {
         _isRunActive = false;
+        _lastFailReason = "Time's up!";
         EmitSignal(SignalName.TimeExpired);
         ChangeMap("res://scenes/ui/game_over.tscn", "Default");
     }
@@ -104,6 +110,9 @@ public partial class GameManager : Node
     );
 }
 
+    /// <summary>Retry button: starts a new run with the same character, ability, difficulty and timer.</summary>
+    public void RestartRun() => StartRun(_selectedCharacter, _selectedAbility, _currentDifficulty, _selectedTimer);
+
     /// <summary>Pull-ups improve (lower) the grade. Pass positive amounts, e.g. 0.25f.</summary>
    public void ApplyPullUp(float amount, string reason)
 {
@@ -126,6 +135,7 @@ public partial class GameManager : Node
 
     _isRunActive = false;
     _totalScore = FailingGrade;
+    _lastFailReason = reason;
 
     EmitSignal(SignalName.RunFailed, reason);
 

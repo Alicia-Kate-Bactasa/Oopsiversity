@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/UI/RunSetupMenu.cs" id="setup_script"]
+
+[node name="timer_pick" type="Node2D"]
+script = ExtResource("setup_script")
+Step = 3

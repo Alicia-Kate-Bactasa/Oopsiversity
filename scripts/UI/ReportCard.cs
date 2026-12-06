@@ -7,7 +7,7 @@
  * TODO CHECKLIST:
  * - [ ] Read GameManager.CalculateFinalGrade(), PullUpLog and GetRank().
  * - [ ] Submit to SaveManager.TrySubmitScore() and show "NEW BEST" when it returns true.
- * - [ ] Add Retry (run_setup_menu.tscn) and Home (title_screen.tscn) buttons.
+ * - [ ] Add Retry (character selection) and Home (title screen) buttons.
  *
  * DEPENDENCIES / HANDOFFS:
  * - Connects to: GameManager, SaveManager, GameEnums.GradeRank, scenes/ui/report_card.tscn.
@@ -34,11 +34,11 @@ public partial class ReportCard : Control
 
     private void OnRetryPressed()
     {
-        GetTree().ChangeSceneToFile("res://scenes/ui/run_setup_menu.tscn");
+        Screens.Go(this, Screens.Character);
     }
 
     private void OnHomePressed()
     {
-        GetTree().ChangeSceneToFile("res://scenes/ui/title_screen.tscn");
+        Screens.Go(this, Screens.Title);
     }
 }
