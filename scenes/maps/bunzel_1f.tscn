@@ -2,10 +2,10 @@
 
 [ext_resource type="Script" uid="uid://xber8attayns" path="res://scripts/World/MapController.cs" id="1_script"]
 [ext_resource type="TileSet" uid="uid://djgwyk3y1yxmr" path="res://resources/tilesets/campus_tileset.tres" id="2_tiles"]
-[ext_resource type="PackedScene" uid="uid://fkpbs2umjyaw" path="res://scenes/entities/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/entities/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/door.tscn" id="4_5we7r"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
-[ext_resource type="PackedScene" uid="uid://idr8po6xnace" path="res://scenes/interactables/scene_transition.tscn" id="4_sea71"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/scene_transition.tscn" id="4_sea71"]
 [ext_resource type="Script" uid="uid://dktsm2043r4j6" path="res://scripts/Events/SideEventManager.cs" id="5_events"]
 
 [sub_resource type="RectangleShape2D" id="wallcol_1"]

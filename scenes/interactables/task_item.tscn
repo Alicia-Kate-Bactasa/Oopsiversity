@@ -1,14 +1,16 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://btanro0e2er"]
 
+[ext_resource type="Script" uid="uid://cug0l776fgki5" path="res://scripts/Inventory/ItemPickup.cs" id="1_7ym23"]
 
 [sub_resource type="RectangleShape2D" id="trigger_box"]
 size = Vector2(16, 16)
 
-[node name="TaskItem" type="Area2D"]
+[node name="TaskItem" type="Area2D" unique_id=3632189]
 collision_layer = 16
 collision_mask = 2
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=250384948]
 shape = SubResource("trigger_box")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=103627916]
+script = ExtResource("1_7ym23")
