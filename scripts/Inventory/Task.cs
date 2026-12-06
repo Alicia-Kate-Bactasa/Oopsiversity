@@ -5,7 +5,7 @@
  * PURPOSE: Resource for one main task objective (e.g. submit the scantron at LB286) and its completion state for the current run.
  *
  * TODO CHECKLIST:
- * - [ ] Define exports for the objective text, location hint, and required item.
+ * - [x] Exports: Id, Description, LocationHint, RequiredItem, Points (scenario points; Points / 100 = pull-up).
  * - [ ] Implement TryComplete(): checks InventorySystem for RequiredItem and marks complete.
  * - [ ] Emit Completed so HudController ticks the checklist and ExitGate unlocks.
  *
@@ -28,6 +28,9 @@ public partial class Task : Resource
     // TODO: [Member 3] e.g. "2F Classroom LB286".
     [Export] public string LocationHint { get; set; } = "";
     [Export] public Item RequiredItem { get; set; }
+
+    /// <summary>Scenario points (e.g. 50). Completing the task lowers the grade by Points / 100.</summary>
+    [Export] public int Points { get; set; }
 
     private bool _isCompleted;
 

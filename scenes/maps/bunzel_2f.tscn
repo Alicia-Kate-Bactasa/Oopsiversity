@@ -132,6 +132,7 @@ size = Vector2(58, 30.75)
 [node name="Bunzel2F" type="Node2D" unique_id=352769324]
 script = ExtResource("1_script")
 MapDisplayName = "Bunzel 2F"
+MapCheckpoint = 2
 
 [node name="TileLayers" type="Node2D" parent="." unique_id=1317107105]
 

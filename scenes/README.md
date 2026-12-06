@@ -26,6 +26,7 @@ All 3 maps (`maps/outside_street.tscn`, `maps/bunzel_1f.tscn`, `maps/bunzel_2f.t
 ├── Interactables (Node2D)         task_item, hint_paper, distraction, backpack_pickup, exit_gate
 ├── Transitions   (Node2D)         scene_transition.tscn instances (portals, stairs)
 ├── SpawnPoints   (Node2D)         Marker2D children; "Default" is required
+├── Checkpoints   (Node2D)         optional: CheckpointArea (Area2D) route checkpoints, e.g. the Canteen on the street
 ├── Events (Node)                  SideEventManager.cs (2F also has ProctorEvent child)
 └── Hud (hud.tscn instance)
 ```
@@ -35,7 +36,7 @@ A `SceneTransition`'s `TargetSpawnName` must match a Marker2D under `SpawnPoints
 
 | Map | Spawn points |
 |---|---|
-| outside_street | `Default`, `FromPortal1`, `FromPortal2` |
+| outside_street | `Default`, `FromPortal1`, `FromPortal2`, `StartPortal1`, `StartPortal2` (street side of each gate, where scenarios start) |
 | bunzel_1f | `Default`, `FromPortal1`, `FromPortal2`, `FromStairs2F` |
 | bunzel_2f | `Default`, `FromStairs1F` |
 

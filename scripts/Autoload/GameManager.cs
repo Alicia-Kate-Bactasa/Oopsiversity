@@ -5,7 +5,8 @@
  * PURPOSE: Autoload that owns run state: selected character and ability, difficulty, countdown timer, private score, next spawn point, and the 1.0-5.0 grade calculation.
  *
  * TODO CHECKLIST:
- * - [x] Implement StartRun(): store selections, set _timeRemaining from RunTimer, set base grade (temporary 3.0 for all difficulties), load first map.
+ * - [x] StartRun(): store selections, roll the scenario, open the roulette/briefing. BeginScenario() (briefing's Start) starts the timer at the scenario's start portal.
+ * - [x] Checkpoints (VisitCheckpoint / RemainingCheckpoints) and CanExtract for the scenario's exit portal (ExitGate).
  * - [x] Tick the timer in _Process, emit TimerTicked, and on 0:00 emit TimeExpired and load game_over.tscn (5.0 INC).
  * - [x] Remember LastFailReason for the Game Over screen; RestartRun() for its Retry button.
  * - [x] Implement ApplyPullUp()/CalculateFinalGrade()/GetRank() and log every pull-up for the Report Card breakdown.
@@ -19,6 +20,7 @@ using System.Collections.Generic;
 using Godot;
 using OOPsiversity.Core;
 using OOPsiversity.Inventory;
+using OOPsiversity.Violations;
 
 namespace OOPsiversity.Autoload;
 
@@ -31,6 +33,11 @@ public partial class GameManager : Node
     public const float MaxTimeBonus = 0.5f;   // finishing with the whole timer left
     public const float CureBonus = 0.25f;     // fixing your violation before leaving
     public const string ReportCardScene = "res://scenes/ui/report_card.tscn";
+    public const string ScenarioRevealScene = "res://scenes/ui/scenario_reveal.tscn";
+    public const string StreetScene = "res://scenes/maps/outside_street.tscn";
+
+    // TODO: [Member 1] Step 5: set true once task items/spots are in the maps, so escaping needs at least one task done.
+    public const bool RequireTaskToExtract = false;
 
     // TODO: [Member 3] Emit every frame (or once per second) while a run is active.
     [Signal] public delegate void TimerTickedEventHandler(double secondsRemaining);
@@ -44,6 +51,9 @@ public partial class GameManager : Node
     // TODO: [Member 3] Emit when the player is caught (Guard calls ReportCaught()).
     [Signal] public delegate void RunFailedEventHandler(string reason);
 
+    /// <summary>Emitted when the player reaches a checkpoint of the scenario's route for the first time.</summary>
+    [Signal] public delegate void CheckpointVisitedEventHandler(Checkpoint checkpoint);
+
     // ── Encapsulated state: other scripts read through properties, never write directly ──
     private float _totalScore = FailingGrade;
     private Difficulty _currentDifficulty = Difficulty.Easy;
@@ -55,6 +65,7 @@ public partial class GameManager : Node
     private string _lastFailReason = "";
     private readonly List<(string Reason, float Amount)> _pullUpLog = new();
     private readonly List<Task> _runTasks = new();
+    private readonly HashSet<Checkpoint> _visitedCheckpoints = new();
     private float _lastFinalGrade = FailingGrade;
     private bool _lastRunWasNewBest;
 
@@ -81,6 +92,25 @@ public partial class GameManager : Node
     /// <summary>ExitGate objective: at least one main task done. True while the run has no tasks registered yet.</summary>
     public bool HasCompletedMainTask => _runTasks.Count == 0 || _runTasks.Exists(task => task.IsCompleted);
 
+    private Scenario ActiveScenario => GetNode<ViolationManager>("/root/ViolationManager").ActiveScenario;
+
+    /// <summary>Route checkpoints of the active scenario not reached yet, in route order.</summary>
+    public List<Checkpoint> RemainingCheckpoints
+    {
+        get
+        {
+            var remaining = new List<Checkpoint>();
+            if (ActiveScenario != null)
+                foreach (var checkpoint in ActiveScenario.Checkpoints)
+                    if (!_visitedCheckpoints.Contains(checkpoint))
+                        remaining.Add(checkpoint);
+            return remaining;
+        }
+    }
+
+    /// <summary>ExitGate: the run may end at the scenario's exit portal (route done, and a task done once step 5 turns that on).</summary>
+    public bool CanExtract => _isRunActive && RemainingCheckpoints.Count == 0 && (!RequireTaskToExtract || HasCompletedMainTask);
+
     public override void _Process(double delta)
 {
     if (!_isRunActive)
@@ -100,37 +130,50 @@ public partial class GameManager : Node
     }
 }
 
-   public void StartRun(CharacterId character, AbilityId ability, Difficulty difficulty, RunTimer timer)
-{
-    _selectedCharacter = character;
-    _selectedAbility = ability;
-    _currentDifficulty = difficulty;
-    _selectedTimer = timer;
+    /// <summary>Last setup screen: stores the picks, rolls the scenario and shows the roulette + briefing. The timer starts in BeginScenario().</summary>
+    public void StartRun(CharacterId character, AbilityId ability, Difficulty difficulty, RunTimer timer)
+    {
+        _selectedCharacter = character;
+        _selectedAbility = ability;
+        _currentDifficulty = difficulty;
+        _selectedTimer = timer;
+        _isRunActive = false;
 
-    _pullUpLog.Clear();
-    _runTasks.Clear();
-    _lastRunWasNewBest = false;
+        GetNode<ViolationManager>("/root/ViolationManager").RollScenario(difficulty);
+        GetTree().ChangeSceneToFile(ScenarioRevealScene);
+    }
 
-    _timeRemaining = (double)timer;
+    /// <summary>Briefing's Start button: resets the run, registers the scenario's tasks and drops the player outside its start portal.</summary>
+    public void BeginScenario()
+    {
+        _pullUpLog.Clear();
+        _visitedCheckpoints.Clear();
+        _lastRunWasNewBest = false;
+        _lastFailReason = "";
+        _timeRemaining = (double)_selectedTimer;
 
-    // Every run starts at 3.0; tasks, time left and curing the violation pull it up toward 1.0.
-    _totalScore = StartingGrade;
+        // Every run starts at 3.0; tasks, time left and curing the violation pull it up toward 1.0.
+        _totalScore = StartingGrade;
 
-    _isRunActive = true;
+        var scenario = ActiveScenario;
+        RegisterRunTasks(scenario != null ? scenario.CreateTasks() : System.Array.Empty<Task>());
+        _isRunActive = true;
 
-    EmitSignal(SignalName.TimerTicked, _timeRemaining);
-    EmitSignal(SignalName.GradeChanged, _totalScore);
+        EmitSignal(SignalName.TimerTicked, _timeRemaining);
+        EmitSignal(SignalName.GradeChanged, _totalScore);
 
-    GetNode<ViolationManager>("/root/ViolationManager")
-        .RollViolation(difficulty);
+        string spawn = scenario != null ? $"Start{scenario.StartPortal}" : "Default";
+        ChangeMap(StreetScene, spawn);
+    }
 
-    ChangeMap(
-        "res://scenes/maps/outside_street.tscn",
-        "Default"
-    );
-}
-
-    /// <summary>Retry button: starts a new run with the same character, ability, difficulty and timer.</summary>
+    /// <summary>MapController (Bunzel floors) and CheckpointArea (Canteen) report the places the player reaches.</summary>
+    public void VisitCheckpoint(Checkpoint checkpoint)
+    {
+        if (!_isRunActive || checkpoint == Checkpoint.None || !_visitedCheckpoints.Add(checkpoint))
+            return;
+        EmitSignal(SignalName.CheckpointVisited, (int)checkpoint);
+    }
+    /// <summary>Retry button: same character, ability, difficulty and timer; the roulette spins a new scenario.</summary>
     public void RestartRun() => StartRun(_selectedCharacter, _selectedAbility, _currentDifficulty, _selectedTimer);
 
     /// <summary>Pull-ups improve (lower) the grade. Pass positive amounts, e.g. 0.25f.</summary>

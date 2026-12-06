@@ -2,21 +2,22 @@
  * FILE: ExitGate.cs
  * OWNER: Member 3 (written by Member 1 for the game loop)
  * OOP PILLAR: Inheritance / Polymorphism
- * PURPOSE: The campus exit portal. It IS a SceneTransition (inherits it): before your objective is done it just walks you
- *          back out to the street like any portal; once a main task is done, pressing E finishes the run and shows the Report Card.
+ * PURPOSE: The street side of a campus gate (Portal 1 or 2). It IS a SceneTransition (inherits it): once the route is done,
+ *          the scenario's exit portal offers "E: Escape" and finishes the run (Report Card). Other portals stay quiet,
+ *          or travel normally if a TargetScenePath is set.
  *
  * TODO CHECKLIST:
- * - [x] Inherit SceneTransition and override GetPrompt/Interact.
- * - [x] Objective check: GameManager.HasCompletedMainTask (true while the run has no tasks yet, until step 5 adds them).
+ * - [x] Inherit SceneTransition and override GetPrompt/CanInteract/Interact.
+ * - [x] Only the scenario's ExitPortal finishes the run, and only when GameManager.CanExtract (route checkpoints done).
  * - [x] On success call GameManager.CompleteRun() (time and cure pull-ups, final grade, save, report_card.tscn).
- * - [ ] Step 4: only the scenario's exit portal (Portal 1 or 2) finishes the run.
  *
  * DEPENDENCIES / HANDOFFS:
- * - Connects to: SceneTransition.cs (base class), GameManager (HasCompletedMainTask, CompleteRun), ReportCard.cs.
- * - Used by: bunzel_1f.tscn Transitions/Portal1Exit (script override on the scene_transition instance), scenes/interactables/exit_gate.tscn.
+ * - Connects to: SceneTransition.cs (base class), GameManager (CanExtract, CompleteRun), ViolationManager.ActiveScenario, ReportCard.cs.
+ * - Used by: outside_street.tscn Transitions/Portal1Gate and Portal2Gate (exit_gate.tscn instances).
  */
 using Godot;
 using OOPsiversity.Autoload;
+using OOPsiversity.Core;
 using OOPsiversity.Entities;
 
 namespace OOPsiversity.World;
@@ -25,17 +26,29 @@ public partial class ExitGate : SceneTransition
 {
     [Signal] public delegate void ExtractedEventHandler(float finalGrade);
 
-    [Export] public string ExtractPromptText { get; set; } = "E: Leave campus (finish)";
+    /// <summary>Which campus gate this is; only the scenario's exit portal can finish the run.</summary>
+    [Export] public PortalId Portal { get; set; } = PortalId.Portal1;
 
     private GameManager GameManager => GetNode<GameManager>("/root/GameManager");
 
-    public override string GetPrompt() => GameManager.HasCompletedMainTask ? ExtractPromptText : base.GetPrompt();
+    private bool CanFinishHere
+    {
+        get
+        {
+            var scenario = GetNode<ViolationManager>("/root/ViolationManager").ActiveScenario;
+            return scenario != null && scenario.ExitPortal == Portal && GameManager.CanExtract;
+        }
+    }
 
-    public override bool CanInteract(Player player) => true;
+    private bool HasDestination => !string.IsNullOrEmpty(TargetScenePath);
+
+    public override string GetPrompt() => CanFinishHere ? $"E: Escape through Portal {(int)Portal}" : base.GetPrompt();
+
+    public override bool CanInteract(Player player) => CanFinishHere || (HasDestination && base.CanInteract(player));
 
     public override void Interact(Player player)
     {
-        if (!GameManager.HasCompletedMainTask)
+        if (!CanFinishHere)
         {
             Travel();
             return;

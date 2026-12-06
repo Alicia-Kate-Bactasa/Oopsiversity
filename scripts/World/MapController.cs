@@ -8,6 +8,7 @@
  * - [x] Look up SpawnPoints/<NextSpawnName> (Marker2D); fall back to SpawnPoints/Default.
  * - [x] Set the Player's GlobalPosition and reset its Camera2D smoothing so it doesn't slide in.
  * - [x] Set Camera2D limits from the Floor TileMapLayer's used rect.
+ * - [x] MapCheckpoint: entering this map counts as reaching that route checkpoint (Bunzel 1F / 2F).
  * - [ ] Show MapDisplayName on the HUD (coordinate with Member 3 / HudController).
  *
  * DEPENDENCIES / HANDOFFS:
@@ -15,6 +16,7 @@
  */
 using Godot;
 using OOPsiversity.Autoload;
+using OOPsiversity.Core;
 using OOPsiversity.Entities;
 
 namespace OOPsiversity.World;
@@ -23,6 +25,9 @@ public partial class MapController : Node2D
 {
     /// <summary>Readable map name for the HUD, e.g. "Bunzel 1F".</summary>
     [Export] public string MapDisplayName { get; set; } = "";
+
+    /// <summary>Route checkpoint reached by entering this map (None for the street).</summary>
+    [Export] public Checkpoint MapCheckpoint { get; set; } = Checkpoint.None;
 
     [Export] public NodePath PlayerPath { get; set; } = "YSort/Player";
 
@@ -41,6 +46,7 @@ public partial class MapController : Node2D
         }
 
         player.GlobalPosition = spawn.GlobalPosition;
+        gameManager.VisitCheckpoint(MapCheckpoint);
 
         var camera = player.GetNodeOrNull<Camera2D>("Camera2D");
         if (camera != null)

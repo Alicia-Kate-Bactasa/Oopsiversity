@@ -15,6 +15,8 @@
 [ext_resource type="Texture2D" uid="uid://b2n46u7ucoqd2" path="res://assets/tiles/Game_Floors_and_Buildings/school-buildings.PNG" id="9_hy440"]
 [ext_resource type="Texture2D" uid="uid://cs6r17udld416" path="res://assets/tiles/Game_Floors_and_Buildings/library-dorm-assets.PNG" id="10_bgcko"]
 [ext_resource type="PackedScene" path="res://scenes/entities/npc.tscn" id="11_npc"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/exit_gate.tscn" id="12_exitgate"]
+[ext_resource type="Script" path="res://scripts/World/CheckpointArea.cs" id="13_checkpoint"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_k1a7l"]
 atlas = ExtResource("6_bgcko")
@@ -234,6 +236,9 @@ size = Vector2(28, 8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fuf7d"]
 size = Vector2(28, 8)
+
+[sub_resource type="RectangleShape2D" id="canteen_area"]
+size = Vector2(360, 200)
 
 [node name="OutsideStreet" type="Node2D" unique_id=1845512721]
 script = ExtResource("1_script")
@@ -1224,6 +1229,18 @@ position = Vector2(44, -42)
 TargetScenePath = "res://scenes/maps/bunzel_1f.tscn"
 TargetSpawnName = "FromPortal1"
 
+[node name="Portal1Gate" parent="Transitions" instance=ExtResource("12_exitgate")]
+position = Vector2(56, 136)
+scale = Vector2(5, 1.5)
+PromptText = ""
+Portal = 1
+
+[node name="Portal2Gate" parent="Transitions" instance=ExtResource("12_exitgate")]
+position = Vector2(720, 136)
+scale = Vector2(5, 1.5)
+PromptText = ""
+Portal = 2
+
 [node name="SpawnPoints" type="Node2D" parent="." unique_id=600730015]
 
 [node name="Default" type="Marker2D" parent="SpawnPoints" unique_id=1948437770]
@@ -1234,6 +1251,24 @@ position = Vector2(24, 48)
 
 [node name="FromPortal2" type="Marker2D" parent="SpawnPoints" unique_id=1146251939]
 position = Vector2(720, 40)
+
+[node name="StartPortal1" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(56, 160)
+
+[node name="StartPortal2" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(720, 160)
+
+[node name="Checkpoints" type="Node2D" parent="."]
+
+[node name="Canteen" type="Area2D" parent="Checkpoints"]
+position = Vector2(720, -290)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("13_checkpoint")
+Checkpoint = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Checkpoints/Canteen"]
+shape = SubResource("canteen_area")
 
 [node name="Events" type="Node" parent="." unique_id=1902101912]
 script = ExtResource("5_events")

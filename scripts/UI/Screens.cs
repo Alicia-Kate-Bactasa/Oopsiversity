@@ -6,7 +6,7 @@
  *
  * TODO CHECKLIST:
  * - [x] Title -> character -> ability -> difficulty -> timer -> run (GameManager.StartRun).
- * - [ ] Add the roulette and briefing screens between timer and the run (step 4).
+ * - [x] Roulette + briefing (scenario_reveal.tscn) between timer and the run; GameManager.StartRun opens it.
  *
  * DEPENDENCIES / HANDOFFS:
  * - Connects to: TitleScreen.cs, RunSetupMenu.cs, GameOver.cs, scenes/ui/*.tscn.
@@ -22,6 +22,7 @@ public static class Screens
     public const string Ability = "res://scenes/ui/choose_power.tscn";
     public const string Difficulty = "res://scenes/ui/difficulty_pick.tscn";
     public const string Timer = "res://scenes/ui/timer_pick.tscn";
+    public const string ScenarioReveal = "res://scenes/ui/scenario_reveal.tscn";
 
     /// <summary>Switches to a menu screen. Map changes still go through GameManager.ChangeMap.</summary>
     public static void Go(Node from, string path)

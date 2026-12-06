@@ -35,6 +35,16 @@ offset_bottom = 15.0
 text = ""
 autowrap_mode = 2
 
+[node name="ObjectiveLabel" type="Label" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 4.0
+offset_top = 27.0
+offset_right = 200.0
+offset_bottom = 39.0
+modulate = Color(0.75, 0.9, 1, 1)
+text = ""
+
 [node name="AlertLabel" type="Label" parent="Root"]
 unique_name_in_owner = true
 layout_mode = 0

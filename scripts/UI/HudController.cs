@@ -10,6 +10,7 @@
  * - [x] ViolationManager.ActiveViolation name (and "fixed" once cured).
  * - [x] Highest AlertState among guards (Guard.AlertStateChanged) as text.
  * - [x] Ability name and cooldown from Player.Ability every frame.
+ * - [x] Objective line: next route checkpoints, then the exit portal (GameManager.CheckpointVisited).
  * - [ ] Task checklist and inventory slots (step 5, InventorySystem.InventoryChanged).
  * - [ ] Swap the alert text for the suspicion eye art.
  *
@@ -32,6 +33,7 @@ public partial class HudController : CanvasLayer
     private Label _violationLabel;
     private Label _promptLabel;
     private Label _abilityLabel;
+    private Label _objectiveLabel;
 
     private GameManager _gameManager;
     private ViolationManager _violations;
@@ -46,14 +48,17 @@ public partial class HudController : CanvasLayer
         _violationLabel = GetNodeOrNull<Label>("%ViolationLabel");
         _promptLabel = GetNodeOrNull<Label>("%PromptLabel");
         _abilityLabel = GetNodeOrNull<Label>("%AbilityLabel");
+        _objectiveLabel = GetNodeOrNull<Label>("%ObjectiveLabel");
 
         _gameManager = GetNode<GameManager>("/root/GameManager");
         _violations = GetNode<ViolationManager>("/root/ViolationManager");
         _gameManager.TimerTicked += UpdateTimer;
         _violations.ViolationCured += UpdateViolation;
+        _gameManager.CheckpointVisited += OnCheckpointVisited;
 
         UpdateTimer(_gameManager.IsRunActive ? _gameManager.TimeRemaining : (double)_gameManager.SelectedTimer);
         UpdateViolation();
+        UpdateObjective();
         UpdatePrompt("");
 
         // The player and guards are siblings in the map; wait one frame so they are all ready.
@@ -65,6 +70,7 @@ public partial class HudController : CanvasLayer
         // GameManager and ViolationManager are autoloads and outlive the HUD.
         _gameManager.TimerTicked -= UpdateTimer;
         _violations.ViolationCured -= UpdateViolation;
+        _gameManager.CheckpointVisited -= OnCheckpointVisited;
     }
 
     private void ConnectToMap()
@@ -150,6 +156,27 @@ public partial class HudController : CanvasLayer
         _violationLabel.Text = violation == null ? ""
             : _violations.IsCured ? $"{violation.DisplayName} (fixed)"
             : violation.DisplayName;
+    }
+
+    private void OnCheckpointVisited(Checkpoint checkpoint) => UpdateObjective();
+
+    /// <summary>"Go: Bunzel 2F > Canteen" until the route is done, then "Escape: Portal 2".</summary>
+    private void UpdateObjective()
+    {
+        if (_objectiveLabel == null)
+            return;
+
+        var scenario = _violations.ActiveScenario;
+        if (scenario == null)
+        {
+            _objectiveLabel.Text = "";
+            return;
+        }
+
+        var remaining = _gameManager.RemainingCheckpoints;
+        _objectiveLabel.Text = remaining.Count > 0
+            ? "Go: " + string.Join(" > ", remaining.ConvertAll(Violations.Scenario.CheckpointName))
+            : $"Escape: {Violations.Scenario.PortalName(scenario.ExitPortal)}";
     }
 
     public void UpdatePrompt(string prompt)

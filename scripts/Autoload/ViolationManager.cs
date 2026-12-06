@@ -5,10 +5,9 @@
  * PURPOSE: Autoload that randomizes the run's active violation for the chosen difficulty and exposes its tasks and loophole rules.
  *
  * TODO CHECKLIST:
- * - [x] Easy/Medium/Hard pools of IViolation instances (BuildPool). Easy: socks, slippers, skirt, shoes. Medium: PE shirt, org shirt, bottoms, alterations. Hard: hair color, no ID.
- * - [x] RollViolation(difficulty): pick one, reset _isCured, emit ViolationAssigned for the HUD.
+ * - [x] RollScenario(difficulty): pick a storyline from ScenarioLibrary (Easy: socks, slippers, skirt, shoes. Medium: PE shirt, org shirt, bottoms, alterations. Hard: hair color, no ID), create its violation, reset _isCured, emit ViolationAssigned.
+ * - [x] RollViolation(difficulty) kept for test scripts (rolls a scenario, returns its violation).
  * - [x] CureViolation(itemId): cures only when the item matches ActiveViolation.CureItemId. CureViolation() (no id) cures any curable violation.
- * - [ ] Load pools from resources/scenarios/*.tres instead, if the team adds a Scenario resource.
  *
  * DEPENDENCIES / HANDOFFS:
  * - Connects to: GameManager.StartRun (caller), Guard/ExitGate (CheckEntryLoophole via ActiveViolation), HudController (ViolationAssigned), Item.Use / InventorySystem (cure items), Player (ViolationCured -> normal look).
@@ -31,9 +30,13 @@ public partial class ViolationManager : Node
 
     private readonly RandomNumberGenerator _rng = new();
     private IViolation _activeViolation;
+    private Scenario _activeScenario;
     private bool _isCured;
 
     public IViolation ActiveViolation => _activeViolation;
+
+    /// <summary>The run's storyline: portals, checkpoints, tasks and story.</summary>
+    public Scenario ActiveScenario => _activeScenario;
     public bool IsCured => _isCured;
 
     public override void _Ready()
@@ -41,39 +44,17 @@ public partial class ViolationManager : Node
         _rng.Randomize();
     }
 
-    public IViolation RollViolation(Difficulty difficulty)
+    public Scenario RollScenario(Difficulty difficulty)
     {
-        var pool = BuildPool(difficulty);
-        _activeViolation = pool[_rng.RandiRange(0, pool.Count - 1)];
+        var pool = ScenarioLibrary.ForDifficulty(difficulty);
+        _activeScenario = pool[_rng.RandiRange(0, pool.Count - 1)];
+        _activeViolation = _activeScenario.CreateViolation(); // fresh instance, so no run state leaks between runs
         _isCured = false;
         EmitSignal(SignalName.ViolationAssigned, _activeViolation.DisplayName);
-        return _activeViolation;
+        return _activeScenario;
     }
 
-    /// <summary>Fresh violation instances for one difficulty (new objects every roll, so no run state leaks between runs).</summary>
-    private static List<IViolation> BuildPool(Difficulty difficulty) => difficulty switch
-    {
-        Difficulty.Easy => new List<IViolation>
-        {
-            new UniformViolation(UniformIssue.Socks),
-            new UniformViolation(UniformIssue.Slippers),
-            new UniformViolation(UniformIssue.Skirt),
-            new UniformViolation(UniformIssue.Shoes),
-        },
-        Difficulty.Medium => new List<IViolation>
-        {
-            new UniformViolation(UniformIssue.PeShirt),
-            new UniformViolation(UniformIssue.OrgShirt),
-            new UniformViolation(UniformIssue.Bottoms),
-            new UniformViolation(UniformIssue.Alterations),
-        },
-        _ => new List<IViolation>
-        {
-            new AppearanceViolation(),
-            new IdViolation(),
-        },
-    };
-
+    public IViolation RollViolation(Difficulty difficulty) => RollScenario(difficulty) != null ? _activeViolation : null;
     /// <summary>Cures the violation if itemId is its cure item (e.g. "black_socks" for socks). Returns true if it was cured now.</summary>
     public bool CureViolation(string itemId)
     {
