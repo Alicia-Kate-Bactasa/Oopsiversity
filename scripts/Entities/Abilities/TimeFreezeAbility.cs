@@ -5,6 +5,7 @@
  * PURPOSE: Time Freeze ability: every guard stops moving and rotating for 7 seconds.
  *
  * TODO CHECKLIST:
+ * - [x] Cooldown carries over to the next map (AbilityCooldowns.Restore in _Ready, Save in _ExitTree).
  * - [x] On Activate, set IsFrozen = true on every node in group "guards".
  * - [x] Pause guard AnimatedSprite2D playback while active.
  * - [ ] Tint the screen while active (optional polish).
@@ -34,6 +35,11 @@ public partial class TimeFreezeAbility : Node, ICharacterAbility
     public string DisplayName => "Time Freeze";
     public bool IsActive => _activeTimeLeft > 0;
     public float CooldownRemaining => (float)_cooldownLeft;
+
+    // The cooldown carries over between maps (each map has a new Player).
+    public override void _Ready() => _cooldownLeft = AbilityCooldowns.Restore(this);
+
+    public override void _ExitTree() => AbilityCooldowns.Save(this, IsActive ? Cooldown : _cooldownLeft);
 
     public bool CanActivate(Player player) => !IsActive && _cooldownLeft <= 0;
 

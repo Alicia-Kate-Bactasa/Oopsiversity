@@ -9,6 +9,8 @@
  * - [x] Pick up into InventorySystem; "Inventory full" when there is no free slot.
  * - [x] Cure items (black socks, shoes) only appear when they fix the active violation, and are worn right away (Item.Use).
  * - [x] Task items (USB drive, notebook...) only appear in runs that have that collect task.
+ * - [x] Bonus collectibles (extra credit, gold stars...) take an inventory slot and pull the grade up at escape for every
+ *       one still held (GameManager.CompleteRun); gold marker.
  * - [x] Placed pickups stay taken for the run (RunInventory.MarkTaken); floor items remove their DroppedItem entry.
  *
  * DEPENDENCIES / HANDOFFS:
@@ -19,6 +21,7 @@ using OOPsiversity.Autoload;
 using OOPsiversity.Core;
 using OOPsiversity.Entities;
 using OOPsiversity.UI;
+using OOPsiversity.World;
 
 namespace OOPsiversity.Inventory;
 
@@ -31,6 +34,8 @@ public partial class ItemPickup : Area2D, IInteractable
 
     /// <summary>Set for items the player dropped or threw; null for pickups placed in the map.</summary>
     public DroppedItem Entry { get; private set; }
+
+    private static readonly Color BonusMarkerColor = new(1f, 0.8f, 0.2f);
 
     private GameManager _gameManager;
     private string _placedKey;
@@ -50,6 +55,8 @@ public partial class ItemPickup : Area2D, IInteractable
     public override void _Ready()
     {
         _gameManager = GetNode<GameManager>("/root/GameManager");
+        if (Item?.Type == ItemType.Bonus && GetNodeOrNull<PickupMarker>("Marker") is { } marker)
+            marker.Color = BonusMarkerColor;
         if (Entry != null)
             return; // floor items always show
 
@@ -89,6 +96,8 @@ public partial class ItemPickup : Area2D, IInteractable
         string itemName = string.IsNullOrWhiteSpace(Item?.DisplayName) ? "Item" : Item.DisplayName;
         if (Item?.Type == ItemType.Cure)
             return $"E: Put on {itemName}";
+        if (Item?.Type == ItemType.Bonus && !_gameManager.Inventory.IsFull)
+            return $"E: Pick up {itemName} (-{BonusAmount:0.00} grade at escape)";
         return _gameManager.Inventory.IsFull ? $"Inventory full ({itemName})" : $"E: Pick up {itemName}";
     }
 
@@ -118,6 +127,8 @@ public partial class ItemPickup : Area2D, IInteractable
         if (added)
             Taken();
     }
+
+    private float BonusAmount => GameManager.BonusPullUp(Item);
 
     private void Taken()
     {

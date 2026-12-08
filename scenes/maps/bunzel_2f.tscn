@@ -4,12 +4,16 @@
 [ext_resource type="TileSet" uid="uid://djgwyk3y1yxmr" path="res://resources/tilesets/campus_tileset.tres" id="2_tiles"]
 [ext_resource type="PackedScene" uid="uid://fkpbs2umjyaw" path="res://scenes/entities/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/door.tscn" id="4_4hx77"]
+[ext_resource type="PackedScene" path="res://scenes/entities/guard.tscn" id="g_guard"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
 [ext_resource type="PackedScene" uid="uid://idr8po6xnace" path="res://scenes/interactables/scene_transition.tscn" id="4_pude7"]
 [ext_resource type="Script" uid="uid://dktsm2043r4j6" path="res://scripts/Events/SideEventManager.cs" id="5_events"]
 [ext_resource type="Script" uid="uid://vtsg2ylrmmn8" path="res://scripts/Events/ProctorEvent.cs" id="6_proctor"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_spot.tscn" id="20_taskspot"]
 [ext_resource type="PackedScene" uid="uid://btanro0e2er" path="res://scenes/interactables/task_item.tscn" id="21_item"]
+[ext_resource type="Resource" path="res://resources/items/extra_credit.tres" id="b_extra"]
+[ext_resource type="Resource" path="res://resources/items/gold_star.tres" id="b_star"]
+[ext_resource type="Resource" path="res://resources/items/perfect_quiz.tres" id="b_quiz"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/backpack_spot.tscn" id="30_bagspot"]
 [ext_resource type="Resource" path="res://resources/items/flash_drive.tres" id="it_flash_drive"]
 [ext_resource type="Resource" path="res://resources/items/hard_drive.tres" id="it_hard_drive"]
@@ -265,6 +269,24 @@ MoveSpeed = 75.0
 [node name="Guards" type="Node2D" parent="YSort" unique_id=1901735778]
 y_sort_enabled = true
 
+[node name="HallwayRoute" type="Node2D" parent="YSort/Guards"]
+
+[node name="Point1" type="Marker2D" parent="YSort/Guards/HallwayRoute"]
+position = Vector2(-500, 176)
+
+[node name="Point2" type="Marker2D" parent="YSort/Guards/HallwayRoute"]
+position = Vector2(500, 176)
+
+[node name="HallwayGuardBreak" type="Marker2D" parent="YSort/Guards"]
+position = Vector2(-32, 216)
+
+[node name="HallwayGuard" parent="YSort/Guards" instance=ExtResource("g_guard")]
+position = Vector2(-500, 176)
+PatrolPath = NodePath("../HallwayRoute")
+BreakHour = 14.0
+BreakExitPath = NodePath("../HallwayGuardBreak")
+BreakActivity = "checks the faculty room"
+
 [node name="Npcs" type="Node2D" parent="YSort" unique_id=14488598]
 y_sort_enabled = true
 
@@ -275,6 +297,20 @@ y_sort_enabled = true
 
 [node name="Interactables" type="Node2D" parent="." unique_id=683857179]
 
+[node name="Bonus" type="Node2D" parent="Interactables"]
+
+[node name="GoldStarHallwayWest" parent="Interactables/Bonus" instance=ExtResource("21_item")]
+position = Vector2(-500, 176)
+Item = ExtResource("b_star")
+
+[node name="ExtraCreditHallwayEast" parent="Interactables/Bonus" instance=ExtResource("21_item")]
+position = Vector2(400, 176)
+Item = ExtResource("b_extra")
+
+[node name="PerfectQuizDcism" parent="Interactables/Bonus" instance=ExtResource("21_item")]
+position = Vector2(0, 292)
+Item = ExtResource("b_quiz")
+
 [node name="StickHallway" parent="Interactables" unique_id=1984400048 instance=ExtResource("21_item")]
 position = Vector2(-200, 176)
 Item = ExtResource("it_stick")
@@ -284,6 +320,7 @@ Item = ExtResource("it_stick")
 [node name="classroom1" parent="Interactables/BackpackSpots" unique_id=1460297004 instance=ExtResource("30_bagspot")]
 position = Vector2(-657, 12)
 SpotName = "classroom cabinet"
+CanHoldCure = true
 
 [node name="dcism" parent="Interactables/BackpackSpots" unique_id=1760317466 instance=ExtResource("30_bagspot")]
 position = Vector2(84, 323)
@@ -292,6 +329,7 @@ SpotName = "faculty desk"
 [node name="classroom2" parent="Interactables/BackpackSpots" unique_id=98368304 instance=ExtResource("30_bagspot")]
 position = Vector2(457, 317)
 SpotName = "classroom cabinet"
+CanHoldCure = true
 
 [node name="Tasks" type="Node2D" parent="Interactables" unique_id=847579457]
 

@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/World/TurnstileGate.cs" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://dr8kov6qs86xd" path="res://assets/tiles/Game_Floors_and_Buildings/idle-gate.png" id="2_idle"]
+[ext_resource type="Texture2D" uid="uid://b2ytmpbiy0yt8" path="res://assets/tiles/Game_Floors_and_Buildings/first-gate-open.PNG" id="3_lane1"]
+[ext_resource type="Texture2D" uid="uid://bflwhb4lshi8g" path="res://assets/tiles/Game_Floors_and_Buildings/second-gate-open.PNG" id="4_lane2"]
+[ext_resource type="Texture2D" uid="uid://bqeewdy3ngbbp" path="res://assets/tiles/Game_Floors_and_Buildings/third-gate-open.PNG" id="5_lane3"]
+[ext_resource type="Texture2D" uid="uid://dsslx8f8q81e4" path="res://assets/tiles/Game_Floors_and_Buildings/fourth-gate-open.PNG" id="6_lane4"]
+
+[sub_resource type="RectangleShape2D" id="tap_zone"]
+size = Vector2(150, 64)
+
+[node name="TurnstileGate" type="Area2D"]
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("1_script")
+IdleTexture = ExtResource("2_idle")
+Lane1Texture = ExtResource("3_lane1")
+Lane2Texture = ExtResource("4_lane2")
+Lane3Texture = ExtResource("5_lane3")
+Lane4Texture = ExtResource("6_lane4")
+
+[node name="TapZone" type="CollisionShape2D" parent="."]
+position = Vector2(0, 8)
+shape = SubResource("tap_zone")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(1.6469727, 2.3802087)
+texture = ExtResource("2_idle")
+
+[node name="Barrier" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0

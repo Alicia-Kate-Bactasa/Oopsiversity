@@ -41,6 +41,9 @@ public partial class AppearanceViolation : RefCounted, IViolation
     public float DetectionMultiplier => 1.35f;
     public string LookKey => "hair_color";
     public string CureItemId => null;
+    public bool CanTapGate => true;
+    public bool IsConcealed => false;
+    public string VendorLoanItemId => null;
 
     public bool CheckEntryLoophole(Guard currentGuard)
     {

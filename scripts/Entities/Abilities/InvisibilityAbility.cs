@@ -5,6 +5,7 @@
  * PURPOSE: Invisibility Cloak ability: the player cannot be seen by vision cones for 7 seconds.
  *
  * TODO CHECKLIST:
+ * - [x] Cooldown carries over to the next map (AbilityCooldowns.Restore in _Ready, Save in _ExitTree).
  * - [x] Set player.IsInvisible = true on Activate and false on EndEffect.
  * - [x] Fade the player's AnimatedSprite2D (modulate alpha ~0.4) while active.
  * - [ ] Decide with Member 2 whether noise still alerts guards while invisible.
@@ -36,6 +37,11 @@ public partial class InvisibilityAbility : Node, ICharacterAbility
     public string DisplayName => "Invisibility Cloak";
     public bool IsActive => _activeTimeLeft > 0;
     public float CooldownRemaining => (float)_cooldownLeft;
+
+    // The cooldown carries over between maps (each map has a new Player).
+    public override void _Ready() => _cooldownLeft = AbilityCooldowns.Restore(this);
+
+    public override void _ExitTree() => AbilityCooldowns.Save(this, IsActive ? Cooldown : _cooldownLeft);
 
     public bool CanActivate(Player player) => !IsActive && _cooldownLeft <= 0;
 

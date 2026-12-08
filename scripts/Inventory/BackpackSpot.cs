@@ -9,14 +9,16 @@
  *   Open a map, select Interactables/BackpackSpots, click "Instantiate Child Scene" (chain icon), pick
  *   scenes/interactables/backpack_spot.tscn, drag it onto the locker/bush, and set SpotName in the Inspector.
  *   No code changes: GameManager finds every placed spot automatically.
+ *   Tick CanHoldCure on lockers/cabinets that may hide the violation's cure (some runs only, GameManager.CureStashChance).
  *
  * TODO CHECKLIST:
  * - [x] Prompt "E: Search <SpotName>"; backpack if this spot was picked this run, otherwise "Nothing here".
  * - [x] Only one backpack per run: once you have it, the other spot is empty.
  * - [x] SpotName falls back to the node name (duplicated spots each read their own name); empty spots say varied lines.
+ * - [x] CanHoldCure spots may hide the violation's cure item (black socks, shoes, proper uniform); finding it cures right away.
  *
  * DEPENDENCIES / HANDOFFS:
- * - Connects to: GameManager (Inventory, PickBackpackSpots), RunInventory (HasBackpackAt, KeyFor), InventorySystem.UnlockBag, DialogueBox.
+ * - Connects to: GameManager (Inventory, PickBackpackSpots, PickCureSpot), ViolationManager (cure), Item.Use, RunInventory (HasBackpackAt, KeyFor), InventorySystem.UnlockBag, DialogueBox.
  */
 using Godot;
 using OOPsiversity.Autoload;
@@ -30,6 +32,9 @@ public partial class BackpackSpot : Area2D, IInteractable
 {
     /// <summary>What the player searches, shown in the prompt: "locker", "bush", "trash bin"... Leave empty to use the node's name.</summary>
     [Export] public string SpotName { get; set; } = "";
+
+    /// <summary>Lockers and cabinets: this spot may hide the run's cure item (black socks, school shoes, proper uniform).</summary>
+    [Export] public bool CanHoldCure { get; set; }
 
     private GameManager _gameManager;
     private string _key;
@@ -71,7 +76,11 @@ public partial class BackpackSpot : Area2D, IInteractable
         bool hasBackpackHere = _key != null && _gameManager.Inventory.HasBackpackAt(_key);
 
         string line;
-        if (hasBackpackHere && inventory != null && !inventory.HasBag)
+        if (TryTakeCure(player, out string cureLine))
+        {
+            line = cureLine;
+        }
+        else if (hasBackpackHere && inventory != null && !inventory.HasBag)
         {
             inventory.UnlockBag();
             line = "A backpack! Now I can carry 3 more things.";
@@ -85,6 +94,31 @@ public partial class BackpackSpot : Area2D, IInteractable
             line = string.Format(EmptyLines[(int)(GD.Randi() % EmptyLines.Length)], Label);
         }
         DialogueBox.Get(this).ShowLines(who, new[] { line });
+    }
+
+    /// <summary>If the run stashed the violation's cure here, the player puts it on now (cures the violation).</summary>
+    private bool TryTakeCure(Player player, out string line)
+    {
+        line = null;
+        if (_key == null || !_gameManager.Inventory.HasCureAt(_key))
+            return false;
+
+        var violations = GetNode<ViolationManager>("/root/ViolationManager");
+        string cureId = violations.ActiveViolation?.CureItemId;
+        string path = cureId != null ? Violations.Scenario.ItemPath(cureId) : null;
+        if (path == null || !ResourceLoader.Exists(path))
+            return false;
+
+        var cure = GD.Load<Item>(path);
+        if (violations.IsCured)
+        {
+            line = $"A spare {cure.DisplayName.ToLower()}... I'm already sorted, though.";
+            return true;
+        }
+
+        cure.Use(player); // cures the violation; the player switches back to the normal look
+        line = $"{cure.DisplayName}! Someone left it in this {Label}. Now I look like I belong here.";
+        return true;
     }
 
     private static string Capitalize(string text) => string.IsNullOrEmpty(text) ? text : char.ToUpper(text[0]) + text[1..];

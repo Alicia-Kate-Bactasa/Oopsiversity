@@ -106,7 +106,7 @@ collision_mask = 2
 script = ExtResource("2_vision")
 
 [node name="ConeShape" type="CollisionPolygon2D" parent="VisionCone" unique_id=262196949]
-polygon = PackedVector2Array(0, 0, 80, -46, 80, 46)
+polygon = PackedVector2Array(0, 0, 56, -26, 56, 26)
 
 [node name="SightRay" type="RayCast2D" parent="VisionCone" unique_id=1405290398]
 position = Vector2(-1, 1)

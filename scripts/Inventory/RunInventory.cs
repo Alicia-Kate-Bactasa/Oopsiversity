@@ -4,12 +4,14 @@
  * OOP PILLAR: Encapsulation
  * PURPOSE: The run's inventory data, owned by GameManager so it survives map changes (each map has its own Player).
  *          Slots (3, or 6 with the backpack), the selected slot, items dropped/thrown on each map, placed pickups already
- *          taken, and the 2 hiding spots that hold a backpack this run.
+ *          taken, the 2 hiding spots that hold a backpack this run, the locker that may hide the violation's cure,
+ *          and an item lent by Siomai ni Ki (the borrowed ID) that must go back before the run can finish.
  *
  * TODO CHECKLIST:
  * - [x] 6 slots, first 3 open; the backpack opens slots 4-6.
  * - [x] Dropped/thrown items remembered per map (MapController respawns them).
  * - [x] Taken placed pickups and backpack spots, keyed "scene path|node path".
+ * - [x] Remove(itemId), the cure stash spot (HasCureAt) and the vendor loan (StartLoan/EndLoan/LoanedItemId).
  *
  * DEPENDENCIES / HANDOFFS:
  * - Owned by: GameManager.Inventory (new one every run). Used by: InventorySystem, ItemPickup, BackpackSpot, MapController.
@@ -37,6 +39,8 @@ public sealed class RunInventory
     private readonly List<DroppedItem> _dropped = new();
     private readonly HashSet<string> _takenPickups = new();
     private readonly HashSet<string> _backpackSpots = new();
+    private string _cureSpot;
+    private string _loanedItemId;
     private bool _hasBag;
     private int _selected;
 
@@ -84,6 +88,20 @@ public sealed class RunInventory
         for (int i = 0; i < SlotCount; i++)
             if (_slots[i] != null && _slots[i].Id == itemId)
                 return true;
+        return false;
+    }
+
+    /// <summary>Takes the first item with this id out of the slots. Returns false if it isn't held.</summary>
+    public bool Remove(string itemId)
+    {
+        for (int i = 0; i < SlotCount; i++)
+        {
+            if (_slots[i] != null && _slots[i].Id == itemId)
+            {
+                _slots[i] = null;
+                return true;
+            }
+        }
         return false;
     }
 
@@ -139,6 +157,22 @@ public sealed class RunInventory
     }
 
     public bool HasBackpackAt(string spotKey) => _backpackSpots.Contains(spotKey);
+
+    /// <summary>The search spot hiding the violation's cure this run, or null (not every run has one).</summary>
+    public void SetCureSpot(string spotKey) => _cureSpot = spotKey;
+    public bool HasCureAt(string spotKey) => spotKey != null && spotKey == _cureSpot;
+
+    // ── Vendor loan (Siomai ni Ki's borrowed ID) ──
+    /// <summary>Id of the item lent to the player that still has to be returned, or null.</summary>
+    public string LoanedItemId => _loanedItemId;
+    public void StartLoan(string itemId) => _loanedItemId = itemId;
+    public bool LoanReturned { get; private set; }
+
+    public void EndLoan()
+    {
+        _loanedItemId = null;
+        LoanReturned = true;
+    }
 
     /// <summary>Key that identifies a node placed in a map scene, e.g. "res://scenes/maps/bunzel_1f.tscn|Interactables/BackpackSpots/Locker".</summary>
     public static string KeyFor(Node node)

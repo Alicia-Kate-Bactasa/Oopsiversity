@@ -5,12 +5,12 @@
  * PURPOSE: 320x180 HUD overlay: timer, stamina bar, guard alert, active violation, ability cooldown, interact prompt, task checklist, and inventory slots.
  *
  * TODO CHECKLIST:
- * - [x] GameManager.TimerTicked -> m:ss timer, red under 30 s.
+ * - [x] GameManager.TimerTicked -> m:ss timer, red under 30 s, and the school clock under it (9:00 AM - 3:00 PM, 5-minute steps).
  * - [x] Player.StaminaChanged -> stamina bar; Player.InteractPromptChanged -> prompt label.
  * - [x] ViolationManager.ActiveViolation name (and "fixed" once cured).
  * - [x] Highest AlertState among guards (Guard.AlertStateChanged) as text.
  * - [x] Ability name and cooldown from Player.Ability every frame.
- * - [x] Objective line: next route checkpoints, then the exit portal (GameManager.CheckpointVisited).
+ * - [x] Objective line: next route checkpoints, then the exit portal (GameManager.CheckpointVisited); a borrowed ID goes back to Siomai ni Ki first.
  * - [x] Task checklist under the objective ([ ] / [x] with points), refreshed on GameManager.TaskCompleted.
  * - [x] Inventory bar (bottom center): 3 slots, 6 with the backpack, selected slot and its item name (InventorySystem.InventoryChanged).
  * - [ ] Swap the alert text for the suspicion eye art.
@@ -30,6 +30,7 @@ namespace OOPsiversity.UI;
 public partial class HudController : CanvasLayer
 {
     private Label _timerLabel;
+    private Label _clockLabel;
     private ProgressBar _staminaBar;
     private Label _alertLabel;
     private Label _violationLabel;
@@ -48,6 +49,7 @@ public partial class HudController : CanvasLayer
     public override void _Ready()
     {
         _timerLabel = GetNodeOrNull<Label>("%TimerLabel");
+        _clockLabel = GetNodeOrNull<Label>("%ClockLabel");
         _staminaBar = GetNodeOrNull<ProgressBar>("%StaminaBar");
         _alertLabel = GetNodeOrNull<Label>("%AlertLabel");
         _violationLabel = GetNodeOrNull<Label>("%ViolationLabel");
@@ -126,6 +128,8 @@ public partial class HudController : CanvasLayer
             return;
 
         _timerLabel.Text = GameManager.FormatTime(secondsRemaining);
+        if (_clockLabel != null)
+            _clockLabel.Text = GameManager.FormatClock(_gameManager.ClockHours, 5);
         _timerLabel.Modulate = secondsRemaining <= 30 ? new Color(1f, 0.35f, 0.35f) : Colors.White;
     }
 
@@ -269,6 +273,7 @@ public partial class HudController : CanvasLayer
         string exit = Violations.Scenario.PortalName(scenario.ExitPortal);
         _objectiveLabel.Text = remaining.Count > 0 ? "Go: " + string.Join(" > ", remaining.ConvertAll(Violations.Scenario.CheckpointName))
             : !_gameManager.HasCompletedMainTask ? $"Do a task, then escape: {exit}"
+            : _gameManager.HasOutstandingLoan ? "Return the borrowed ID to Siomai ni Ki"
             : $"Escape: {exit}";
     }
 

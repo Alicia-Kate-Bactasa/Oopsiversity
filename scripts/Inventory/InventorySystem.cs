@@ -81,6 +81,17 @@ public partial class InventorySystem : Node
 
     public bool HasItem(Item item) => item != null && Data.Contains(item.Id);
 
+    public bool HasItem(string itemId) => Data.Contains(itemId);
+
+    /// <summary>Takes an item out of the inventory by id (Siomai ni Ki taking his ID back).</summary>
+    public bool TryRemove(string itemId)
+    {
+        if (!Data.Remove(itemId))
+            return false;
+        Changed();
+        return true;
+    }
+
     public Item GetSlot(int index) => Data.GetSlot(index);
 
     public void Select(int index)

@@ -5,6 +5,7 @@
  * PURPOSE: Decoy ability: spawns a decoy entity at the player's position that lures nearby guards away.
  *
  * TODO CHECKLIST:
+ * - [x] Cooldown carries over to the next map (AbilityCooldowns.Restore in _Ready, Save in _ExitTree).
  * - [x] Instantiate scenes/entities/decoy.tscn at player.GetLocation() and add it to the current map's YSort node.
  * - [x] Make the decoy call Guard.HearNoise() on guards in range and free itself after a lifetime (see Decoy.cs).
  * - [x] Only allow one active decoy at a time.
@@ -38,6 +39,11 @@ public partial class DecoyAbility : Node, ICharacterAbility
     public string DisplayName => "Decoy";
     public bool IsActive => _activeTimeLeft > 0;
     public float CooldownRemaining => (float)_cooldownLeft;
+
+    // The cooldown carries over between maps (each map has a new Player).
+    public override void _Ready() => _cooldownLeft = AbilityCooldowns.Restore(this);
+
+    public override void _ExitTree() => AbilityCooldowns.Save(this, IsActive ? Cooldown : _cooldownLeft);
 
     public bool CanActivate(Player player) =>
         !IsActive && _cooldownLeft <= 0 && DecoyScene != null && !IsInstanceValid(_decoy);
