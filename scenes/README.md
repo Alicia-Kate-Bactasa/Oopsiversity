@@ -23,7 +23,7 @@ All 3 maps (`maps/outside_street.tscn`, `maps/bunzel_1f.tscn`, `maps/bunzel_2f.t
 │   ├── Guards   (Node2D, y_sort)  guard.tscn instances (group "guards")
 │   ├── Npcs     (Node2D, y_sort)  npc.tscn instances
 │   └── Props    (Node2D, y_sort)  32×32 furniture with foot hitboxes
-├── Interactables (Node2D)         task_item, hint_paper, distraction, backpack_pickup, exit_gate
+├── Interactables (Node2D)         task_item (items), Tasks/ (task_spot), BackpackSpots/ (backpack_spot), hint_paper, distraction
 ├── Transitions   (Node2D)         scene_transition.tscn instances (portals, stairs)
 ├── SpawnPoints   (Node2D)         Marker2D children; "Default" is required
 ├── Checkpoints   (Node2D)         optional: CheckpointArea (Area2D) route checkpoints, e.g. the Canteen on the street
@@ -57,7 +57,8 @@ A `SceneTransition`'s `TargetSpawnName` must match a Marker2D under `SpawnPoints
 | `interactables/task_item.tscn` | Area2D | ItemPickup.cs (item pickups; cure items like black socks only appear when they fix the violation) |
 | `interactables/task_spot.tscn` | Area2D | TaskSpot.cs (a scenario task spot; set TaskId to an id from ScenarioLibrary.cs, shows only in runs with that task) |
 | `interactables/exit_gate.tscn` | Area2D | ExitGate.cs (inherits SceneTransition; street side of Portal 1/2, set Portal) |
-| `interactables/backpack_pickup.tscn` | Area2D | **none yet** (calls InventorySystem.UnlockBag) |
+| `interactables/backpack_spot.tscn` | Area2D | BackpackSpot.cs (hiding spot: "E: Search <SpotName>"; 2 random spots per run hold the backpack. Put them under Interactables/BackpackSpots) |
+| `interactables/backpack_pickup.tscn` | Area2D | unused (replaced by backpack_spot.tscn) |
 | `interactables/hint_paper.tscn` | Area2D | HintPaper.cs |
 | `interactables/distraction.tscn` | Area2D | Distraction.cs |
 | `ui/*.tscn` | Control / CanvasLayer | TitleScreen, RunSetupMenu, HudController, DialogueBox, ReportCard (pause_menu & game_over have none yet) |

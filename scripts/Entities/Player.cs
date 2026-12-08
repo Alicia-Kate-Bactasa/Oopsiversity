@@ -10,6 +10,7 @@
  * - [x] Track nearest IInteractable from InteractArea area_entered/area_exited and call Interact() on the interact action.
  * - [x] On _Ready(), attach the correct ICharacterAbility child for GameManager.SelectedAbility; trigger it on the ability action.
  * - [x] On _Ready(), show the chosen character: Mochi keeps the AnimatedSprite2D frames in player.tscn (Ishie art), Dango swaps in DangoFrames.
+ * - [x] Tap E interacts; hold E with an item selected to charge a throw, release to throw it the way you face (InventorySystem.ThrowSelected).
  * - [x] While a violation is active, wear its look (assets/sprites/violations/<character>/<LookKey>/); back to normal on ViolationManager.ViolationCured.
  *
  * DEPENDENCIES / HANDOFFS:
@@ -19,6 +20,7 @@ using Godot;
 using OOPsiversity.Autoload;
 using OOPsiversity.Core;
 using OOPsiversity.Entities.Abilities;
+using OOPsiversity.Inventory;
 
 namespace OOPsiversity.Entities;
 
@@ -39,6 +41,7 @@ public partial class Player : CampusEntity
     private float _stamina;
     private float _speedMultiplier = 1f;
     private IInteractable _nearestInteractable;
+    private string _lastPrompt = "";
     private readonly System.Collections.Generic.List<IInteractable> _nearby = new();
     private ICharacterAbility _ability;
     private SpriteFrames _normalFrames;
@@ -53,6 +56,24 @@ public partial class Player : CampusEntity
     public bool IsInvisible { get; set; }
 
     public ICharacterAbility Ability => _ability;
+
+    /// <summary>The run's inventory (its data survives map changes).</summary>
+    public InventorySystem Inventory => GetNodeOrNull<InventorySystem>("InventorySystem");
+
+    // â”€â”€ Hold-E throwing â”€â”€
+    [Export] public float ThrowHoldThreshold { get; set; } = 0.25f; // shorter = a normal E press
+    [Export] public float MinThrowDistance { get; set; } = 24f;
+    [Export] public float MaxThrowDistance { get; set; } = 128f;
+    [Export] public float ThrowChargeSeconds { get; set; } = 1f;    // hold this long for the full distance
+
+    private bool _interactHeld;
+    private float _interactHoldTime;
+    private ThrowAimMarker _aimMarker;
+
+    private bool IsChargingThrow => _interactHeld && _interactHoldTime >= ThrowHoldThreshold;
+
+    private float ThrowDistance =>
+        Mathf.Lerp(MinThrowDistance, MaxThrowDistance, Mathf.Clamp((_interactHoldTime - ThrowHoldThreshold) / ThrowChargeSeconds, 0f, 1f));
 
     public Player()
     {
@@ -136,6 +157,21 @@ public partial class Player : CampusEntity
     public override void _Process(double delta)
     {
         RefreshNearestInteractable();
+
+        if (_interactHeld)
+            _interactHoldTime += (float)delta;
+
+        _aimMarker ??= CreateAimMarker();
+        _aimMarker.Visible = IsChargingThrow;
+        if (IsChargingThrow)
+            _aimMarker.Position = Facing.Normalized() * ThrowDistance;
+    }
+
+    private ThrowAimMarker CreateAimMarker()
+    {
+        var marker = new ThrowAimMarker { Visible = false, ZIndex = 5 };
+        AddChild(marker);
+        return marker;
     }
 
     private void OnInteractAreaEntered(Area2D area)
@@ -176,19 +212,45 @@ public partial class Player : CampusEntity
             }
         }
 
-        if (best == _nearestInteractable)
+        // Re-send the prompt when the target changes or its text changes (e.g. "Inventory full" -> "E: Pick up").
+        string prompt = best?.GetPrompt() ?? "";
+        if (best == _nearestInteractable && prompt == _lastPrompt)
             return;
 
         _nearestInteractable = best;
-        EmitSignal(SignalName.InteractPromptChanged, best?.GetPrompt() ?? "");
+        _lastPrompt = prompt;
+        EmitSignal(SignalName.InteractPromptChanged, prompt);
     }
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (@event.IsActionPressed("interact") && _nearestInteractable != null && _nearestInteractable.CanInteract(this))
+        if (@event.IsActionPressed("interact") && !@event.IsEcho())
+        {
+            // Holding an item: wait for the release to tell a tap (interact) from a hold (throw).
+            if (Inventory?.SelectedItem != null)
+            {
+                GetViewport().SetInputAsHandled();
+                _interactHeld = true;
+                _interactHoldTime = 0f;
+                return;
+            }
+            if (TryInteract())
+            {
+                GetViewport().SetInputAsHandled();
+                return;
+            }
+        }
+        if (@event.IsActionReleased("interact") && _interactHeld)
         {
             GetViewport().SetInputAsHandled();
-            _nearestInteractable.Interact(this);
+            bool throwIt = IsChargingThrow;
+            float distance = ThrowDistance;
+            _interactHeld = false;
+
+            if (throwIt)
+                Inventory?.ThrowSelected(Facing, distance);
+            else
+                TryInteract();
             return;
         }
         if (@event.IsActionPressed("use_ability") && _ability != null && _ability.CanActivate(this))
@@ -198,6 +260,14 @@ public partial class Player : CampusEntity
             return;
         }
         // TODO: [Member 3] "slot_1".."slot_3" and "drop_item" are handled by InventorySystem.
+    }
+
+    private bool TryInteract()
+    {
+        if (_nearestInteractable == null || !_nearestInteractable.CanInteract(this))
+            return false;
+        _nearestInteractable.Interact(this);
+        return true;
     }
 
     public override void Move(double delta)

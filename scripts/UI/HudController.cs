@@ -12,7 +12,7 @@
  * - [x] Ability name and cooldown from Player.Ability every frame.
  * - [x] Objective line: next route checkpoints, then the exit portal (GameManager.CheckpointVisited).
  * - [x] Task checklist under the objective ([ ] / [x] with points), refreshed on GameManager.TaskCompleted.
- * - [ ] Inventory slots (InventorySystem.InventoryChanged) once there are item icons.
+ * - [x] Inventory bar (bottom center): 3 slots, 6 with the backpack, selected slot and its item name (InventorySystem.InventoryChanged).
  * - [ ] Swap the alert text for the suspicion eye art.
  *
  * DEPENDENCIES / HANDOFFS:
@@ -23,6 +23,7 @@ using Godot;
 using OOPsiversity.Autoload;
 using OOPsiversity.Core;
 using OOPsiversity.Entities;
+using OOPsiversity.Inventory;
 
 namespace OOPsiversity.UI;
 
@@ -36,6 +37,8 @@ public partial class HudController : CanvasLayer
     private Label _abilityLabel;
     private Label _objectiveLabel;
     private VBoxContainer _checklist;
+    private HBoxContainer _inventoryBar;
+    private Label _itemNameLabel;
 
     private GameManager _gameManager;
     private ViolationManager _violations;
@@ -52,6 +55,8 @@ public partial class HudController : CanvasLayer
         _abilityLabel = GetNodeOrNull<Label>("%AbilityLabel");
         _objectiveLabel = GetNodeOrNull<Label>("%ObjectiveLabel");
         _checklist = GetNodeOrNull<VBoxContainer>("%Checklist");
+        _inventoryBar = GetNodeOrNull<HBoxContainer>("%InventorySlots");
+        _itemNameLabel = CreateItemNameLabel();
 
         _gameManager = GetNode<GameManager>("/root/GameManager");
         _violations = GetNode<ViolationManager>("/root/ViolationManager");
@@ -59,6 +64,7 @@ public partial class HudController : CanvasLayer
         _violations.ViolationCured += UpdateViolation;
         _gameManager.CheckpointVisited += OnCheckpointVisited;
         _gameManager.TaskCompleted += OnTaskCompleted;
+        _gameManager.TasksChanged += OnTasksChanged;
 
         UpdateTimer(_gameManager.IsRunActive ? _gameManager.TimeRemaining : (double)_gameManager.SelectedTimer);
         UpdateViolation();
@@ -77,6 +83,7 @@ public partial class HudController : CanvasLayer
         _violations.ViolationCured -= UpdateViolation;
         _gameManager.CheckpointVisited -= OnCheckpointVisited;
         _gameManager.TaskCompleted -= OnTaskCompleted;
+        _gameManager.TasksChanged -= OnTasksChanged;
     }
 
     private void ConnectToMap()
@@ -87,6 +94,9 @@ public partial class HudController : CanvasLayer
             _player.StaminaChanged += UpdateStamina;
             _player.InteractPromptChanged += UpdatePrompt;
             UpdateStamina(_player.Stamina, _player.MaxStamina);
+            if (_player.Inventory != null)
+                _player.Inventory.InventoryChanged += UpdateInventory;
+            UpdateInventory();
         }
 
         foreach (var node in GetTree().GetNodesInGroup("guards"))
@@ -166,8 +176,58 @@ public partial class HudController : CanvasLayer
 
     private void OnCheckpointVisited(Checkpoint checkpoint) => UpdateObjective();
 
-    private void OnTaskCompleted(string taskId)
+    private void OnTasksChanged()
     {
+        UpdateObjective();
+        UpdateChecklist();
+    }
+
+    private Label CreateItemNameLabel()
+    {
+        var label = new Label
+        {
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Position = new Vector2(60, 144),
+            Size = new Vector2(200, 12),
+            Modulate = new Color(1f, 0.85f, 0.3f),
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+        };
+        GetNodeOrNull<Control>("Root")?.AddChild(label);
+        return label;
+    }
+
+    /// <summary>Redraws the slot boxes (3, or 6 with the backpack), centered at the bottom, and the selected item's name.</summary>
+    private void UpdateInventory()
+    {
+        var inventory = _player?.Inventory;
+        if (_inventoryBar == null || inventory == null)
+            return;
+
+        int count = inventory.SlotCount;
+        while (_inventoryBar.GetChildCount() < count)
+            _inventoryBar.AddChild(new InventorySlotView());
+        while (_inventoryBar.GetChildCount() > count)
+        {
+            var extra = _inventoryBar.GetChild(_inventoryBar.GetChildCount() - 1);
+            _inventoryBar.RemoveChild(extra);
+            extra.QueueFree();
+        }
+
+        for (int i = 0; i < count; i++)
+            _inventoryBar.GetChild<InventorySlotView>(i).Display(inventory.GetSlot(i), i == inventory.SelectedIndex, i + 1);
+
+        const float gap = 2f;
+        _inventoryBar.AddThemeConstantOverride("separation", (int)gap);
+        float width = count * InventorySlotView.SlotSize + (count - 1) * gap;
+        _inventoryBar.Position = new Vector2(160f - width / 2f, 158f);
+        _inventoryBar.Size = new Vector2(width, InventorySlotView.SlotSize);
+
+        Item selected = inventory.SelectedItem;
+        if (_itemNameLabel != null)
+            _itemNameLabel.Text = selected == null ? "" : selected.MakesNoise ? $"{selected.DisplayName} (hold E: throw)" : selected.DisplayName;
+    }
+
+    private void OnTaskCompleted(string taskId)    {
         UpdateObjective();
         UpdateChecklist();
     }

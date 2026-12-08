@@ -8,6 +8,7 @@
  * - [x] Implement Portal vision sweep, Roving patrols, and alert-state movement.
  * - [x] Implement private alert meter transitions, decay, and alert icon updates.
  * - [x] Connect vision alerts, noise investigation, instant-fail violations, and chasing catches.
+ * - [x] Portal guards turn to look at a noise (thrown can/stick) for NoiseLookSeconds, then go back to sweeping (added by Member 1).
  *
  * DEPENDENCIES / HANDOFFS:
  * - Connects to: CampusEntity (base), VisionCone, NoiseEmitter/Distraction (HearNoise), GameManager.ReportCaught(), ViolationManager.ActiveViolation, TimeFreezeAbility (IsFrozen), DecoyAbility (lure target), HudController (suspicion eye).
@@ -27,6 +28,9 @@ public partial class Guard : CampusEntity
 	[Export] public GuardType Type { get; set; } = GuardType.Roving;
 	[Export] public NodePath PatrolPath { get; set; }
 	[Export] public float ChaseSpeedMultiplier { get; set; } = 1.4f;
+
+	/// <summary>Portal guards: how long they stare at a noise before sweeping again.</summary>
+	[Export] public float NoiseLookSeconds { get; set; } = 4f;
 	[Export] public float SuspiciousThreshold { get; set; } = 40f;
 	[Export] public float ChasingThreshold { get; set; } = 100f;
 
@@ -46,6 +50,9 @@ public partial class Guard : CampusEntity
 	private bool _isWaitingAtPatrolPoint;
 	private float _portalRotationTime;
 	private float _startingVisionRotation;
+	private Vector2? _noiseLookTarget;
+	private float _noiseLookRemaining;
+	private Vector2 _postFacing;
 	private float _investigationLookTimeRemaining;
 	private bool _isLookingAround;
 	private bool _hasReportedCatch;
@@ -107,7 +114,11 @@ public partial class Guard : CampusEntity
 		{
 			Velocity = Vector2.Zero;
 			PlayDirectional("idle");
-			if (_visionCone != null)
+			if (_noiseLookRemaining > 0f && _noiseLookTarget.HasValue)
+			{
+				LookAtNoise(delta);
+			}
+			else if (_visionCone != null)
 			{
 				_portalRotationTime = (_portalRotationTime + (float)delta) % 2f;
 				_visionCone.Rotation = _startingVisionRotation
@@ -180,8 +191,33 @@ public partial class Guard : CampusEntity
 		UpdateStateFromAlertLevel();
 	}
 
+	/// <summary>Portal guard: turn the vision cone toward the noise until the look time runs out.</summary>
+	private void LookAtNoise(double delta)
+	{
+		_noiseLookRemaining -= (float)delta;
+		Vector2 toNoise = _noiseLookTarget.Value - GlobalPosition;
+		if (toNoise.LengthSquared() > 1f)
+		{
+			Facing = toNoise.Normalized();
+			if (_visionCone != null)
+				_visionCone.Rotation = toNoise.Angle();
+		}
+		if (_noiseLookRemaining <= 0f)
+		{
+			_noiseLookTarget = null;
+			Facing = _postFacing;
+		}
+	}
+
 	public void HearNoise(Vector2 sourcePosition, float loudness)
 	{
+		if (Type == GuardType.Portal)
+		{
+			if (_noiseLookRemaining <= 0f)
+				_postFacing = Facing;
+			_noiseLookTarget = sourcePosition;
+			_noiseLookRemaining = NoiseLookSeconds;
+		}
 		_investigateTarget = sourcePosition;
 		_isLookingAround = false;
 		_investigationLookTimeRemaining = 0f;

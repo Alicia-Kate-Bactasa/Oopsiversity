@@ -7,7 +7,7 @@
  *
  * TODO CHECKLIST:
  * - [x] Violation factory (fresh IViolation per run), portals, checkpoints, tasks, optional cure hint, story.
- * - [x] CreateTasks(): fresh Task objects every run, so no progress leaks between runs.
+ * - [x] CreateTasks(): fresh Task objects every run, so no progress leaks between runs. Collect tasks get their Item as RequiredItem.
  * - [x] RouteText for the briefing ("Portal 1 > Bunzel 2F > Canteen > Portal 2").
  *
  * DEPENDENCIES / HANDOFFS:
@@ -15,6 +15,7 @@
  */
 using System;
 using System.Linq;
+using Godot;
 using OOPsiversity.Core;
 using OOPsiversity.Inventory;
 
@@ -33,9 +34,19 @@ public sealed class Scenario
     public string CureHint { get; init; } = "";
     public string Story { get; init; } = "";
 
+    /// <summary>Fresh Task objects. A task with an item file (resources/items/{id}.tres) is a collect task: done while that item is held.</summary>
     public Task[] CreateTasks() => Tasks
-        .Select(task => new Task { Id = task.Id, Description = task.Description, LocationHint = task.Location, Points = task.Points })
+        .Select(task => new Task
+        {
+            Id = task.Id,
+            Description = task.Description,
+            LocationHint = task.Location,
+            Points = task.Points,
+            RequiredItem = ResourceLoader.Exists(ItemPath(task.Id)) ? GD.Load<Item>(ItemPath(task.Id)) : null,
+        })
         .ToArray();
+
+    public static string ItemPath(string id) => $"res://resources/items/{id}.tres";
 
     public string RouteText =>
         string.Join(" > ", new[] { PortalName(StartPortal) }

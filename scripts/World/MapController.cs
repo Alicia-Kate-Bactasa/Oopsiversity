@@ -8,6 +8,7 @@
  * - [x] Look up SpawnPoints/<NextSpawnName> (Marker2D); fall back to SpawnPoints/Default.
  * - [x] Set the Player's GlobalPosition and reset its Camera2D smoothing so it doesn't slide in.
  * - [x] Set Camera2D limits from the Floor TileMapLayer's used rect.
+ * - [x] Respawn items the player dropped or threw on this map earlier in the run (GameManager.Inventory).
  * - [x] MapCheckpoint: entering this map counts as reaching that route checkpoint (Bunzel 1F / 2F).
  * - [ ] Show MapDisplayName on the HUD (coordinate with Member 3 / HudController).
  *
@@ -18,6 +19,7 @@ using Godot;
 using OOPsiversity.Autoload;
 using OOPsiversity.Core;
 using OOPsiversity.Entities;
+using OOPsiversity.Inventory;
 
 namespace OOPsiversity.World;
 
@@ -48,6 +50,10 @@ public partial class MapController : Node2D
         player.GlobalPosition = spawn.GlobalPosition;
         gameManager.VisitCheckpoint(MapCheckpoint);
 
+        // Items left on this map earlier in the run are still where the player left them.
+        Node itemParent = player.GetParent();
+        foreach (var entry in new System.Collections.Generic.List<DroppedItem>(gameManager.Inventory.DroppedOn(SceneFilePath)))
+            ItemPickup.Spawn(itemParent, entry.Item, entry.Position, entry);
         var camera = player.GetNodeOrNull<Camera2D>("Camera2D");
         if (camera != null)
         {

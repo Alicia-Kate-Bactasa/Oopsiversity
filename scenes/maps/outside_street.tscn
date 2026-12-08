@@ -18,9 +18,16 @@
 [ext_resource type="PackedScene" path="res://scenes/interactables/exit_gate.tscn" id="12_exitgate"]
 [ext_resource type="Script" uid="uid://dbkvp75dcqvpd" path="res://scripts/World/CheckpointArea.cs" id="13_checkpoint"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_spot.tscn" id="20_taskspot"]
-[ext_resource type="PackedScene" path="res://scenes/interactables/task_item.tscn" id="21_item"]
+[ext_resource type="PackedScene" uid="uid://btanro0e2er" path="res://scenes/interactables/task_item.tscn" id="21_item"]
 [ext_resource type="Resource" path="res://resources/items/black_socks.tres" id="22_socks"]
 [ext_resource type="Resource" path="res://resources/items/shoes.tres" id="23_shoes"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/backpack_spot.tscn" id="30_bagspot"]
+[ext_resource type="Resource" path="res://resources/items/can.tres" id="it_can"]
+[ext_resource type="Resource" path="res://resources/items/dropped_pen.tres" id="it_dropped_pen"]
+[ext_resource type="Resource" path="res://resources/items/laptop_charger.tres" id="it_laptop_charger"]
+[ext_resource type="Resource" path="res://resources/items/stick.tres" id="it_stick"]
+[ext_resource type="Resource" path="res://resources/items/umbrella.tres" id="it_umbrella"]
+[ext_resource type="Resource" path="res://resources/items/water_bottle.tres" id="it_water_bottle"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_k1a7l"]
 atlas = ExtResource("6_bgcko")
@@ -1229,6 +1236,36 @@ shape = SubResource("RectangleShape2D_fuf7d")
 
 [node name="Interactables" type="Node2D" parent="." unique_id=1108400440]
 
+[node name="CanPortal1" parent="Interactables" unique_id=1959015216 instance=ExtResource("21_item")]
+position = Vector2(20, 176)
+Item = ExtResource("it_can")
+
+[node name="StickPortal1" parent="Interactables" unique_id=1739453742 instance=ExtResource("21_item")]
+position = Vector2(100, 184)
+Item = ExtResource("it_stick")
+
+[node name="CanPortal2" parent="Interactables" unique_id=1994700143 instance=ExtResource("21_item")]
+position = Vector2(680, 180)
+Item = ExtResource("it_can")
+
+[node name="StickPortal2" parent="Interactables" unique_id=819634537 instance=ExtResource("21_item")]
+position = Vector2(764, 176)
+Item = ExtResource("it_stick")
+
+[node name="CanCanteen" parent="Interactables" unique_id=2045255638 instance=ExtResource("21_item")]
+position = Vector2(720, -224)
+Item = ExtResource("it_can")
+
+[node name="BackpackSpots" type="Node2D" parent="Interactables" unique_id=1930302085]
+
+[node name="bush" parent="Interactables/BackpackSpots" unique_id=61444184 instance=ExtResource("30_bagspot")]
+position = Vector2(432, -128)
+SpotName = "bush"
+
+[node name="table" parent="Interactables/BackpackSpots" unique_id=665921457 instance=ExtResource("30_bagspot")]
+position = Vector2(432, -312)
+SpotName = "canteen table"
+
 [node name="Tasks" type="Node2D" parent="Interactables" unique_id=1100892895]
 
 [node name="BuyCoffee" parent="Interactables/Tasks" unique_id=1753341508 instance=ExtResource("20_taskspot")]
@@ -1239,21 +1276,21 @@ TaskId = "buy_coffee"
 position = Vector2(676, -350)
 TaskId = "buy_scantron"
 
-[node name="DroppedPen" parent="Interactables/Tasks" unique_id=283888178 instance=ExtResource("20_taskspot")]
+[node name="DroppedPen" parent="Interactables/Tasks" unique_id=283888178 instance=ExtResource("21_item")]
 position = Vector2(616, -288)
-TaskId = "dropped_pen"
+Item = ExtResource("it_dropped_pen")
 
-[node name="LaptopCharger" parent="Interactables/Tasks" unique_id=1137577670 instance=ExtResource("20_taskspot")]
+[node name="LaptopCharger" parent="Interactables/Tasks" unique_id=1137577670 instance=ExtResource("21_item")]
 position = Vector2(824, -240)
-TaskId = "laptop_charger"
+Item = ExtResource("it_laptop_charger")
 
-[node name="Umbrella" parent="Interactables/Tasks" unique_id=155284538 instance=ExtResource("20_taskspot")]
+[node name="Umbrella" parent="Interactables/Tasks" unique_id=155284538 instance=ExtResource("21_item")]
 position = Vector2(616, -240)
-TaskId = "umbrella"
+Item = ExtResource("it_umbrella")
 
-[node name="WaterBottle" parent="Interactables/Tasks" unique_id=734883496 instance=ExtResource("20_taskspot")]
+[node name="WaterBottle" parent="Interactables/Tasks" unique_id=734883496 instance=ExtResource("21_item")]
 position = Vector2(824, -288)
-TaskId = "water_bottle"
+Item = ExtResource("it_water_bottle")
 
 [node name="BlackSocks" parent="Interactables" unique_id=1930321980 instance=ExtResource("21_item")]
 position = Vector2(-72, 328)
@@ -1306,7 +1343,7 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("13_checkpoint")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Checkpoints/Canteen"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Checkpoints/Canteen" unique_id=1414296167]
 shape = SubResource("canteen_area")
 
 [node name="Events" type="Node" parent="." unique_id=1902101912]

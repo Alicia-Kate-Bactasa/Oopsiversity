@@ -6,7 +6,9 @@
  *
  * TODO CHECKLIST:
  * - [x] StartRun(): store selections, roll the scenario, open the roulette/briefing. BeginScenario() (briefing's Start) starts the timer at the scenario's start portal.
- * - [x] CompleteTask(id): marks the run task done and pulls the grade up by Points / 100 (TaskSpot).
+ * - [x] CompleteTask(id): marks a "do" task done (TaskSpot). Collect tasks follow the inventory (RefreshCollectTasks).
+ * - [x] Task points (Points / 100 each) are added as pull-ups when the run is completed, for tasks done at that moment.
+ * - [x] Inventory (RunInventory) owned here so it survives map changes; 2 random backpack hiding spots per run.
  * - [x] Checkpoints (VisitCheckpoint / RemainingCheckpoints) and CanExtract for the scenario's exit portal (ExitGate).
  * - [x] Tick the timer in _Process, emit TimerTicked, and on 0:00 emit TimeExpired and load game_over.tscn (5.0 INC).
  * - [x] Remember LastFailReason for the Game Over screen; RestartRun() for its Retry button.
@@ -36,6 +38,9 @@ public partial class GameManager : Node
     public const string ReportCardScene = "res://scenes/ui/report_card.tscn";
     public const string ScenarioRevealScene = "res://scenes/ui/scenario_reveal.tscn";
     public const string StreetScene = "res://scenes/maps/outside_street.tscn";
+    public static readonly string[] MapScenes = { StreetScene, "res://scenes/maps/bunzel_1f.tscn", "res://scenes/maps/bunzel_2f.tscn" };
+    public const string BackpackSpotScene = "res://scenes/interactables/backpack_spot.tscn";
+    public const int BackpacksPerRun = 2;
 
     /// <summary>Escaping needs at least one scenario task done (TaskSpots in the maps).</summary>
     public const bool RequireTaskToExtract = true;
@@ -58,6 +63,9 @@ public partial class GameManager : Node
     /// <summary>Emitted when a scenario task is completed (HUD checklist, objective line).</summary>
     [Signal] public delegate void TaskCompletedEventHandler(string taskId);
 
+    /// <summary>Emitted when any task's done/not-done state changes (collect tasks un-tick when the item leaves the inventory).</summary>
+    [Signal] public delegate void TasksChangedEventHandler();
+
     // ── Encapsulated state: other scripts read through properties, never write directly ──
     private float _totalScore = FailingGrade;
     private Difficulty _currentDifficulty = Difficulty.Easy;
@@ -70,6 +78,8 @@ public partial class GameManager : Node
     private readonly List<(string Reason, float Amount)> _pullUpLog = new();
     private readonly List<Task> _runTasks = new();
     private readonly HashSet<Checkpoint> _visitedCheckpoints = new();
+    private RunInventory _inventory = new();
+    private readonly RandomNumberGenerator _rng = new();
     private float _lastFinalGrade = FailingGrade;
     private bool _lastRunWasNewBest;
 
@@ -88,6 +98,9 @@ public partial class GameManager : Node
     public string LastFailReason => _lastFailReason;
     public IReadOnlyList<(string Reason, float Amount)> PullUpLog => _pullUpLog;
     public IReadOnlyList<Task> RunTasks => _runTasks;
+
+    /// <summary>This run's inventory (slots, backpack, items on the floor). A new one every run.</summary>
+    public RunInventory Inventory => _inventory;
 
     /// <summary>Grade of the last finished run (shown on the Report Card).</summary>
     public float LastFinalGrade => _lastFinalGrade;
@@ -161,6 +174,8 @@ public partial class GameManager : Node
 
         var scenario = ActiveScenario;
         RegisterRunTasks(scenario != null ? scenario.CreateTasks() : System.Array.Empty<Task>());
+        _inventory = new RunInventory();
+        _inventory.SetBackpackSpots(PickBackpackSpots());
         _isRunActive = true;
 
         EmitSignal(SignalName.TimerTicked, _timeRemaining);
@@ -180,8 +195,63 @@ public partial class GameManager : Node
         if (task == null || task.IsCompleted || !task.TryComplete(null))
             return;
 
-        ApplyPullUp(task.Points / 100f, task.Description);
         EmitSignal(SignalName.TaskCompleted, taskId);
+        EmitSignal(SignalName.TasksChanged);
+    }
+
+    /// <summary>InventorySystem calls this after every change: a collect task is done only while its item is in the inventory.</summary>
+    public void RefreshCollectTasks()
+    {
+        bool changed = false;
+        foreach (var task in _runTasks)
+        {
+            if (task.RequiredItem == null)
+                continue;
+            bool held = _inventory.Contains(task.RequiredItem.Id);
+            if (held != task.IsCompleted)
+            {
+                task.SetCompleted(held);
+                changed = true;
+            }
+        }
+        if (changed)
+            EmitSignal(SignalName.TasksChanged);
+    }
+
+    /// <summary>"res://scenes/maps/bunzel_1f.tscn|Interactables/BackpackSpots/library" -> "bunzel_1f/library" for the debug print.</summary>
+    private static string ShortSpotName(string key)
+    {
+        string[] parts = key.Split('|');
+        string map = parts[0].GetFile().GetBaseName();
+        string node = parts.Length > 1 ? parts[1].GetFile() : key;
+        return $"{map}/{node}";
+    }
+
+    /// <summary>Finds every backpack_spot.tscn placed in the 3 maps (without loading them into the tree) and picks 2 at random.</summary>
+    private List<string> PickBackpackSpots()
+    {
+        var spots = new List<string>();
+        foreach (string map in MapScenes)
+        {
+            var state = GD.Load<PackedScene>(map)?.GetState();
+            if (state == null)
+                continue;
+            for (int i = 0; i < state.GetNodeCount(); i++)
+                if (state.GetNodeInstance(i)?.ResourcePath == BackpackSpotScene)
+                    spots.Add(RunInventory.MakeKey(map, state.GetNodePath(i).ToString()));
+        }
+
+        _rng.Randomize();
+        var picked = new List<string>();
+        while (picked.Count < BackpacksPerRun && spots.Count > 0)
+        {
+            int index = _rng.RandiRange(0, spots.Count - 1);
+            picked.Add(spots[index]);
+            spots.RemoveAt(index);
+        }
+        // Shows in Godot's Output panel, handy for testing where the backpacks are this run.
+        GD.Print($"[Backpack] {picked.Count} of {picked.Count + spots.Count} spots hold a backpack this run: {string.Join(", ", picked.ConvertAll(ShortSpotName))}");
+        return picked;
     }
 
     /// <summary>MapController (Bunzel floors) and CheckpointArea (Canteen) report the places the player reaches.</summary>
@@ -239,6 +309,10 @@ public partial class GameManager : Node
     {
         if (!_isRunActive)
             return _lastFinalGrade;
+
+        foreach (var task in _runTasks)
+            if (task.IsCompleted)
+                ApplyPullUp(task.Points / 100f, task.Description);
 
         float timeLeft = (float)(_timeRemaining / (double)_selectedTimer);
         float timeBonus = Mathf.Snapped(MaxTimeBonus * timeLeft, 0.01f);

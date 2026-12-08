@@ -8,6 +8,7 @@
  * - [x] resources/items/black_socks.tres and shoes.tres (Cure). Task objectives use TaskSpot instead of items.
  * - [x] Use(Player): Cure -> ViolationManager.CureViolation(Id); Throwable -> spawn Distraction; Bonus -> pull-up.
  * - [ ] Keep item behavior here so InventorySystem never switches on ItemType.
+ * - [x] NoiseLoudness / NoiseRadius: any item can be thrown (hold E); only noisy ones (can, stick) make guards look.
  *
  * DEPENDENCIES / HANDOFFS:
  * - Connects to: InventorySystem (stores), Task.cs (RequiredItem), ViolationManager (cure), GameManager.ApplyPullUp (bonus), Distraction.cs (throwables), HudController (Icon).
@@ -35,6 +36,14 @@ public partial class Item : Resource
 
     /// <summary>Which violation tier this cures (Cure items only).</summary>
     [Export] public ViolationTier CuresTier { get; set; } = ViolationTier.Uniform;
+
+    /// <summary>How hard a guard reacts when this item lands after a throw (0 = silent). Cans and sticks make noise.</summary>
+    [Export] public float NoiseLoudness { get; set; }
+
+    /// <summary>Guards within this many pixels of the landing spot hear it.</summary>
+    [Export] public float NoiseRadius { get; set; } = 128f;
+
+    public bool MakesNoise => NoiseLoudness > 0f;
 
     /// <summary>Scene spawned and thrown when Type is Throwable.</summary>
     [Export] public PackedScene DistractionScene { get; set; }
