@@ -26,6 +26,7 @@ All 3 maps (`maps/outside_street.tscn`, `maps/bunzel_1f.tscn`, `maps/bunzel_2f.t
 ├── Interactables (Node2D)         task_item, hint_paper, distraction, backpack_pickup, exit_gate
 ├── Transitions   (Node2D)         scene_transition.tscn instances (portals, stairs)
 ├── SpawnPoints   (Node2D)         Marker2D children; "Default" is required
+├── Checkpoints   (Node2D)         optional: CheckpointArea (Area2D) route checkpoints, e.g. the Canteen on the street
 ├── Events (Node)                  SideEventManager.cs (2F also has ProctorEvent child)
 └── Hud (hud.tscn instance)
 ```
@@ -35,7 +36,7 @@ A `SceneTransition`'s `TargetSpawnName` must match a Marker2D under `SpawnPoints
 
 | Map | Spawn points |
 |---|---|
-| outside_street | `Default`, `FromPortal1`, `FromPortal2` |
+| outside_street | `Default`, `FromPortal1`, `FromPortal2`, `StartPortal1`, `StartPortal2` (street side of each gate, where scenarios start) |
 | bunzel_1f | `Default`, `FromPortal1`, `FromPortal2`, `FromStairs2F` |
 | bunzel_2f | `Default`, `FromStairs1F` |
 
@@ -53,8 +54,9 @@ A `SceneTransition`'s `TargetSpawnName` must match a Marker2D under `SpawnPoints
 | `entities/decoy.tscn` | Node2D | **none yet** (spawned by DecoyAbility) |
 | `entities/npc.tscn` | Area2D | FavorNpc.cs |
 | `interactables/scene_transition.tscn` | Area2D | SceneTransition.cs |
-| `interactables/exit_gate.tscn` | Area2D | ExitGate.cs |
-| `interactables/task_item.tscn` | Area2D | **none yet** (needs a pickup script) |
+| `interactables/task_item.tscn` | Area2D | ItemPickup.cs (item pickups; cure items like black socks only appear when they fix the violation) |
+| `interactables/task_spot.tscn` | Area2D | TaskSpot.cs (a scenario task spot; set TaskId to an id from ScenarioLibrary.cs, shows only in runs with that task) |
+| `interactables/exit_gate.tscn` | Area2D | ExitGate.cs (inherits SceneTransition; street side of Portal 1/2, set Portal) |
 | `interactables/backpack_pickup.tscn` | Area2D | **none yet** (calls InventorySystem.UnlockBag) |
 | `interactables/hint_paper.tscn` | Area2D | HintPaper.cs |
 | `interactables/distraction.tscn` | Area2D | Distraction.cs |

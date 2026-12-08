@@ -7,6 +7,7 @@
  * TODO CHECKLIST:
  * - [x] Track Player entry/exit and confirm line-of-sight through the SightRay.
  * - [x] Ignore invisible players and emit sight/lost transitions appropriately.
+ * - [x] Ignore the player once their violation is cured (ViolationManager.IsCured), e.g. after putting on black socks.
  * - [x] Scale cone distance by the active violation's detection multiplier.
  *
  * DEPENDENCIES / HANDOFFS:
@@ -57,7 +58,8 @@ public partial class VisionCone : Area2D
 
         bool visible = false;
         if (_sightRay != null && _playerInCone != null && IsInstanceValid(_playerInCone)
-            && !_playerInCone.IsInvisible)
+            && !_playerInCone.IsInvisible
+            && _violationManager?.IsCured != true) // a fixed violation means a normal student: nothing to notice
         {
             _sightRay.TargetPosition = _sightRay.ToLocal(_playerInCone.GetLocation());
             _sightRay.ForceRaycastUpdate();

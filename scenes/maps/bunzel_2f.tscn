@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://idr8po6xnace" path="res://scenes/interactables/scene_transition.tscn" id="4_pude7"]
 [ext_resource type="Script" uid="uid://dktsm2043r4j6" path="res://scripts/Events/SideEventManager.cs" id="5_events"]
 [ext_resource type="Script" uid="uid://vtsg2ylrmmn8" path="res://scripts/Events/ProctorEvent.cs" id="6_proctor"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_spot.tscn" id="20_taskspot"]
 
 [sub_resource type="RectangleShape2D" id="wallcol_1"]
 size = Vector2(224, 32)
@@ -132,6 +133,7 @@ size = Vector2(58, 30.75)
 [node name="Bunzel2F" type="Node2D" unique_id=352769324]
 script = ExtResource("1_script")
 MapDisplayName = "Bunzel 2F"
+MapCheckpoint = 2
 
 [node name="TileLayers" type="Node2D" parent="." unique_id=1317107105]
 
@@ -265,6 +267,40 @@ y_sort_enabled = true
 [node name="RoomLabels" type="Node2D" parent="." unique_id=1912866119]
 
 [node name="Interactables" type="Node2D" parent="." unique_id=683857179]
+
+[node name="Tasks" type="Node2D" parent="Interactables"]
+
+[node name="SubmitAssignment" parent="Interactables/Tasks" instance=ExtResource("20_taskspot")]
+position = Vector2(416, 60)
+TaskId = "submit_assignment"
+
+[node name="ProjectCode" parent="Interactables/Tasks" instance=ExtResource("20_taskspot")]
+position = Vector2(129, 60)
+TaskId = "project_code"
+
+[node name="MakeupQuiz" parent="Interactables/Tasks" instance=ExtResource("20_taskspot")]
+position = Vector2(-336, 60)
+TaskId = "makeup_quiz"
+
+[node name="ProjectDocs" parent="Interactables/Tasks" instance=ExtResource("20_taskspot")]
+position = Vector2(-623, 60)
+TaskId = "project_docs"
+
+[node name="UsbDrive" parent="Interactables/Tasks" instance=ExtResource("20_taskspot")]
+position = Vector2(-32, 292)
+TaskId = "usb_drive"
+
+[node name="HardDrive" parent="Interactables/Tasks" instance=ExtResource("20_taskspot")]
+position = Vector2(32, 292)
+TaskId = "hard_drive"
+
+[node name="FlashDrive" parent="Interactables/Tasks" instance=ExtResource("20_taskspot")]
+position = Vector2(-433, 292)
+TaskId = "flash_drive"
+
+[node name="Notebook" parent="Interactables/Tasks" instance=ExtResource("20_taskspot")]
+position = Vector2(200, 176)
+TaskId = "notebook"
 
 [node name="door_LB21" parent="Interactables" unique_id=1010849145 instance=ExtResource("4_4hx77")]
 position = Vector2(-623, 136)

@@ -8,6 +8,7 @@
  * - [ ] Confirm GradeRank thresholds with Member 3 (GameManager.GetRank).
  * - [ ] Add any new enum values here first, then announce in the team chat so nobody breaks a switch statement.
  * - [ ] Keep RunTimer values in seconds so GameManager can cast them directly.
+ * - [x] PortalId and Checkpoint for scenario routes (added by Member 1, step 4).
  *
  * DEPENDENCIES / HANDOFFS:
  * - Connects to: Every script under scripts/ (GameManager, Guard, InventorySystem, RunSetupMenu, ReportCard, ...).
@@ -90,4 +91,20 @@ public enum GradeRank
     Satisfactory,// 2.51 - 3.00
     Failed,      // 3.01 - 4.99
     Incomplete,  // 5.0 INC (caught or timer hit 0:00)
+}
+
+/// <summary>The two campus gates on the street map. A scenario starts outside one and escapes through one.</summary>
+public enum PortalId
+{
+    Portal1 = 1,
+    Portal2 = 2,
+}
+
+/// <summary>Places a scenario's route passes through (set on MapController or a CheckpointArea).</summary>
+public enum Checkpoint
+{
+    None,
+    Bunzel1F,
+    Bunzel2F,
+    Canteen,
 }

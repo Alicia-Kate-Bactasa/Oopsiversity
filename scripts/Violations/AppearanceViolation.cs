@@ -24,6 +24,19 @@ public partial class AppearanceViolation : RefCounted, IViolation
     public string DisplayName => "Unauthorized hair color";
     public ViolationTier Tier => ViolationTier.Appearance;
     public string Description => "Neon hair is seen from far away. Give guards a wide berth and only cross when they are turned away.";
+    public string[] Rant => new[]
+    {
+        "I dyed my hair over the weekend. It looked way less neon on the box!",
+        "And today is my makeup quiz. Of all days.",
+    };
+
+    public string[] VendorStory => new[]
+    {
+        "Ha! I saw you coming from three stalls away.",
+        "A student with green hair once hid behind my stall for a whole hour. Bought twenty siomai. Good customer.",
+        "The guards spotted him anyway. That color carries.",
+    };
+
     public bool IsInstantFailOnSight => false;
     public float DetectionMultiplier => 1.35f;
     public string LookKey => "hair_color";
