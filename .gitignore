@@ -17,3 +17,6 @@ Thumbs.db
 
 # Exports
 exports/
+
+# Local export output
+build/
