@@ -1,11 +1,13 @@
 [gd_resource type="Resource" script_class="Item" format=3]
 
 [ext_resource type="Script" path="res://scripts/Inventory/Item.cs" id="1_item"]
+[ext_resource type="Texture2D" uid="uid://d3gtcm7mf5jbk" path="res://assets/sprites/items/stick.png" id="2_icon"]
 
 [resource]
 script = ExtResource("1_item")
 Id = "stick"
 DisplayName = "Stick"
 Type = 3
+Icon = ExtResource("2_icon")
 NoiseLoudness = 20.0
 NoiseRadius = 128.0

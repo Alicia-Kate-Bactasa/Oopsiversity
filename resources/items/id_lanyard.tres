@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="Item" format=3]
 
 [ext_resource type="Script" path="res://scripts/Inventory/Item.cs" id="1_item"]
+[ext_resource type="Texture2D" uid="uid://buaukor8a4nv" path="res://assets/sprites/items/id_lanyard.png" id="2_icon"]
 
 [resource]
 script = ExtResource("1_item")
 Id = "id_lanyard"
 DisplayName = "ID lanyard"
 Type = 0
+Icon = ExtResource("2_icon")

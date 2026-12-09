@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="Item" format=3]
 
 [ext_resource type="Script" path="res://scripts/Inventory/Item.cs" id="1_item"]
+[ext_resource type="Texture2D" uid="uid://dglus42djo24d" path="res://assets/sprites/items/proper_uniform.png" id="2_icon"]
 
 [resource]
 script = ExtResource("1_item")
 Id = "proper_uniform"
 DisplayName = "Proper uniform"
 Type = 2
+Icon = ExtResource("2_icon")

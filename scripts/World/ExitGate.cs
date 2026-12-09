@@ -9,6 +9,7 @@
  * TODO CHECKLIST:
  * - [x] Inherit SceneTransition and override GetPrompt/CanInteract/Interact.
  * - [x] Only the scenario's ExitPortal finishes the run, and only when GameManager.CanExtract (route checkpoints done).
+ * - [x] ExitIndicator: glowing zone, EXIT arrow and an off-screen pointer once the route is done.
  * - [x] On success call GameManager.CompleteRun() (time and cure pull-ups, final grade, save, report_card.tscn).
  *
  * DEPENDENCIES / HANDOFFS:
@@ -41,6 +42,13 @@ public partial class ExitGate : SceneTransition
     }
 
     private bool HasDestination => !string.IsNullOrEmpty(TargetScenePath);
+
+    /// <summary>Green EXIT zone once the run can finish here; plain door marks if this portal only travels.</summary>
+    protected override void AttachIndicator()
+    {
+        AreaIndicator.Attach<ExitIndicator>(this, () => CanFinishHere);
+        AreaIndicator.Attach<DoorIndicator>(this, () => HasDestination && !CanFinishHere);
+    }
 
     public override string GetPrompt() => CanFinishHere ? $"E: Escape through Portal {(int)Portal}" : base.GetPrompt();
 

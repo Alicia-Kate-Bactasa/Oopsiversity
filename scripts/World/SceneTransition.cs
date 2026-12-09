@@ -9,6 +9,7 @@
  * - [x] Choose RequiresInteract (press E) vs. walk-in trigger via BodyEntered.
  * - [x] Validate TargetScenePath and call GameManager.ChangeMap().
  * - [x] GetPrompt/CanInteract/Interact are virtual so ExitGate (the campus exit portal) can extend this class.
+ * - [x] DoorIndicator marks where to stand; AttachIndicator is virtual for ExitGate.
  * - [ ] Block Portal entry unless the violation loophole passes (coordinate with Member 1 & 3).
  *
  * DEPENDENCIES / HANDOFFS:
@@ -36,7 +37,11 @@ public partial class SceneTransition : Area2D, IInteractable
     {
         if (!RequiresInteract)
             BodyEntered += OnBodyEntered;
+        AttachIndicator();
     }
+
+    /// <summary>Shows the player where to stand (no debug boxes needed). ExitGate swaps in the exit look.</summary>
+    protected virtual void AttachIndicator() => AreaIndicator.Attach<DoorIndicator>(this);
 
     public virtual string GetPrompt() => PromptText;
 

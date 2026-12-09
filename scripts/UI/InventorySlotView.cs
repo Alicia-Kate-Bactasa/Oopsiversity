@@ -20,11 +20,23 @@ public partial class InventorySlotView : Control
     private Item _item;
     private bool _selected;
     private int _number;
+    private readonly TextureRect _icon;
 
     public InventorySlotView()
     {
         CustomMinimumSize = new Vector2(SlotSize, SlotSize);
         MouseFilter = MouseFilterEnum.Ignore;
+
+        // Own node so only the icon is Linear (halves 32x32 art cleanly, see PickupMarker); the digits stay crisp.
+        _icon = new TextureRect
+        {
+            Size = CustomMinimumSize,
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.Scale,
+            TextureFilter = TextureFilterEnum.Linear,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        AddChild(_icon);
     }
 
     public void Display(Item item, bool selected, int number)
@@ -32,6 +44,7 @@ public partial class InventorySlotView : Control
         _item = item;
         _selected = selected;
         _number = number;
+        _icon.Texture = item?.Icon;
         QueueRedraw();
     }
 
@@ -50,8 +63,7 @@ public partial class InventorySlotView : Control
 
         if (_item.Icon != null)
         {
-            DrawTextureRect(_item.Icon, box.Grow(-2f), false);
-            return;
+            return; // drawn by the _icon child (32x32 art has its own padding)
         }
 
         // Placeholder icon: a colored square (color picked from the item id) with the first letter.

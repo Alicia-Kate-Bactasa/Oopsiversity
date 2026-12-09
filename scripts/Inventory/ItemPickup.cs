@@ -12,6 +12,7 @@
  * - [x] Bonus collectibles (extra credit, gold stars...) take an inventory slot and pull the grade up at escape for every
  *       one still held (GameManager.CompleteRun); gold marker.
  * - [x] Placed pickups stay taken for the run (RunInventory.MarkTaken); floor items remove their DroppedItem entry.
+ * - [x] Shows the item's Icon (backpack art for backpack spots); items without art keep the diamond marker.
  *
  * DEPENDENCIES / HANDOFFS:
  * - Connects to: Item.cs, InventorySystem, RunInventory, GameManager, ViolationManager, DialogueBox, scenes/interactables/task_item.tscn.
@@ -35,6 +36,7 @@ public partial class ItemPickup : Area2D, IInteractable
     /// <summary>Set for items the player dropped or threw; null for pickups placed in the map.</summary>
     public DroppedItem Entry { get; private set; }
 
+    private const string BackpackIconPath = "res://assets/tiles/Items_Collectible/Backpack.png";
     private static readonly Color BonusMarkerColor = new(1f, 0.8f, 0.2f);
 
     private GameManager _gameManager;
@@ -55,8 +57,15 @@ public partial class ItemPickup : Area2D, IInteractable
     public override void _Ready()
     {
         _gameManager = GetNode<GameManager>("/root/GameManager");
-        if (Item?.Type == ItemType.Bonus && GetNodeOrNull<PickupMarker>("Marker") is { } marker)
-            marker.Color = BonusMarkerColor;
+        if (GetNodeOrNull<PickupMarker>("Marker") is { } marker)
+        {
+            if (Item?.Type == ItemType.Bonus)
+            {
+                marker.Color = BonusMarkerColor;
+                marker.Twinkle = true;
+            }
+            marker.Icon = IsBackpack ? GD.Load<Texture2D>(BackpackIconPath) : Item?.Icon;
+        }
         if (Entry != null)
             return; // floor items always show
 

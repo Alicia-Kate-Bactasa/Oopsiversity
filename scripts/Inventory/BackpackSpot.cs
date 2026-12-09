@@ -15,6 +15,7 @@
  * - [x] Prompt "E: Search <SpotName>"; backpack if this spot was picked this run, otherwise "Nothing here".
  * - [x] Only one backpack per run: once you have it, the other spot is empty.
  * - [x] SpotName falls back to the node name (duplicated spots each read their own name); empty spots say varied lines.
+ * - [x] SearchIndicator: sparkle, and a magnifying glass when the player is near, until the spot is searched.
  * - [x] CanHoldCure spots may hide the violation's cure item (black socks, shoes, proper uniform); finding it cures right away.
  *
  * DEPENDENCIES / HANDOFFS:
@@ -25,6 +26,7 @@ using OOPsiversity.Autoload;
 using OOPsiversity.Core;
 using OOPsiversity.Entities;
 using OOPsiversity.UI;
+using OOPsiversity.World;
 
 namespace OOPsiversity.Inventory;
 
@@ -56,6 +58,7 @@ public partial class BackpackSpot : Area2D, IInteractable
         _gameManager = GetNode<GameManager>("/root/GameManager");
         _key = RunInventory.KeyFor(this);
         _searched = _key != null && _gameManager.Inventory.IsTaken(_key);
+        AreaIndicator.Attach<SearchIndicator>(this, () => !_searched && _gameManager.IsRunActive);
     }
 
     public string GetPrompt() => _searched ? $"{Capitalize(Label)} (searched)" : $"E: Search {Label}";
