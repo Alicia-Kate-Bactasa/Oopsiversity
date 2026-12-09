@@ -1,11 +1,10 @@
-[gd_resource type="Resource" script_class="Item" format=3]
+[gd_resource type="Resource" script_class="Item" format=3 uid="uid://b3em7dkv453au"]
 
-[ext_resource type="Script" path="res://scripts/Inventory/Item.cs" id="1_item"]
+[ext_resource type="Script" uid="uid://coeoyarcjfur4" path="res://scripts/Inventory/Item.cs" id="1_item"]
 [ext_resource type="Texture2D" uid="uid://ooj5o20kbkte" path="res://assets/sprites/items/laptop_charger.png" id="2_icon"]
 
 [resource]
 script = ExtResource("1_item")
 Id = "laptop_charger"
 DisplayName = "Laptop charger"
-Type = 0
 Icon = ExtResource("2_icon")

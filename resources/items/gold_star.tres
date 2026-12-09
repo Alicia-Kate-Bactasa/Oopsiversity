@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="Item" format=3]
+[gd_resource type="Resource" script_class="Item" format=3 uid="uid://bhsanptmac3fl"]
 
-[ext_resource type="Script" path="res://scripts/Inventory/Item.cs" id="1_item"]
+[ext_resource type="Script" uid="uid://coeoyarcjfur4" path="res://scripts/Inventory/Item.cs" id="1_item"]
 [ext_resource type="Texture2D" uid="uid://bpv4x7a8d77l3" path="res://assets/tiles/Items_Collectible/Trophy.png" id="2_icon"]
 
 [resource]

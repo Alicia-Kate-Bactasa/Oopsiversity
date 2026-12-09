@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="Item" format=3]
+[gd_resource type="Resource" script_class="Item" format=3 uid="uid://unnab8qqeiaq"]
 
-[ext_resource type="Script" path="res://scripts/Inventory/Item.cs" id="1_item"]
+[ext_resource type="Script" uid="uid://coeoyarcjfur4" path="res://scripts/Inventory/Item.cs" id="1_item"]
 [ext_resource type="Texture2D" uid="uid://d4bq2vikvpxi0" path="res://assets/tiles/Items_Collectible/Clipboard.png" id="2_icon"]
 
 [resource]
