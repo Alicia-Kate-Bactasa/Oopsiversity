@@ -1,55 +1,164 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://r27t5devqm2r"]
 
-[ext_resource type="Theme" path="res://resources/ui_theme.tres" id="2_theme"]
-[ext_resource type="Script" path="res://scripts/UI/GameOver.cs" id="3_script"]
+[ext_resource type="Theme" uid="uid://cimupa4tekura" path="res://resources/menu_theme.tres" id="2_theme"]
+[ext_resource type="Script" uid="uid://f352kecb0iyp" path="res://scripts/UI/GameOver.cs" id="3_script"]
+[ext_resource type="Texture2D" uid="uid://br0bd8l6fj3iq" path="res://assets/ui/pink_slip.png" id="4_slip"]
+[ext_resource type="Texture2D" uid="uid://brk8rc40e7t7q" path="res://assets/ui/px/btn_red_hover.png" id="tex_btn_h"]
+[ext_resource type="Texture2D" uid="uid://caje52m1jo6e1" path="res://assets/ui/px/btn_red.png" id="tex_btn_n"]
+[ext_resource type="Texture2D" uid="uid://dj77nldkkyss5" path="res://assets/ui/px/btn_red_pressed.png" id="tex_btn_p"]
 
-[node name="GameOver" type="Control"]
+[sub_resource type="Gradient" id="bg_grad"]
+colors = PackedColorArray(0.2, 0.02, 0.05, 1, 0.58, 0.08, 0.12, 1)
+
+[sub_resource type="GradientTexture2D" id="bg_tex"]
+gradient = SubResource("bg_grad")
+fill_to = Vector2(0, 1)
+
+[sub_resource type="StyleBoxTexture" id="btn_n"]
+content_margin_left = 2.0
+content_margin_top = 1.0
+content_margin_right = 2.0
+content_margin_bottom = 1.0
+texture = ExtResource("tex_btn_n")
+texture_margin_left = 5.0
+texture_margin_top = 5.0
+texture_margin_right = 5.0
+texture_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxTexture" id="btn_p"]
+content_margin_left = 2.0
+content_margin_top = 1.0
+content_margin_right = 2.0
+content_margin_bottom = 1.0
+texture = ExtResource("tex_btn_p")
+texture_margin_left = 5.0
+texture_margin_top = 5.0
+texture_margin_right = 5.0
+texture_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxTexture" id="btn_h"]
+content_margin_left = 2.0
+content_margin_top = 1.0
+content_margin_right = 2.0
+content_margin_bottom = 1.0
+texture = ExtResource("tex_btn_h")
+texture_margin_left = 5.0
+texture_margin_top = 5.0
+texture_margin_right = 5.0
+texture_margin_bottom = 5.0
+
+[node name="GameOver" type="Control" unique_id=1493065973]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("3_script")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="TextureRect" parent="." unique_id=1624920590]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.11, 0.09, 0.14, 1)
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("bg_tex")
+expand_mode = 1
 
-[node name="Layout" type="VBoxContainer" parent="."]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -70.0
-offset_top = -50.0
-offset_right = 70.0
-offset_bottom = 50.0
-alignment = 1
-
-[node name="ReasonLabel" type="Label" parent="Layout"]
+[node name="Slip" type="TextureRect" parent="." unique_id=2120182427]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 16
-text = "Caught!"
+layout_mode = 0
+offset_left = 72.0
+offset_top = 2.0
+offset_right = 248.0
+offset_bottom = 178.0
+pivot_offset = Vector2(88, 88)
+texture = ExtResource("4_slip")
+expand_mode = 1
+
+[node name="Shadow" type="TextureRect" parent="Slip" unique_id=929723022]
+modulate = Color(0, 0, 0, 0.3)
+show_behind_parent = true
+layout_mode = 0
+offset_left = 3.0
+offset_top = 4.0
+offset_right = 179.0
+offset_bottom = 180.0
+mouse_filter = 2
+texture = ExtResource("4_slip")
+expand_mode = 1
+
+[node name="SlipViolation" type="Label" parent="Slip" unique_id=1034795685]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 28.0
+offset_top = 64.0
+offset_right = 148.0
+offset_bottom = 82.0
+theme_override_colors/font_color = Color(0.42, 0.06, 0.19, 1)
+theme_override_constants/outline_size = 0
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ContextLabel" type="Label" parent="Slip" unique_id=453340432]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 28.0
+offset_top = 83.0
+offset_right = 148.0
+offset_bottom = 101.0
+theme_override_colors/font_color = Color(0.55, 0.1, 0.22, 1)
+theme_override_constants/outline_size = 0
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="StatsLabel" type="Label" parent="Slip" unique_id=793673675]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 28.0
+offset_top = 101.0
+offset_right = 148.0
+offset_bottom = 110.0
+theme_override_colors/font_color = Color(0.55, 0.1, 0.22, 1)
+theme_override_constants/outline_size = 0
 horizontal_alignment = 1
 
-[node name="GradeLabel" type="Label" parent="Layout"]
+[node name="RetryButton" type="Button" parent="Slip" unique_id=1423961010]
 unique_name_in_owner = true
-layout_mode = 2
-text = "5.0 INC"
-horizontal_alignment = 1
-
-[node name="RetryButton" type="Button" parent="Layout"]
-unique_name_in_owner = true
-layout_mode = 2
+layout_mode = 0
+offset_left = 60.0
+offset_top = 116.0
+offset_right = 114.0
+offset_bottom = 132.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_styles/normal = SubResource("btn_n")
+theme_override_styles/pressed = SubResource("btn_p")
+theme_override_styles/hover = SubResource("btn_h")
+theme_override_styles/focus = SubResource("btn_h")
 text = "Retry"
 
-[node name="HomeButton" type="Button" parent="Layout"]
+[node name="HomeButton" type="Button" parent="Slip" unique_id=1027155687]
 unique_name_in_owner = true
-layout_mode = 2
+layout_mode = 0
+offset_left = 60.0
+offset_top = 136.0
+offset_right = 114.0
+offset_bottom = 152.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_styles/normal = SubResource("btn_n")
+theme_override_styles/pressed = SubResource("btn_p")
+theme_override_styles/hover = SubResource("btn_h")
+theme_override_styles/focus = SubResource("btn_h")
 text = "Home"

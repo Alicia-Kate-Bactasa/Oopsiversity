@@ -9,8 +9,9 @@
  * - [x] Ability: Invisibility, Timefreeze, SpeedBoost, Decoy buttons (choose_power.tscn).
  * - [x] Difficulty: TextureButton = Easy, TextureButton2 = Medium, TextureButton3 = Hard (difficulty_pick.tscn).
  * - [x] Timer: 5 / 3 / 2 / 1 minute buttons built in code (timer_pick.tscn), then StartRun.
+ * - [x] Character cards: idle animation plays; hover/focus makes the character hop, grow and animate faster.
  * - [x] Esc goes back one screen.
- * - [ ] Replace the Decoy text button and the timer screen with Alicia/June art when it exists.
+ * - [x] Timer screen cards built with UiKit (same look as choose_power.tscn).
  *
  * DEPENDENCIES / HANDOFFS:
  * - Connects to: GameManager.StartRun(), GameEnums (CharacterId, AbilityId, Difficulty, RunTimer), Screens.cs.
@@ -39,6 +40,10 @@ public partial class RunSetupMenu : Node
     private static AbilityId _ability = AbilityId.Invisibility;
     private static Difficulty _difficulty = Difficulty.Easy;
 
+    public override void _EnterTree() => UiKit.EnterSharp(this);
+
+    public override void _ExitTree() => UiKit.ExitSharp(this);
+
     public override void _Ready()
     {
         switch (Step)
@@ -46,12 +51,15 @@ public partial class RunSetupMenu : Node
             case SetupStep.Character:
                 Bind("TextureButton", () => { _character = CharacterId.Mochi; Screens.Go(this, Screens.Ability); });
                 Bind("TextureButton2", () => { _character = CharacterId.Dango; Screens.Go(this, Screens.Ability); });
+                AnimateCharacter("TextureButton");
+                AnimateCharacter("TextureButton2");
                 break;
             case SetupStep.Ability:
                 Bind("Invisibility", () => PickAbility(AbilityId.Invisibility));
                 Bind("Timefreeze", () => PickAbility(AbilityId.TimeFreeze));
                 Bind("SpeedBoost", () => PickAbility(AbilityId.SpeedBoost));
                 Bind("Decoy", () => PickAbility(AbilityId.Decoy));
+                GetNodeOrNull<Button>("Invisibility")?.GrabFocus();
                 break;
             case SetupStep.Difficulty:
                 Bind("TextureButton", () => PickDifficulty(Difficulty.Easy));
@@ -90,6 +98,35 @@ public partial class RunSetupMenu : Node
         button.Pressed += onPressed;
     }
 
+    // Character cards: the idle animation always plays; hovering (or focusing) a card makes its character hop, grow a little and animate faster.
+    private void AnimateCharacter(string buttonName)
+    {
+        var button = GetNodeOrNull<BaseButton>(buttonName);
+        var sprite = button?.GetNodeOrNull<AnimatedSprite2D>("AnimatedSprite2D") ?? button?.GetNodeOrNull<AnimatedSprite2D>("AnimatedSprite2D2");
+        if (sprite == null)
+            return;
+
+        sprite.Play();
+        Vector2 restPosition = sprite.Position;
+        Vector2 restScale = sprite.Scale;
+        Tween tween = null;
+
+        void SetHover(bool hovered)
+        {
+            tween?.Kill();
+            tween = CreateTween().SetParallel();
+            tween.TweenProperty(sprite, "position", restPosition + (hovered ? new Vector2(0, -50) : Vector2.Zero), 0.18f).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+            tween.TweenProperty(sprite, "scale", hovered ? restScale * 1.12f : restScale, 0.18f).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+            tween.TweenProperty(sprite, "modulate", hovered ? new Color(1.12f, 1.12f, 1.12f) : Colors.White, 0.12f);
+            sprite.SpeedScale = hovered ? 1.8f : 1f;
+        }
+
+        button.MouseEntered += () => SetHover(true);
+        button.MouseExited += () => SetHover(false);
+        button.FocusEntered += () => SetHover(true);
+        button.FocusExited += () => SetHover(false);
+    }
+
     private void PickAbility(AbilityId ability)
     {
         _ability = ability;
@@ -116,78 +153,44 @@ public partial class RunSetupMenu : Node
         _ => "",
     };
 
-    // ── Timer screen: no art yet, so it is drawn here in the same style (sky, pixel font, orange buttons). ──
-
-    private const string FontPath = "res://assets/fonts/Minecraftia-Regular.ttf";
-    private const string ButtonPath = "res://assets/extras/OOPSIVERSITY (2).png";
+    // ── Timer screen: no scene art, so it is built here with the shared UiKit look (same cards as choose_power.tscn). ──
 
     private void BuildTimerScreen()
     {
-        var font = GD.Load<FontFile>(FontPath);
-        var buttonTexture = GD.Load<Texture2D>(ButtonPath);
+        // This node is not a Control, so the content hangs under one that carries the menu theme (pixel font).
+        var screen = new Control { Size = new Vector2(320, 180), Theme = UiKit.MenuTheme(), MouseFilter = Control.MouseFilterEnum.Ignore };
+        AddChild(screen);
+        screen.AddChild(UiKit.Backdrop());
+        screen.AddChild(UiKit.Heading("TIME LIMIT", 16, new Vector2(0, 10), new Vector2(320, 20)));
+        screen.AddChild(UiKit.Heading("How long can you stay out of trouble?", 8, new Vector2(0, 29), new Vector2(320, 12)));
 
-        AddChild(new ColorRect { Color = new Color("3aa9f0"), Size = new Vector2(320, 180) });
-
-        var title = new Label
+        (string Title, string Blurb, RunTimer Timer, Color Accent)[] options =
         {
-            Text = "TIME LIMIT",
-            HorizontalAlignment = HorizontalAlignment.Center,
-            Position = new Vector2(0, 14),
-            Size = new Vector2(320, 24),
+            ("5 MINUTES", "Take your time.", RunTimer.FiveMinutes, new Color("4caf7a")),
+            ("3 MINUTES", "Balanced pace.", RunTimer.ThreeMinutes, new Color("2fa4d8")),
+            ("2 MINUTES", "Getting tense.", RunTimer.TwoMinutes, new Color("e9a13b")),
+            ("1 MINUTE", "Mad dash!", RunTimer.OneMinute, new Color("e0577a")),
         };
-        title.AddThemeFontOverride("font", font);
-        title.AddThemeFontSizeOverride("font_size", 16);
-        title.AddThemeColorOverride("font_color", new Color("4a3f5c"));
-        AddChild(title);
-
-        (string Text, RunTimer Timer)[] options =
-        {
-            ("5 MINUTES", RunTimer.FiveMinutes),
-            ("3 MINUTES", RunTimer.ThreeMinutes),
-            ("2 MINUTES", RunTimer.TwoMinutes),
-            ("1 MINUTE", RunTimer.OneMinute),
-        };
+        Vector2[] positions = { new(15, 50), new(165, 50), new(15, 102), new(165, 102) };
 
         for (int i = 0; i < options.Length; i++)
         {
             var option = options[i];
-            var button = new TextureButton
-            {
-                TextureNormal = buttonTexture,
-                IgnoreTextureSize = true,
-                StretchMode = TextureButton.StretchModeEnum.Scale,
-                Position = new Vector2(110, 46 + i * 30),
-                Size = new Vector2(100, 26),
-            };
-
-            var label = new Label
-            {
-                Text = option.Text,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
-                Size = button.Size,
-                MouseFilter = Control.MouseFilterEnum.Ignore,
-            };
-            label.AddThemeFontOverride("font", font);
-            label.AddThemeFontSizeOverride("font_size", 8);
-            label.AddThemeColorOverride("font_color", Colors.White);
-            button.AddChild(label);
-
-            button.MouseEntered += () => button.Modulate = new Color(1.15f, 1.15f, 1.15f);
-            button.MouseExited += () => button.Modulate = Colors.White;
-            button.Pressed += () => StartRun(option.Timer);
-            AddChild(button);
+            var card = new Button { Position = positions[i], Size = new Vector2(140, 44) };
+            var hoverStyle = UiKit.Pixel("card_hover", new Color(1f, 0.91f, 0.82f), UiKit.DarkOrange);
+            card.AddThemeStyleboxOverride("normal", UiKit.Pixel("card", Colors.White, UiKit.Orange));
+            card.AddThemeStyleboxOverride("hover", hoverStyle);
+            card.AddThemeStyleboxOverride("focus", hoverStyle);
+            card.AddThemeStyleboxOverride("pressed", UiKit.Pixel("card_pressed", new Color(1f, 0.83f, 0.68f), UiKit.DarkOrange));
+            card.AddChild(new ColorRect { Color = option.Accent, Position = new Vector2(6, 6), Size = new Vector2(4, 32), MouseFilter = Control.MouseFilterEnum.Ignore });
+            card.AddChild(UiKit.Text(option.Title, 8, new Color(0.82f, 0.4f, 0.13f), HorizontalAlignment.Left, new Vector2(17, 7), new Vector2(117, 12)));
+            card.AddChild(UiKit.Text(option.Blurb, 8, UiKit.Ink, HorizontalAlignment.Left, new Vector2(17, 22), new Vector2(117, 12)));
+            card.Pressed += () => StartRun(option.Timer);
+            screen.AddChild(card);
+            if (i == 0)
+                card.GrabFocus();
         }
 
-        var hint = new Label
-        {
-            Text = "Esc: back",
-            Position = new Vector2(4, 166),
-            Size = new Vector2(80, 12),
-        };
-        hint.AddThemeFontOverride("font", font);
-        hint.AddThemeFontSizeOverride("font_size", 8);
-        hint.AddThemeColorOverride("font_color", new Color("4a3f5c"));
-        AddChild(hint);
+        screen.AddChild(UiKit.Heading("Esc: back", 8, new Vector2(4, 166), new Vector2(80, 12), HorizontalAlignment.Left));
     }
 }

@@ -1,61 +1,270 @@
 [gd_scene format=3 uid="uid://do2a7jgce75nl"]
 
-[ext_resource type="Texture2D" uid="uid://bp21y3stwijso" path="res://assets/extras/OOPSIVERSITY (17).png" id="1_xi1w1"]
-[ext_resource type="Texture2D" uid="uid://cmsoagrsn1uk6" path="res://assets/extras/OOPSIVERSITY (11).png" id="2_phfll"]
-[ext_resource type="Texture2D" uid="uid://savwjvt4rt6p" path="res://assets/extras/OOPSIVERSITY (12).png" id="3_ibg72"]
-[ext_resource type="Texture2D" uid="uid://0pchpjjt6sgw" path="res://assets/extras/OOPSIVERSITY (14).png" id="4_1lgwx"]
-[ext_resource type="Texture2D" uid="uid://dne3ewwlmuser" path="res://assets/extras/OOPSIVERSITY (15).png" id="5_gmsgm"]
-[ext_resource type="Texture2D" uid="uid://b5fdj13kt1fyt" path="res://assets/extras/OOPSIVERSITY (13).png" id="6_3mplo"]
-[ext_resource type="Texture2D" uid="uid://4ui4yy4u7c2o" path="res://assets/extras/OOPSIVERSITY (16).png" id="7_nsbtk"]
-[ext_resource type="Script" path="res://scripts/UI/RunSetupMenu.cs" id="setup_script"]
-[ext_resource type="FontFile" path="res://assets/fonts/Minecraftia-Regular.ttf" id="decoy_font"]
+[ext_resource type="Script" uid="uid://qbeslujlg450" path="res://scripts/UI/RunSetupMenu.cs" id="setup_script"]
+[ext_resource type="Theme" path="res://resources/menu_theme.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/px/card.png" id="tex_card_n"]
+[ext_resource type="Texture2D" path="res://assets/ui/px/card_hover.png" id="tex_card_h"]
+[ext_resource type="Texture2D" path="res://assets/ui/px/card_pressed.png" id="tex_card_p"]
 
-[node name="choose_power" type="Node2D" unique_id=93646634]
+[sub_resource type="Gradient" id="sky_grad"]
+colors = PackedColorArray(0.23, 0.66, 0.94, 1, 0.7, 0.88, 0.98, 1)
+
+[sub_resource type="GradientTexture2D" id="sky_tex"]
+gradient = SubResource("sky_grad")
+fill_to = Vector2(0, 1)
+
+[sub_resource type="StyleBoxTexture" id="card_n"]
+texture = ExtResource("tex_card_n")
+texture_margin_left = 5.0
+texture_margin_top = 5.0
+texture_margin_right = 5.0
+texture_margin_bottom = 5.0
+content_margin_left = 2.0
+content_margin_top = 1.0
+content_margin_right = 2.0
+content_margin_bottom = 1.0
+
+[sub_resource type="StyleBoxTexture" id="card_p"]
+texture = ExtResource("tex_card_p")
+texture_margin_left = 5.0
+texture_margin_top = 5.0
+texture_margin_right = 5.0
+texture_margin_bottom = 5.0
+content_margin_left = 2.0
+content_margin_top = 1.0
+content_margin_right = 2.0
+content_margin_bottom = 1.0
+
+[sub_resource type="StyleBoxTexture" id="card_h"]
+texture = ExtResource("tex_card_h")
+texture_margin_left = 5.0
+texture_margin_top = 5.0
+texture_margin_right = 5.0
+texture_margin_bottom = 5.0
+content_margin_left = 2.0
+content_margin_top = 1.0
+content_margin_right = 2.0
+content_margin_bottom = 1.0
+
+[node name="choose_power" type="Control" unique_id=1515839522]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
 script = ExtResource("setup_script")
 Step = 1
 
-[node name="Oopsiversity(17)" type="Sprite2D" parent="." unique_id=617728459]
-position = Vector2(160.25, 90.625)
-scale = Vector2(0.16744792, 0.16736111)
-texture = ExtResource("1_xi1w1")
+[node name="Sky" type="TextureRect" parent="." unique_id=1730084234]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("sky_tex")
+expand_mode = 1
 
-[node name="Invisibility" type="TextureButton" parent="." unique_id=314461048]
-offset_left = 93.999985
-offset_top = 48.0
-offset_right = 720.0
-offset_bottom = 208.0
-scale = Vector2(0.2, 0.2)
-texture_normal = ExtResource("2_phfll")
-texture_hover = ExtResource("3_ibg72")
-
-[node name="SpeedBoost" type="TextureButton" parent="." unique_id=1365063587]
-offset_left = 80.0
-offset_top = 100.0
-offset_right = 859.0
-offset_bottom = 260.0
-scale = Vector2(0.2, 0.2)
-texture_normal = ExtResource("4_1lgwx")
-texture_hover = ExtResource("5_gmsgm")
-
-[node name="Timefreeze" type="TextureButton" parent="." unique_id=1514439015]
-offset_left = 77.0
-offset_top = 74.0
-offset_right = 856.0
-offset_bottom = 234.0
-scale = Vector2(0.2, 0.2)
-texture_normal = ExtResource("6_3mplo")
-texture_hover = ExtResource("7_nsbtk")
-
-[node name="Decoy" type="Button" parent="."]
-offset_left = 110.0
-offset_top = 130.0
-offset_right = 210.0
-offset_bottom = 154.0
-theme_override_colors/font_color = Color(0.957, 0.529, 0.247, 1)
-theme_override_colors/font_hover_color = Color(0.753, 0.376, 0.165, 1)
-theme_override_colors/font_pressed_color = Color(0.753, 0.376, 0.165, 1)
-theme_override_colors/font_focus_color = Color(0.957, 0.529, 0.247, 1)
-theme_override_fonts/font = ExtResource("decoy_font")
+[node name="Title" type="Label" parent="." unique_id=808758951]
+layout_mode = 0
+offset_top = 10.0
+offset_right = 320.0
+offset_bottom = 30.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 16
-text = "Decoy"
-flat = true
+text = "CHOOSE POWER-UP"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="." unique_id=489075072]
+layout_mode = 0
+offset_top = 31.0
+offset_right = 320.0
+offset_bottom = 45.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "One per run. Pick wisely."
+horizontal_alignment = 1
+
+[node name="Invisibility" type="Button" parent="." unique_id=792241115]
+layout_mode = 0
+offset_left = 15.0
+offset_top = 50.0
+offset_right = 155.0
+offset_bottom = 94.0
+theme_override_styles/normal = SubResource("card_n")
+theme_override_styles/pressed = SubResource("card_p")
+theme_override_styles/hover = SubResource("card_h")
+theme_override_styles/focus = SubResource("card_h")
+
+[node name="Accent" type="ColorRect" parent="Invisibility" unique_id=953123915]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 10.0
+offset_bottom = 38.0
+mouse_filter = 2
+color = Color(0.482, 0.361, 0.839, 1)
+
+[node name="Name" type="Label" parent="Invisibility" unique_id=71660401]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 8.0
+offset_right = 134.0
+offset_bottom = 20.0
+theme_override_colors/font_color = Color(0.82, 0.4, 0.13, 1)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 8
+text = "INVISIBILITY"
+
+[node name="Blurb" type="Label" parent="Invisibility" unique_id=1239264134]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 21.0
+offset_right = 134.0
+offset_bottom = 40.0
+theme_override_colors/font_color = Color(0.29, 0.247, 0.361, 1)
+theme_override_constants/outline_size = 0
+text = "Unseen for 7s."
+autowrap_mode = 3
+
+[node name="Timefreeze" type="Button" parent="." unique_id=1710641539]
+layout_mode = 0
+offset_left = 165.0
+offset_top = 50.0
+offset_right = 305.0
+offset_bottom = 94.0
+theme_override_styles/normal = SubResource("card_n")
+theme_override_styles/pressed = SubResource("card_p")
+theme_override_styles/hover = SubResource("card_h")
+theme_override_styles/focus = SubResource("card_h")
+
+[node name="Accent" type="ColorRect" parent="Timefreeze" unique_id=1514211326]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 10.0
+offset_bottom = 38.0
+mouse_filter = 2
+color = Color(0.184, 0.643, 0.847, 1)
+
+[node name="Name" type="Label" parent="Timefreeze" unique_id=1793236401]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 8.0
+offset_right = 134.0
+offset_bottom = 20.0
+theme_override_colors/font_color = Color(0.82, 0.4, 0.13, 1)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 8
+text = "TIME FREEZE"
+
+[node name="Blurb" type="Label" parent="Timefreeze" unique_id=1063905973]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 21.0
+offset_right = 134.0
+offset_bottom = 40.0
+theme_override_colors/font_color = Color(0.29, 0.247, 0.361, 1)
+theme_override_constants/outline_size = 0
+text = "Guards halt for 7s."
+autowrap_mode = 3
+
+[node name="SpeedBoost" type="Button" parent="." unique_id=161783556]
+layout_mode = 0
+offset_left = 15.0
+offset_top = 102.0
+offset_right = 155.0
+offset_bottom = 146.0
+theme_override_styles/normal = SubResource("card_n")
+theme_override_styles/pressed = SubResource("card_p")
+theme_override_styles/hover = SubResource("card_h")
+theme_override_styles/focus = SubResource("card_h")
+
+[node name="Accent" type="ColorRect" parent="SpeedBoost" unique_id=1544434311]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 10.0
+offset_bottom = 38.0
+mouse_filter = 2
+color = Color(0.914, 0.631, 0.231, 1)
+
+[node name="Name" type="Label" parent="SpeedBoost" unique_id=1874704487]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 8.0
+offset_right = 134.0
+offset_bottom = 20.0
+theme_override_colors/font_color = Color(0.82, 0.4, 0.13, 1)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 8
+text = "SPEED BOOST"
+
+[node name="Blurb" type="Label" parent="SpeedBoost" unique_id=1760749735]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 21.0
+offset_right = 134.0
+offset_bottom = 40.0
+theme_override_colors/font_color = Color(0.29, 0.247, 0.361, 1)
+theme_override_constants/outline_size = 0
+text = "Run fast for 5s."
+autowrap_mode = 3
+
+[node name="Decoy" type="Button" parent="." unique_id=165632781]
+layout_mode = 0
+offset_left = 165.0
+offset_top = 102.0
+offset_right = 305.0
+offset_bottom = 146.0
+theme_override_styles/normal = SubResource("card_n")
+theme_override_styles/pressed = SubResource("card_p")
+theme_override_styles/hover = SubResource("card_h")
+theme_override_styles/focus = SubResource("card_h")
+
+[node name="Accent" type="ColorRect" parent="Decoy" unique_id=478753088]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 10.0
+offset_bottom = 38.0
+mouse_filter = 2
+color = Color(0.878, 0.341, 0.478, 1)
+
+[node name="Name" type="Label" parent="Decoy" unique_id=843365406]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 8.0
+offset_right = 134.0
+offset_bottom = 20.0
+theme_override_colors/font_color = Color(0.82, 0.4, 0.13, 1)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 8
+text = "DECOY"
+
+[node name="Blurb" type="Label" parent="Decoy" unique_id=820955607]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 21.0
+offset_right = 134.0
+offset_bottom = 40.0
+theme_override_colors/font_color = Color(0.29, 0.247, 0.361, 1)
+theme_override_constants/outline_size = 0
+text = "Lure guards away."
+autowrap_mode = 3
+
+[node name="Hint" type="Label" parent="." unique_id=850831466]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 166.0
+offset_right = 84.0
+offset_bottom = 178.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "Esc: back"

@@ -1,12 +1,14 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cw7d8e3j86pit"]
 
-[ext_resource type="Script" path="res://scripts/UI/ScenarioReveal.cs" id="1_script"]
-[ext_resource type="Theme" path="res://resources/ui_theme.tres" id="2_theme"]
+[ext_resource type="Script" uid="uid://bksbedu1jsb2l" path="res://scripts/UI/ScenarioReveal.cs" id="1_script"]
+[ext_resource type="Theme" path="res://resources/menu_theme.tres" id="2_theme"]
 
-[node name="ScenarioReveal" type="Control"]
+[node name="ScenarioReveal" type="Control" unique_id=1149179651]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_script")
