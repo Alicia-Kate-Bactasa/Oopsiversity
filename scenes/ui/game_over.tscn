@@ -90,48 +90,59 @@ mouse_filter = 2
 texture = ExtResource("4_slip")
 expand_mode = 1
 
-[node name="SlipViolation" type="Label" parent="Slip" unique_id=1034795685]
-unique_name_in_owner = true
+[node name="Info" type="VBoxContainer" parent="Slip"]
 layout_mode = 0
-offset_left = 28.0
-offset_top = 64.0
-offset_right = 148.0
-offset_bottom = 82.0
+offset_left = 40.0
+offset_top = 60.0
+offset_right = 136.0
+offset_bottom = 108.0
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="SlipViolation" type="Label" parent="Slip/Info"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 22)
+layout_mode = 2
 theme_override_colors/font_color = Color(0.42, 0.06, 0.19, 1)
 theme_override_constants/outline_size = 0
 horizontal_alignment = 1
+vertical_alignment = 1
 autowrap_mode = 3
+text_overrun_behavior = 3
+max_lines_visible = 3
 
-[node name="ContextLabel" type="Label" parent="Slip" unique_id=453340432]
+[node name="Divider" type="ColorRect" parent="Slip/Info"]
+custom_minimum_size = Vector2(48, 1)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+color = Color(0.75, 0.14, 0.25, 0.5)
+
+[node name="ContextLabel" type="Label" parent="Slip/Info"]
 unique_name_in_owner = true
-layout_mode = 0
-offset_left = 28.0
-offset_top = 83.0
-offset_right = 148.0
-offset_bottom = 101.0
+custom_minimum_size = Vector2(96, 8)
+layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.1, 0.22, 1)
 theme_override_constants/outline_size = 0
 horizontal_alignment = 1
-autowrap_mode = 3
+clip_text = true
 
-[node name="StatsLabel" type="Label" parent="Slip" unique_id=793673675]
+[node name="StatsLabel" type="Label" parent="Slip/Info"]
 unique_name_in_owner = true
-layout_mode = 0
-offset_left = 28.0
-offset_top = 101.0
-offset_right = 148.0
-offset_bottom = 110.0
+custom_minimum_size = Vector2(96, 8)
+layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.1, 0.22, 1)
 theme_override_constants/outline_size = 0
 horizontal_alignment = 1
+clip_text = true
 
 [node name="RetryButton" type="Button" parent="Slip" unique_id=1423961010]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 60.0
-offset_top = 116.0
-offset_right = 114.0
-offset_bottom = 132.0
+offset_left = 38.0
+offset_top = 110.0
+offset_right = 92.0
+offset_bottom = 126.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
 theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
@@ -147,10 +158,10 @@ text = "Retry"
 [node name="HomeButton" type="Button" parent="Slip" unique_id=1027155687]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 60.0
-offset_top = 136.0
-offset_right = 114.0
-offset_bottom = 152.0
+offset_left = 26.0
+offset_top = 131.0
+offset_right = 80.0
+offset_bottom = 147.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
 theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)

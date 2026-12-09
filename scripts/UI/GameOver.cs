@@ -45,7 +45,16 @@ public partial class GameOver : Control
         foreach (var task in gameManager.RunTasks)
             if (task.IsCompleted)
                 done++;
-        GetNode<Label>("%StatsLabel").Text = $"{GameManager.FailingGrade:0.0} INC  Tasks {done}/{gameManager.RunTasks.Count}";
+        GetNode<Label>("%StatsLabel").Text = $"{GameManager.FailingGrade:0.0} INC | {done}/{gameManager.RunTasks.Count}";
+
+        // The slip text is tiny and tight: 5 px pixel font with a wide word space and almost no line gap.
+        foreach (string name in new[] { "%SlipViolation", "%ContextLabel", "%StatsLabel" })
+        {
+            var label = GetNode<Label>(name);
+            label.AddThemeFontOverride("font", UiKit.SmallFont());
+            label.AddThemeFontSizeOverride("font_size", 5);
+            label.AddThemeConstantOverride("line_spacing", -2);
+        }
 
         var retry = GetNode<Button>("%RetryButton");
         retry.Pressed += gameManager.RestartRun;
@@ -57,9 +66,9 @@ public partial class GameOver : Control
 
     private static string ContextFor(string reason) => reason switch
     {
-        "Spotted without ID" => "Spotted with no school ID.",
-        "Time's up!" => "Out of time before you escaped.",
-        _ => "A guard caught up with you.",
+        "Spotted without ID" => "Spotted, no ID",
+        "Time's up!" => "Out of time!",
+        _ => "Caught by guard",
     };
 
     // The slip gets slapped onto the screen (slam, flash, shake). Then the lines are "written" on it one by one and the slip floats gently.
