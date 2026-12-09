@@ -89,7 +89,20 @@ public static class UiKit
         caption.AddThemeColorOverride("font_outline_color", Colors.Black);
         caption.AddThemeConstantOverride("outline_size", 2);
         button.AddChild(caption);
+
+        AttachPop(button, 1.06f);
         return button;
+    }
+
+    /// <summary>Makes a button grow a little while hovered or focused.</summary>
+    public static void AttachPop(Button button, float scale)
+    {
+        button.PivotOffset = button.Size / 2;
+        void Pop(bool on) => button.CreateTween().TweenProperty(button, "scale", on ? new Vector2(scale, scale) : Vector2.One, 0.1f);
+        button.MouseEntered += () => Pop(true);
+        button.MouseExited += () => Pop(false);
+        button.FocusEntered += () => Pop(true);
+        button.FocusExited += () => Pop(false);
     }
 
     /// <summary>White text with a black outline, for headings drawn over the campus picture.</summary>
@@ -135,6 +148,49 @@ public static class UiKit
         return label;
     }
 
+    private static Font _smallFont;
+
+    /// <summary>Pixel font for text under 8 px: same tight lines, but a wider word space (at small sizes the plain space shrinks to nothing and words run together).</summary>
+    public static Font SmallFont()
+    {
+        if (_smallFont != null)
+            return _smallFont;
+
+        var font = new FontVariation { BaseFont = GD.Load<Font>("res://assets/fonts/Minecraftia-Regular.ttf") };
+        font.Set("spacing_top", -1);
+        font.Set("spacing_bottom", -5);
+        font.Set("spacing_space", 2);
+        _smallFont = font;
+        return _smallFont;
+    }
+
+    /// <summary>Splits text into lines no wider than maxWidth (greedy, at the given font size).</summary>
+    public static System.Collections.Generic.List<string> WrapLines(string text, Font font, int size, float maxWidth)
+        => WrapLines(text, font, size, _ => maxWidth);
+
+    /// <summary>Same, but each line can have its own width (widthForLine gets the line index), e.g. to flow around a sticky note.</summary>
+    public static System.Collections.Generic.List<string> WrapLines(string text, Font font, int size, System.Func<int, float> widthForLine)
+    {
+        var lines = new System.Collections.Generic.List<string>();
+        string line = "";
+        foreach (string word in text.Split(' ', System.StringSplitOptions.RemoveEmptyEntries))
+        {
+            string candidate = line.Length == 0 ? word : $"{line} {word}";
+            if (line.Length > 0 && font.GetStringSize(candidate, HorizontalAlignment.Left, -1, size).X > widthForLine(lines.Count))
+            {
+                lines.Add(line);
+                line = word;
+            }
+            else
+            {
+                line = candidate;
+            }
+        }
+        if (line.Length > 0)
+            lines.Add(line);
+        return lines;
+    }
+
     /// <summary>Flat text (no outline) for use on cards and paper.</summary>
     public static Label Text(string text, int size, Color color, HorizontalAlignment align = HorizontalAlignment.Left, Vector2? position = null, Vector2? labelSize = null)
     {
@@ -144,6 +200,8 @@ public static class UiKit
         if (labelSize.HasValue)
             label.Size = labelSize.Value;
         label.AddThemeFontSizeOverride("font_size", size);
+        if (size < 8)
+            label.AddThemeFontOverride("font", SmallFont());
         label.AddThemeColorOverride("font_color", color);
         label.AddThemeConstantOverride("outline_size", 0);
         return label;

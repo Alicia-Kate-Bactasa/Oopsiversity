@@ -7,7 +7,7 @@
  * TODO CHECKLIST:
  * - [x] Character: TextureButton = Mochi, TextureButton2 = Dango (character_selection.tscn).
  * - [x] Ability: Invisibility, Timefreeze, SpeedBoost, Decoy buttons (choose_power.tscn).
- * - [x] Difficulty: TextureButton = Easy, TextureButton2 = Medium, TextureButton3 = Hard (difficulty_pick.tscn).
+ * - [x] Difficulty: three cards built in code (BuildDifficultyScreen): Easy / Medium / Hard with threat pips and what changes.
  * - [x] Timer: 5 / 3 / 2 / 1 minute buttons built in code (timer_pick.tscn), then StartRun.
  * - [x] Character cards: idle animation plays; hover/focus makes the character hop, grow and animate faster.
  * - [x] Esc goes back one screen.
@@ -62,9 +62,7 @@ public partial class RunSetupMenu : Node
                 GetNodeOrNull<Button>("Invisibility")?.GrabFocus();
                 break;
             case SetupStep.Difficulty:
-                Bind("TextureButton", () => PickDifficulty(Difficulty.Easy));
-                Bind("TextureButton2", () => PickDifficulty(Difficulty.Medium));
-                Bind("TextureButton3", () => PickDifficulty(Difficulty.Hard));
+                BuildDifficultyScreen();
                 break;
             case SetupStep.Timer:
                 BuildTimerScreen();
@@ -152,6 +150,72 @@ public partial class RunSetupMenu : Node
         AbilityId.Decoy => "Decoy",
         _ => "",
     };
+
+    // ── Difficulty screen: three cards (name band, threat pips, what changes), built with the shared UiKit look. ──
+
+    private void BuildDifficultyScreen()
+    {
+        var screen = new Control { Size = new Vector2(320, 180), Theme = UiKit.MenuTheme(), MouseFilter = Control.MouseFilterEnum.Ignore };
+        AddChild(screen);
+        screen.AddChild(UiKit.Backdrop());
+        screen.AddChild(UiKit.Heading("DIFFICULTY", 16, new Vector2(0, 10), new Vector2(320, 20)));
+        screen.AddChild(UiKit.Heading("How strict is the campus today?", 8, new Vector2(0, 29), new Vector2(320, 12)));
+
+        (Difficulty Level, string Name, Color Accent, int Threat, string Blurb)[] options =
+        {
+            (Difficulty.Easy, "EASY", new Color("4caf7a"), 1, "Uniform slip-ups like socks, shoes or a short skirt. Relaxed guards."),
+            (Difficulty.Medium, "MEDIUM", new Color("e9a13b"), 2, "Wrong shirts, bottoms or alterations. Faster guards with a wider view."),
+            (Difficulty.Hard, "HARD", new Color("e0577a"), 3, "Dyed hair or no school ID. The fastest guards. No ID means caught on sight."),
+        };
+
+        Font small = UiKit.SmallFont();
+        for (int i = 0; i < options.Length; i++)
+        {
+            var option = options[i];
+            var card = new Button { Position = new Vector2(12 + i * 100, 50), Size = new Vector2(96, 98) };
+            var hover = UiKit.Pixel("card_hover", new Color(1f, 0.91f, 0.82f), UiKit.DarkOrange);
+            card.AddThemeStyleboxOverride("normal", UiKit.Pixel("card", Colors.White, UiKit.Orange));
+            card.AddThemeStyleboxOverride("hover", hover);
+            card.AddThemeStyleboxOverride("focus", hover);
+            card.AddThemeStyleboxOverride("pressed", UiKit.Pixel("card_pressed", new Color(1f, 0.83f, 0.68f), UiKit.DarkOrange));
+
+            // Colored name band across the top.
+            card.AddChild(new ColorRect { Color = option.Accent, Position = new Vector2(4, 4), Size = new Vector2(88, 16), MouseFilter = Control.MouseFilterEnum.Ignore });
+            var name = UiKit.Heading(option.Name, 8, Vector2.Zero, Vector2.Zero);
+            name.MouseFilter = Control.MouseFilterEnum.Ignore;
+            name.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopWide);
+            name.OffsetTop = 7;
+            name.OffsetBottom = 17;
+            card.AddChild(name);
+
+            // Threat pips: filled up to this difficulty's level.
+            for (int pip = 0; pip < 3; pip++)
+                card.AddChild(new ColorRect
+                {
+                    Color = pip < option.Threat ? option.Accent : new Color(0.85f, 0.82f, 0.88f),
+                    Position = new Vector2(36 + pip * 10, 26),
+                    Size = new Vector2(6, 6),
+                    MouseFilter = Control.MouseFilterEnum.Ignore,
+                });
+
+            // What changes, small and centered, wrapped by hand.
+            var lines = UiKit.WrapLines(option.Blurb, small, 6, 82f);
+            for (int line = 0; line < lines.Count && line < 7; line++)
+            {
+                float width = small.GetStringSize(lines[line], HorizontalAlignment.Left, -1, 6).X;
+                card.AddChild(UiKit.Text(lines[line], 6, UiKit.Ink, HorizontalAlignment.Left, new Vector2(Mathf.Round((96 - width) / 2f), 38 + line * 8), new Vector2(96, 9)));
+            }
+
+            var level = option.Level;
+            card.Pressed += () => PickDifficulty(level);
+            UiKit.AttachPop(card, 1.04f);
+            screen.AddChild(card);
+            if (i == 0)
+                card.GrabFocus();
+        }
+
+        screen.AddChild(UiKit.Heading("Esc: back", 8, new Vector2(4, 166), new Vector2(80, 12), HorizontalAlignment.Left));
+    }
 
     // ── Timer screen: no scene art, so it is built here with the shared UiKit look (same cards as choose_power.tscn). ──
 

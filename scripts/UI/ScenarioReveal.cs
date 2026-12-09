@@ -161,72 +161,131 @@ public partial class ScenarioReveal : Control
         _spinPhase.AddChild(UiKit.Heading("E: skip", 8, new Vector2(0, 164), new Vector2(316, 12), HorizontalAlignment.Right));
     }
 
+    // The briefing is a little to-do notepad: ruled lines, a red margin, hole punches, spiral rings, a pink sticky note for the violation,
+    // and every line of text sits on a ruled line (lines are wrapped by hand so they line up).
+    private const float PadX = 24f;
+    private const float PadY = 8f;
+    private const float PadW = 272f;
+    private const float PadH = 164f;
+    private const float RuleStart = 44f; // y of the first ruled line, inside the pad
+    private const float RulePitch = 10f;
+    private static readonly Color RuleBlue = new(0.66f, 0.8f, 0.93f, 0.6f);
+
     private void BuildBriefingPhase()
     {
         _briefingPhase = new Control { Size = new Vector2(320, 180), MouseFilter = MouseFilterEnum.Ignore };
         AddChild(_briefingPhase);
 
-        // Darken the campus so the paper stands out.
+        // Darken the campus so the pad stands out.
         _briefingPhase.AddChild(new ColorRect { Color = new Color(0.08f, 0.1f, 0.2f, 0.55f), Size = new Vector2(320, 180), MouseFilter = MouseFilterEnum.Ignore });
 
-        var paper = new Panel { Position = new Vector2(10, 6), Size = new Vector2(300, 168) };
-        paper.AddThemeStyleboxOverride("panel", UiKit.Pixel("paper", UiKit.Paper, UiKit.Ink));
-        _briefingPhase.AddChild(paper);
+        // A second page peeking out underneath, then the pad itself.
+        var under = new Panel { Position = new Vector2(PadX + 3, PadY + 3), Size = new Vector2(PadW, PadH), Modulate = new Color(0.82f, 0.76f, 0.66f) };
+        under.AddThemeStyleboxOverride("panel", UiKit.Pixel("paper", UiKit.Paper, UiKit.Ink));
+        _briefingPhase.AddChild(under);
 
-        // Orange header band with the title.
-        var band = new Panel { Position = new Vector2(0, 0), Size = new Vector2(300, 21) };
-        band.AddThemeStyleboxOverride("panel", UiKit.Pixel("band", UiKit.Orange, UiKit.Ink));
-        paper.AddChild(band);
-        band.AddChild(UiKit.FillCentered(UiKit.Heading("MISSION BRIEFING", 16, Vector2.Zero, Vector2.Zero)));
+        var pad = new Panel { Position = new Vector2(PadX, PadY), Size = new Vector2(PadW, PadH) };
+        pad.AddThemeStyleboxOverride("panel", UiKit.Pixel("paper", UiKit.Paper, UiKit.Ink));
+        _briefingPhase.AddChild(pad);
 
-        // Violation chip in slip pink.
-        var chip = new Panel { Position = new Vector2(10, 25), Size = new Vector2(280, 13) };
-        chip.AddThemeStyleboxOverride("panel", UiKit.Pixel("chip", new Color(1f, 0.53f, 0.7f), new Color(0.75f, 0.14f, 0.25f)));
-        paper.AddChild(chip);
-        chip.AddChild(UiKit.FillCentered(UiKit.Text($"Violation: {_rolledName}", 8, new Color(0.42f, 0.06f, 0.19f))));
+        for (float y = RuleStart; y <= 140f; y += RulePitch)
+            pad.AddChild(new ColorRect { Color = RuleBlue, Position = new Vector2(6, y), Size = new Vector2(PadW - 12, 1), MouseFilter = MouseFilterEnum.Ignore });
+        pad.AddChild(new ColorRect { Color = new Color(0.9f, 0.42f, 0.45f, 0.7f), Position = new Vector2(30, 6), Size = new Vector2(1, PadH - 12), MouseFilter = MouseFilterEnum.Ignore });
+        foreach (float y in new[] { 57f, 97f, 137f }) // hole punches (round-ish), centred between two rules
+        {
+            var hole = new Color(0.2f, 0.18f, 0.28f);
+            pad.AddChild(new ColorRect { Color = hole, Position = new Vector2(13, y), Size = new Vector2(3, 5), MouseFilter = MouseFilterEnum.Ignore });
+            pad.AddChild(new ColorRect { Color = hole, Position = new Vector2(12, y + 1), Size = new Vector2(5, 3), MouseFilter = MouseFilterEnum.Ignore });
+        }
+        for (int i = 0; i < 14; i++) // spiral rings along the top
+        {
+            float x = 14 + i * 18;
+            pad.AddChild(new ColorRect { Color = UiKit.Ink, Position = new Vector2(x, -3), Size = new Vector2(4, 9), MouseFilter = MouseFilterEnum.Ignore });
+            pad.AddChild(new ColorRect { Color = new Color(0.86f, 0.88f, 0.95f), Position = new Vector2(x + 1, -3), Size = new Vector2(2, 3), MouseFilter = MouseFilterEnum.Ignore });
+        }
+
+        float stickyBottom;
+
+        // Title with a wavy orange underline.
+        pad.AddChild(UiKit.Text("MISSION", 16, UiKit.Ink, HorizontalAlignment.Left, new Vector2(36, 11), new Vector2(110, 18)));
+        for (int k = 0; k < 90; k += 6)
+            pad.AddChild(new ColorRect { Color = UiKit.Orange, Position = new Vector2(36 + k, 31 + (k / 6) % 2), Size = new Vector2(4, 1), MouseFilter = MouseFilterEnum.Ignore });
+
+        // Pink sticky note with the violation, taped on. The name is wrapped by hand (up to 3 lines) and the note grows to fit.
+        const float stickyX = PadW - 100;
+        var nameLines = UiKit.WrapLines(_rolledName, UiKit.SmallFont(), 6, 82f);
+        if (nameLines.Count > 3)
+            nameLines = nameLines.GetRange(0, 3);
+        float stickyHeight = 15 + nameLines.Count * 8;
+        stickyBottom = 12 + stickyHeight;
+
+        var sticky = new Panel { Position = new Vector2(stickyX, 12), Size = new Vector2(92, stickyHeight) };
+        sticky.AddThemeStyleboxOverride("panel", UiKit.Pixel("chip", new Color(1f, 0.53f, 0.7f), new Color(0.75f, 0.14f, 0.25f)));
+        pad.AddChild(sticky);
+        pad.AddChild(new ColorRect { Color = new Color(1f, 1f, 0.85f, 0.75f), Position = new Vector2(stickyX + 34, 8), Size = new Vector2(24, 6), MouseFilter = MouseFilterEnum.Ignore });
+        sticky.AddChild(CenteredOn(92f, "VIOLATION", new Color(0.75f, 0.14f, 0.25f), 4f));
+        for (int i = 0; i < nameLines.Count; i++)
+            sticky.AddChild(CenteredOn(92f, nameLines[i], new Color(0.42f, 0.06f, 0.19f), 13f + i * 8f));
 
         if (_scenario != null)
         {
-            // Left column: the story and the route.
-            var left = new VBoxContainer { Position = new Vector2(10, 42), Size = new Vector2(148, 100), ClipContents = true };
-            left.AddThemeConstantOverride("separation", 2);
-            paper.AddChild(left);
-            var story = UiKit.Text(_scenario.Story, 8, UiKit.Ink);
-            story.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            left.AddChild(story);
-            var route = UiKit.Text(_scenario.RouteText, 8, new Color(0.17f, 0.42f, 0.69f));
-            route.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            left.AddChild(route);
+            int row = 0;
+            Font small = UiKit.SmallFont();
+            Font normal = UiKit.MenuTheme().DefaultFont;
 
-            // Divider.
-            paper.AddChild(new ColorRect { Color = new Color(0.788f, 0.725f, 0.608f), Position = new Vector2(163, 42), Size = new Vector2(1, 98), MouseFilter = MouseFilterEnum.Ignore });
+            // Story and route, small, in ink / blue.
+            foreach (string line in UiKit.WrapLines(_scenario.Story, small, 6, i => RuleStart + i * RulePitch - 8 < stickyBottom ? 128f : 236f))
+                pad.AddChild(WriteOnRule(line, 6, UiKit.Ink, 36, ref row));
+            foreach (string line in UiKit.WrapLines($"Route: {_scenario.RouteText}", small, 6, 236f))
+                pad.AddChild(WriteOnRule(line, 6, new Color(0.17f, 0.42f, 0.69f), 36, ref row));
 
-            // Right column: route, tasks with points, bonus.
-            var right = new VBoxContainer { Position = new Vector2(170, 42), Size = new Vector2(122, 100), ClipContents = true };
-            right.AddThemeConstantOverride("separation", 2);
-            paper.AddChild(right);
+            // To-do list: a checkbox, the task, its points on the right.
             foreach (var task in _scenario.Tasks)
-                right.AddChild(TaskRow(task.Description, $"+{task.Points}", UiKit.Ink, UiKit.Green));
+                AddTodo(pad, task.Description, $"+{task.Points}", UiKit.Ink, UiKit.Green, false, ref row);
             if (!string.IsNullOrEmpty(_scenario.CureHint))
-                right.AddChild(TaskRow(_scenario.CureHint, "bonus", new Color(0.7f, 0.45f, 0.05f), new Color(0.7f, 0.45f, 0.05f)));
+                AddTodo(pad, _scenario.CureHint, "bonus", new Color(0.7f, 0.45f, 0.05f), new Color(0.7f, 0.45f, 0.05f), true, ref row);
         }
 
-        _startButton = UiKit.OrangeButton("START", new Vector2(80, 18));
-        _startButton.Position = new Vector2(110, 146);
+        _startButton = UiKit.OrangeButton("START", new Vector2(72, 17));
+        _startButton.Position = new Vector2((PadW - 72) / 2f, PadH - 24);
         _startButton.Pressed += Begin;
-        paper.AddChild(_startButton);
+        pad.AddChild(_startButton);
     }
 
-    // One list row: text on the left (wraps), the points on the right.
-    private static HBoxContainer TaskRow(string text, string value, Color textColor, Color valueColor)
+    // A small label whose text is centered by measuring it (the label itself is left-aligned, so its width never matters).
+    private static Label CenteredOn(float width, string text, Color color, float y)
     {
-        var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", 3);
-        var name = UiKit.Text(text, 8, textColor);
-        name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        name.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        row.AddChild(name);
-        row.AddChild(UiKit.Text(value, 8, valueColor, HorizontalAlignment.Right));
-        return row;
+        float textWidth = UiKit.SmallFont().GetStringSize(text, HorizontalAlignment.Left, -1, 6).X;
+        return UiKit.Text(text, 6, color, HorizontalAlignment.Left, new Vector2(Mathf.Round((width - textWidth) / 2f), y), new Vector2(width, 9));
+    }
+
+    // A one-line label resting on the next ruled line; advances the row counter.
+    private static Label WriteOnRule(string text, int size, Color color, float x, ref int row, float width = 236f, HorizontalAlignment align = HorizontalAlignment.Left)
+    {
+        float ruleY = RuleStart + row * RulePitch;
+        row++;
+        return UiKit.Text(text, size, color, align, new Vector2(x, ruleY - 8), new Vector2(width, 11));
+    }
+
+    private static void AddTodo(Panel pad, string text, string value, Color textColor, Color valueColor, bool star, ref int row)
+    {
+        float ruleY = RuleStart + row * RulePitch;
+        pad.AddChild(WriteOnRule(text, 6, textColor, 47, ref row, 170f));
+        row--; // same row: points go on the same line
+        pad.AddChild(WriteOnRule(value, 6, valueColor, 36, ref row, 228f, HorizontalAlignment.Right));
+
+        // Checkbox (a star for the bonus), drawn on the line.
+        if (star)
+        {
+            pad.AddChild(UiKit.Text("*", 6, UiKit.Orange, HorizontalAlignment.Left, new Vector2(38, ruleY - 8), new Vector2(8, 10)));
+        }
+        else
+        {
+            var box = new Panel { Position = new Vector2(38, ruleY - 7), Size = new Vector2(6, 6), MouseFilter = MouseFilterEnum.Ignore };
+            var style = new StyleBoxFlat { BgColor = new Color(1f, 1f, 1f, 0.6f), BorderColor = UiKit.Ink, AntiAliasing = false };
+            style.SetBorderWidthAll(1);
+            box.AddThemeStyleboxOverride("panel", style);
+            pad.AddChild(box);
+        }
     }
 }

@@ -345,6 +345,9 @@ public partial class GameManager : Node
         EmitSignal(SignalName.CheckpointVisited, (int)checkpoint);
     }
     /// <summary>Retry button: same character, ability, difficulty and timer; the roulette spins a new scenario.</summary>
+    /// <summary>Pause menu "Quit to Title": stops the timer and ends the run without a grade.</summary>
+    public void AbandonRun() => _isRunActive = false;
+
     public void RestartRun() => StartRun(_selectedCharacter, _selectedAbility, _currentDifficulty, _selectedTimer);
 
     /// <summary>Pull-ups improve (lower) the grade. Pass positive amounts, e.g. 0.25f.</summary>

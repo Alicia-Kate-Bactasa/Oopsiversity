@@ -58,6 +58,9 @@ public partial class TurnstileGate : Area2D, IInteractable
     private const int BarrierBottom = 19;
     private static readonly int[] LaneStart = { 41, 54, 67, 80 }; // flap columns 42-49, 55-62, 68-75, 81-88, plus 1 px each side
     private const int LaneWidth = 10;
+    // The player's 12 px foot box is almost as wide as one open lane (about 16 px at this scale), so the booths beside each lane
+    // stop this many sprite pixels short of it. That gives a few pixels of slack: you no longer have to line up perfectly.
+    private const float LanePad = 1.5f;
 
     private enum Phase { Closed, Opening, Open, Closing }
 
@@ -196,12 +199,12 @@ public partial class TurnstileGate : Area2D, IInteractable
     // ── Barrier ──
     private void BuildBarrier()
     {
-        // Booths between the lanes are always solid.
-        int from = SolidLeft;
+        // Booths between the lanes are always solid, but pulled back a little from each lane (LanePad) so an open lane is easy to walk into.
+        float from = SolidLeft;
         for (int lane = 0; lane < LaneStart.Length; lane++)
         {
-            AddPiece(from, LaneStart[lane]);
-            from = LaneStart[lane] + LaneWidth;
+            AddPiece(from, LaneStart[lane] - LanePad);
+            from = LaneStart[lane] + LaneWidth + LanePad;
         }
         AddPiece(from, SolidRight);
 
@@ -210,7 +213,7 @@ public partial class TurnstileGate : Area2D, IInteractable
             _flaps[lane] = AddPiece(LaneStart[lane], LaneStart[lane] + LaneWidth);
     }
 
-    private CollisionShape2D AddPiece(int fromColumn, int toColumn)
+    private CollisionShape2D AddPiece(float fromColumn, float toColumn)
     {
         if (toColumn <= fromColumn)
             return null;
