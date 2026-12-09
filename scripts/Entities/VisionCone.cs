@@ -7,8 +7,10 @@
  * TODO CHECKLIST:
  * - [x] Track Player entry/exit and confirm line-of-sight through the SightRay.
  * - [x] Ignore invisible players and emit sight/lost transitions appropriately.
- * - [x] Ignore the player once their violation is cured (ViolationManager.IsCured), e.g. after putting on black socks.
+ * - [x] Ignore the player once their violation is cured (ViolationManager.IsCured), e.g. after putting on black socks,
+ *       or while it is concealed (IViolation.IsConcealed), e.g. holding the borrowed ID.
  * - [x] Scale cone distance by the active violation's detection multiplier.
+ * - [x] Smaller default cone (56 px, 50 deg) so chases can be escaped; Guard scales it up on Medium/Hard.
  *
  * DEPENDENCIES / HANDOFFS:
  * - Connects to: Guard.cs (parent, listens to PlayerSpotted/PlayerLost), Player.cs (IsInvisible), AppearanceViolation (detection range multiplier).
@@ -25,8 +27,8 @@ public partial class VisionCone : Area2D
     [Signal] public delegate void PlayerSpottedEventHandler(Player player);
     [Signal] public delegate void PlayerLostEventHandler();
 
-    [Export] public float ViewDistance { get; set; } = 80f;
-    [Export] public float ViewAngleDegrees { get; set; } = 60f;
+    [Export] public float ViewDistance { get; set; } = 56f;
+    [Export] public float ViewAngleDegrees { get; set; } = 50f;
 
     private Player _playerInCone;
     private RayCast2D _sightRay;
@@ -59,7 +61,8 @@ public partial class VisionCone : Area2D
         bool visible = false;
         if (_sightRay != null && _playerInCone != null && IsInstanceValid(_playerInCone)
             && !_playerInCone.IsInvisible
-            && _violationManager?.IsCured != true) // a fixed violation means a normal student: nothing to notice
+            && _violationManager?.IsCured != true // a fixed violation means a normal student: nothing to notice
+            && _violationManager?.ActiveViolation?.IsConcealed != true) // same while it is hidden (borrowed ID)
         {
             _sightRay.TargetPosition = _sightRay.ToLocal(_playerInCone.GetLocation());
             _sightRay.ForceRaycastUpdate();

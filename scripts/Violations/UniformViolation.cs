@@ -6,13 +6,14 @@
  *
  * TODO CHECKLIST:
  * - [x] Issue is chosen by ViolationManager: new UniformViolation(UniformIssue.Socks), or set Issue.
- * - [x] CheckEntryLoophole(): cured with the issue's Cure item (Socks, Slippers), or the guard is not watching (GuardWatch).
+ * - [x] CheckEntryLoophole(): cured with the issue's Cure item (Socks, Slippers, Alterations), or the guard is not watching (GuardWatch).
+ * - [x] Alterations can be cured with a proper_uniform, found in a locker in some runs (GameManager.CureStashChance).
  * - [x] Per-issue DisplayName/Description strings for the HUD and hint papers. Skirt reads "Pants above prescribed length" when playing Dango.
  * - [x] LookKey per issue for the player sprites.
  * - [x] Rant / VendorStory per issue for the Siomai ni Ki conversation.
  *
  * DEPENDENCIES / HANDOFFS:
- * - Connects to: ViolationManager (creates, IsCured), GuardWatch, Guard.cs, ExitGate.cs, Item.cs (Cure items: black_socks, shoes).
+ * - Connects to: ViolationManager (creates, IsCured), GuardWatch, Guard.cs, ExitGate.cs, Item.cs (Cure items: black_socks, shoes, proper_uniform).
  * - Difficulty pools (for ViolationManager): Easy = Socks, Slippers, Skirt, Shoes. Medium = PeShirt, OrgShirt, Bottoms, Alterations. (Hard uses AppearanceViolation and IdViolation only.)
  */
 using Godot;
@@ -63,14 +64,14 @@ public partial class UniformViolation : RefCounted, IViolation
 
     public string Description => Issue switch
     {
-        UniformIssue.Socks => "Black socks would fix this. Until then, read the hint outside to find the guard's blind spot.",
+        UniformIssue.Socks => "Black socks would fix this, and lockers sometimes hide a spare pair. Until then, read the hint outside to find the guard's blind spot.",
         UniformIssue.Slippers => "Find a pair of shoes. Or wait for the Portal 2 guard to check a vehicle, then slip inside.",
         UniformIssue.Skirt => "Keep low behind the Canteen kiosks and move when the roving guard loops away.",
         UniformIssue.Shoes => "Bright sneakers stand out. Make a distraction outside Portal 2 and sprint past.",
         UniformIssue.PeShirt => "Wrong day for PE. Use the Canteen tables as cover and wait for the guard to look away.",
         UniformIssue.OrgShirt => "Dodge the lobby guards. They step out for snacks now and then.",
         UniformIssue.Bottoms => "The gate guards are strict. Toss something to turn their heads, then slip past.",
-        UniformIssue.Alterations => "The guard at the gate stays put. Time your move for when they turn away.",
+        UniformIssue.Alterations => "The guard at the gate stays put. Time your move for when they turn away. Inside, check the lockers: someone may have left a spare uniform.",
         _ => "",
     };
 
@@ -121,8 +122,13 @@ public partial class UniformViolation : RefCounted, IViolation
     {
         UniformIssue.Socks => "black_socks",
         UniformIssue.Slippers => "shoes",
+        UniformIssue.Alterations => "proper_uniform",
         _ => null,
     };
+
+    public bool CanTapGate => true;
+    public bool IsConcealed => false;
+    public string VendorLoanItemId => null;
 
     /// <summary>Dango wears pants, so the Skirt issue reads as pants for him.</summary>
     private static bool IsDango()

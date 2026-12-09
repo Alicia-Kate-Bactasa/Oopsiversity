@@ -1,31 +1,72 @@
 /*
  * FILE: ItemPickup.cs
- * OWNER: Member 3 (cure pickups added by Member 1 in step 5)
+ * OWNER: Member 3 (cure, task and floor items added by Member 1)
  * OOP PILLAR: Encapsulation
- * PURPOSE: World pickup Area2D implementing IInteractable for items and the backpack unlock.
+ * PURPOSE: An item lying in the world. E picks it up into the inventory. Three kinds of pickups use this scene:
+ *          placed in a map (stays gone once taken), dropped/thrown by the player (remembered per map), and cure items.
  *
  * TODO CHECKLIST:
- * - [x] Pick up into InventorySystem; backpack unlocks the bag.
+ * - [x] Pick up into InventorySystem; "Inventory full" when there is no free slot.
  * - [x] Cure items (black socks, shoes) only appear when they fix the active violation, and are worn right away (Item.Use).
+ * - [x] Task items (USB drive, notebook...) only appear in runs that have that collect task.
+ * - [x] Bonus collectibles (extra credit, gold stars...) take an inventory slot and pull the grade up at escape for every
+ *       one still held (GameManager.CompleteRun); gold marker.
+ * - [x] Placed pickups stay taken for the run (RunInventory.MarkTaken); floor items remove their DroppedItem entry.
  *
  * DEPENDENCIES / HANDOFFS:
- * - Connects to: Item.cs, InventorySystem, ViolationManager (CureItemId, IsCured), DialogueBox, scenes/interactables/task_item.tscn.
+ * - Connects to: Item.cs, InventorySystem, RunInventory, GameManager, ViolationManager, DialogueBox, scenes/interactables/task_item.tscn.
  */
 using Godot;
 using OOPsiversity.Autoload;
 using OOPsiversity.Core;
 using OOPsiversity.Entities;
 using OOPsiversity.UI;
+using OOPsiversity.World;
 
 namespace OOPsiversity.Inventory;
 
 public partial class ItemPickup : Area2D, IInteractable
 {
+    public const string ScenePath = "res://scenes/interactables/task_item.tscn";
+
     [Export] public Item Item { get; set; }
     [Export] public bool IsBackpack { get; set; }
 
+    /// <summary>Set for items the player dropped or threw; null for pickups placed in the map.</summary>
+    public DroppedItem Entry { get; private set; }
+
+    private static readonly Color BonusMarkerColor = new(1f, 0.8f, 0.2f);
+
+    private GameManager _gameManager;
+    private string _placedKey;
+    private bool _isFlying;
+
+    /// <summary>Creates a floor item (dropped or thrown) at a position.</summary>
+    public static ItemPickup Spawn(Node parent, Item item, Vector2 position, DroppedItem entry)
+    {
+        var pickup = GD.Load<PackedScene>(ScenePath).Instantiate<ItemPickup>();
+        pickup.Item = item;
+        pickup.Entry = entry;
+        parent.AddChild(pickup);
+        pickup.GlobalPosition = position;
+        return pickup;
+    }
+
     public override void _Ready()
     {
+        _gameManager = GetNode<GameManager>("/root/GameManager");
+        if (Item?.Type == ItemType.Bonus && GetNodeOrNull<PickupMarker>("Marker") is { } marker)
+            marker.Color = BonusMarkerColor;
+        if (Entry != null)
+            return; // floor items always show
+
+        _placedKey = RunInventory.KeyFor(this);
+        if (_placedKey != null && _gameManager.Inventory.IsTaken(_placedKey))
+        {
+            QueueFree();
+            return;
+        }
+
         // Cure items only show up in runs where they fix the violation (black socks for socks, shoes for slippers).
         if (Item?.Type == ItemType.Cure)
         {
@@ -33,6 +74,18 @@ public partial class ItemPickup : Area2D, IInteractable
             if (violations.IsCured || violations.ActiveViolation?.CureItemId != Item.Id)
                 QueueFree();
         }
+        // Task items only show up in runs that have that collect task.
+        else if (Item?.Type == ItemType.Task && !RunHasTask(Item.Id))
+        {
+            QueueFree();
+        }
+    }
+
+    /// <summary>While a thrown item is in the air it can't be picked up.</summary>
+    public void SetFlying(bool flying)
+    {
+        _isFlying = flying;
+        SetDeferred(Area2D.PropertyName.Monitorable, !flying);
     }
 
     public string GetPrompt()
@@ -41,12 +94,16 @@ public partial class ItemPickup : Area2D, IInteractable
             return "E: Pick up Backpack";
 
         string itemName = string.IsNullOrWhiteSpace(Item?.DisplayName) ? "Item" : Item.DisplayName;
-        return Item?.Type == ItemType.Cure ? $"E: Put on {itemName}" : $"E: Pick up {itemName}";
+        if (Item?.Type == ItemType.Cure)
+            return $"E: Put on {itemName}";
+        if (Item?.Type == ItemType.Bonus && !_gameManager.Inventory.IsFull)
+            return $"E: Pick up {itemName} (-{BonusAmount:0.00} grade at escape)";
+        return _gameManager.Inventory.IsFull ? $"Inventory full ({itemName})" : $"E: Pick up {itemName}";
     }
 
     public bool CanInteract(Player player)
     {
-        return player != null && (IsBackpack || Item != null);
+        return player != null && !_isFlying && (IsBackpack || Item != null);
     }
 
     public void Interact(Player player)
@@ -57,22 +114,37 @@ public partial class ItemPickup : Area2D, IInteractable
         if (Item?.Type == ItemType.Cure)
         {
             Item.Use(player); // cures the violation; the player switches back to the normal look
-            string who = GetNode<GameManager>("/root/GameManager").SelectedCharacter.ToString();
-            DialogueBox.Get(this).ShowLines(who, new[] { $"{Item.DisplayName}! Now I look like I belong here." });
-            QueueFree();
+            DialogueBox.Get(this).ShowLines(_gameManager.SelectedCharacter.ToString(), new[] { $"{Item.DisplayName}! Now I look like I belong here." });
+            Taken();
             return;
         }
 
-        InventorySystem inventory = FindInventory(player);
+        InventorySystem inventory = player.Inventory;
         if (inventory == null)
             return;
 
-        bool added = IsBackpack
-            ? AddBackpack(inventory)
-            : inventory.TryAdd(Item);
-
+        bool added = IsBackpack ? AddBackpack(inventory) : inventory.TryAdd(Item);
         if (added)
-            QueueFree();
+            Taken();
+    }
+
+    private float BonusAmount => GameManager.BonusPullUp(Item);
+
+    private void Taken()
+    {
+        if (Entry != null)
+            _gameManager.Inventory.RemoveDropped(Entry);
+        else if (_placedKey != null)
+            _gameManager.Inventory.MarkTaken(_placedKey);
+        QueueFree();
+    }
+
+    private bool RunHasTask(string taskId)
+    {
+        foreach (var task in _gameManager.RunTasks)
+            if (task.Id == taskId)
+                return true;
+        return false;
     }
 
     private bool AddBackpack(InventorySystem inventory)
@@ -82,20 +154,5 @@ public partial class ItemPickup : Area2D, IInteractable
 
         inventory.UnlockBag();
         return Item == null || inventory.TryAdd(Item);
-    }
-
-    private InventorySystem FindInventory(Player player)
-    {
-        InventorySystem childInv = player.GetNodeOrNull<InventorySystem>("InventorySystem");
-        if (childInv != null)
-            return childInv;
-
-        foreach (Node child in player.GetChildren())
-        {
-            if (child is InventorySystem inv)
-                return inv;
-        }
-
-        return null;
     }
 }

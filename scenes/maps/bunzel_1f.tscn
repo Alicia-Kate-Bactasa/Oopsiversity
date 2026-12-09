@@ -2,12 +2,22 @@
 
 [ext_resource type="Script" uid="uid://xber8attayns" path="res://scripts/World/MapController.cs" id="1_script"]
 [ext_resource type="TileSet" uid="uid://djgwyk3y1yxmr" path="res://resources/tilesets/campus_tileset.tres" id="2_tiles"]
-[ext_resource type="PackedScene" path="res://scenes/entities/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" uid="uid://fkpbs2umjyaw" path="res://scenes/entities/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/door.tscn" id="4_5we7r"]
+[ext_resource type="PackedScene" path="res://scenes/entities/guard.tscn" id="g_guard"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
-[ext_resource type="PackedScene" path="res://scenes/interactables/scene_transition.tscn" id="4_sea71"]
+[ext_resource type="PackedScene" uid="uid://idr8po6xnace" path="res://scenes/interactables/scene_transition.tscn" id="4_sea71"]
 [ext_resource type="Script" uid="uid://dktsm2043r4j6" path="res://scripts/Events/SideEventManager.cs" id="5_events"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_spot.tscn" id="20_taskspot"]
+[ext_resource type="PackedScene" uid="uid://btanro0e2er" path="res://scenes/interactables/task_item.tscn" id="21_item"]
+[ext_resource type="Resource" path="res://resources/items/extra_credit.tres" id="b_extra"]
+[ext_resource type="Resource" path="res://resources/items/gold_star.tres" id="b_star"]
+[ext_resource type="Resource" path="res://resources/items/perfect_quiz.tres" id="b_quiz"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/backpack_spot.tscn" id="30_bagspot"]
+[ext_resource type="Resource" path="res://resources/items/can.tres" id="it_can"]
+[ext_resource type="Resource" path="res://resources/items/highlighter.tres" id="it_highlighter"]
+[ext_resource type="Resource" path="res://resources/items/id_lanyard.tres" id="it_id_lanyard"]
+[ext_resource type="Resource" path="res://resources/items/syllabus.tres" id="it_syllabus"]
 
 [sub_resource type="RectangleShape2D" id="wallcol_1"]
 size = Vector2(176, 32)
@@ -304,6 +314,24 @@ MoveSpeed = 75.0
 [node name="Guards" type="Node2D" parent="YSort" unique_id=381561712]
 y_sort_enabled = true
 
+[node name="LobbyRoute" type="Node2D" parent="YSort/Guards"]
+
+[node name="Point1" type="Marker2D" parent="YSort/Guards/LobbyRoute"]
+position = Vector2(-200, 110)
+
+[node name="Point2" type="Marker2D" parent="YSort/Guards/LobbyRoute"]
+position = Vector2(200, 110)
+
+[node name="LobbyGuardBreak" type="Marker2D" parent="YSort/Guards"]
+position = Vector2(-288, 88)
+
+[node name="LobbyGuard" parent="YSort/Guards" instance=ExtResource("g_guard")]
+position = Vector2(200, 110)
+PatrolPath = NodePath("../LobbyRoute")
+BreakHour = 11.0
+BreakExitPath = NodePath("../LobbyGuardBreak")
+BreakActivity = "steps into the lab for coffee"
+
 [node name="Npcs" type="Node2D" parent="YSort" unique_id=794619504]
 y_sort_enabled = true
 
@@ -314,35 +342,64 @@ y_sort_enabled = true
 
 [node name="Interactables" type="Node2D" parent="." unique_id=89748382]
 
-[node name="Tasks" type="Node2D" parent="Interactables"]
+[node name="Bonus" type="Node2D" parent="Interactables"]
 
-[node name="SignAttendance" parent="Interactables/Tasks" instance=ExtResource("20_taskspot")]
+[node name="GoldStarLobby" parent="Interactables/Bonus" instance=ExtResource("21_item")]
+position = Vector2(-40, 24)
+Item = ExtResource("b_star")
+
+[node name="ExtraCreditLobby" parent="Interactables/Bonus" instance=ExtResource("21_item")]
+position = Vector2(80, 88)
+Item = ExtResource("b_extra")
+
+[node name="CanLobby" parent="Interactables" unique_id=1032823436 instance=ExtResource("21_item")]
+position = Vector2(-64, 112)
+Item = ExtResource("it_can")
+
+[node name="BackpackSpots" type="Node2D" parent="Interactables" unique_id=317224628]
+
+[node name="locker" parent="Interactables/BackpackSpots" unique_id=1338154372 instance=ExtResource("30_bagspot")]
+position = Vector2(-416, 88)
+SpotName = "locker"
+CanHoldCure = true
+
+[node name="library" parent="Interactables/BackpackSpots" unique_id=238012287 instance=ExtResource("30_bagspot")]
+position = Vector2(226, -61)
+SpotName = "bookshelf"
+
+[node name="lobby" parent="Interactables/BackpackSpots" unique_id=655305490 instance=ExtResource("30_bagspot")]
+position = Vector2(-280, 224)
+SpotName = "lobby bench"
+
+[node name="Tasks" type="Node2D" parent="Interactables" unique_id=1382807562]
+
+[node name="SignAttendance" parent="Interactables/Tasks" unique_id=1267733957 instance=ExtResource("20_taskspot")]
 position = Vector2(0, 56)
 TaskId = "sign_attendance"
 
-[node name="Highlighter" parent="Interactables/Tasks" instance=ExtResource("20_taskspot")]
+[node name="Highlighter" parent="Interactables/Tasks" unique_id=1824193819 instance=ExtResource("21_item")]
 position = Vector2(-96, 64)
-TaskId = "highlighter"
+Item = ExtResource("it_highlighter")
 
-[node name="ReturnBook" parent="Interactables/Tasks" instance=ExtResource("20_taskspot")]
+[node name="ReturnBook" parent="Interactables/Tasks" unique_id=1785541043 instance=ExtResource("20_taskspot")]
 position = Vector2(304, 28)
 TaskId = "return_book"
 
-[node name="OrgFee" parent="Interactables/Tasks" instance=ExtResource("20_taskspot")]
+[node name="OrgFee" parent="Interactables/Tasks" unique_id=1545990940 instance=ExtResource("20_taskspot")]
 position = Vector2(112, 48)
 TaskId = "org_fee"
 
-[node name="Syllabus" parent="Interactables/Tasks" instance=ExtResource("20_taskspot")]
+[node name="Syllabus" parent="Interactables/Tasks" unique_id=1264425225 instance=ExtResource("21_item")]
 position = Vector2(-128, 24)
-TaskId = "syllabus"
+Item = ExtResource("it_syllabus")
 
-[node name="ExcuseLetter" parent="Interactables/Tasks" instance=ExtResource("20_taskspot")]
+[node name="ExcuseLetter" parent="Interactables/Tasks" unique_id=35456207 instance=ExtResource("20_taskspot")]
 position = Vector2(160, 88)
 TaskId = "excuse_letter"
 
-[node name="IdLanyard" parent="Interactables/Tasks" instance=ExtResource("20_taskspot")]
+[node name="IdLanyard" parent="Interactables/Tasks" unique_id=294322651 instance=ExtResource("21_item")]
 position = Vector2(48, 24)
-TaskId = "id_lanyard"
+Item = ExtResource("it_id_lanyard")
 
 [node name="laboratory" parent="Interactables" unique_id=419327161 instance=ExtResource("4_5we7r")]
 position = Vector2(-288, 72)

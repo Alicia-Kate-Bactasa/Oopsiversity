@@ -5,14 +5,14 @@
  * PURPOSE: 320x180 HUD overlay: timer, stamina bar, guard alert, active violation, ability cooldown, interact prompt, task checklist, and inventory slots.
  *
  * TODO CHECKLIST:
- * - [x] GameManager.TimerTicked -> m:ss timer, red under 30 s.
+ * - [x] GameManager.TimerTicked -> m:ss timer, red under 30 s, and the school clock under it (9:00 AM - 3:00 PM, 5-minute steps).
  * - [x] Player.StaminaChanged -> stamina bar; Player.InteractPromptChanged -> prompt label.
  * - [x] ViolationManager.ActiveViolation name (and "fixed" once cured).
  * - [x] Highest AlertState among guards (Guard.AlertStateChanged) as text.
  * - [x] Ability name and cooldown from Player.Ability every frame.
- * - [x] Objective line: next route checkpoints, then the exit portal (GameManager.CheckpointVisited).
+ * - [x] Objective line: next route checkpoints, then the exit portal (GameManager.CheckpointVisited); a borrowed ID goes back to Siomai ni Ki first.
  * - [x] Task checklist under the objective ([ ] / [x] with points), refreshed on GameManager.TaskCompleted.
- * - [ ] Inventory slots (InventorySystem.InventoryChanged) once there are item icons.
+ * - [x] Inventory bar (bottom center): 3 slots, 6 with the backpack, selected slot and its item name (InventorySystem.InventoryChanged).
  * - [ ] Swap the alert text for the suspicion eye art.
  *
  * DEPENDENCIES / HANDOFFS:
@@ -23,12 +23,14 @@ using Godot;
 using OOPsiversity.Autoload;
 using OOPsiversity.Core;
 using OOPsiversity.Entities;
+using OOPsiversity.Inventory;
 
 namespace OOPsiversity.UI;
 
 public partial class HudController : CanvasLayer
 {
     private Label _timerLabel;
+    private Label _clockLabel;
     private ProgressBar _staminaBar;
     private Label _alertLabel;
     private Label _violationLabel;
@@ -36,6 +38,8 @@ public partial class HudController : CanvasLayer
     private Label _abilityLabel;
     private Label _objectiveLabel;
     private VBoxContainer _checklist;
+    private HBoxContainer _inventoryBar;
+    private Label _itemNameLabel;
 
     private GameManager _gameManager;
     private ViolationManager _violations;
@@ -45,6 +49,7 @@ public partial class HudController : CanvasLayer
     public override void _Ready()
     {
         _timerLabel = GetNodeOrNull<Label>("%TimerLabel");
+        _clockLabel = GetNodeOrNull<Label>("%ClockLabel");
         _staminaBar = GetNodeOrNull<ProgressBar>("%StaminaBar");
         _alertLabel = GetNodeOrNull<Label>("%AlertLabel");
         _violationLabel = GetNodeOrNull<Label>("%ViolationLabel");
@@ -52,6 +57,8 @@ public partial class HudController : CanvasLayer
         _abilityLabel = GetNodeOrNull<Label>("%AbilityLabel");
         _objectiveLabel = GetNodeOrNull<Label>("%ObjectiveLabel");
         _checklist = GetNodeOrNull<VBoxContainer>("%Checklist");
+        _inventoryBar = GetNodeOrNull<HBoxContainer>("%InventorySlots");
+        _itemNameLabel = CreateItemNameLabel();
 
         _gameManager = GetNode<GameManager>("/root/GameManager");
         _violations = GetNode<ViolationManager>("/root/ViolationManager");
@@ -59,6 +66,7 @@ public partial class HudController : CanvasLayer
         _violations.ViolationCured += UpdateViolation;
         _gameManager.CheckpointVisited += OnCheckpointVisited;
         _gameManager.TaskCompleted += OnTaskCompleted;
+        _gameManager.TasksChanged += OnTasksChanged;
 
         UpdateTimer(_gameManager.IsRunActive ? _gameManager.TimeRemaining : (double)_gameManager.SelectedTimer);
         UpdateViolation();
@@ -77,6 +85,7 @@ public partial class HudController : CanvasLayer
         _violations.ViolationCured -= UpdateViolation;
         _gameManager.CheckpointVisited -= OnCheckpointVisited;
         _gameManager.TaskCompleted -= OnTaskCompleted;
+        _gameManager.TasksChanged -= OnTasksChanged;
     }
 
     private void ConnectToMap()
@@ -87,6 +96,9 @@ public partial class HudController : CanvasLayer
             _player.StaminaChanged += UpdateStamina;
             _player.InteractPromptChanged += UpdatePrompt;
             UpdateStamina(_player.Stamina, _player.MaxStamina);
+            if (_player.Inventory != null)
+                _player.Inventory.InventoryChanged += UpdateInventory;
+            UpdateInventory();
         }
 
         foreach (var node in GetTree().GetNodesInGroup("guards"))
@@ -116,6 +128,8 @@ public partial class HudController : CanvasLayer
             return;
 
         _timerLabel.Text = GameManager.FormatTime(secondsRemaining);
+        if (_clockLabel != null)
+            _clockLabel.Text = GameManager.FormatClock(_gameManager.ClockHours, 5);
         _timerLabel.Modulate = secondsRemaining <= 30 ? new Color(1f, 0.35f, 0.35f) : Colors.White;
     }
 
@@ -166,8 +180,58 @@ public partial class HudController : CanvasLayer
 
     private void OnCheckpointVisited(Checkpoint checkpoint) => UpdateObjective();
 
-    private void OnTaskCompleted(string taskId)
+    private void OnTasksChanged()
     {
+        UpdateObjective();
+        UpdateChecklist();
+    }
+
+    private Label CreateItemNameLabel()
+    {
+        var label = new Label
+        {
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Position = new Vector2(60, 144),
+            Size = new Vector2(200, 12),
+            Modulate = new Color(1f, 0.85f, 0.3f),
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+        };
+        GetNodeOrNull<Control>("Root")?.AddChild(label);
+        return label;
+    }
+
+    /// <summary>Redraws the slot boxes (3, or 6 with the backpack), centered at the bottom, and the selected item's name.</summary>
+    private void UpdateInventory()
+    {
+        var inventory = _player?.Inventory;
+        if (_inventoryBar == null || inventory == null)
+            return;
+
+        int count = inventory.SlotCount;
+        while (_inventoryBar.GetChildCount() < count)
+            _inventoryBar.AddChild(new InventorySlotView());
+        while (_inventoryBar.GetChildCount() > count)
+        {
+            var extra = _inventoryBar.GetChild(_inventoryBar.GetChildCount() - 1);
+            _inventoryBar.RemoveChild(extra);
+            extra.QueueFree();
+        }
+
+        for (int i = 0; i < count; i++)
+            _inventoryBar.GetChild<InventorySlotView>(i).Display(inventory.GetSlot(i), i == inventory.SelectedIndex, i + 1);
+
+        const float gap = 2f;
+        _inventoryBar.AddThemeConstantOverride("separation", (int)gap);
+        float width = count * InventorySlotView.SlotSize + (count - 1) * gap;
+        _inventoryBar.Position = new Vector2(160f - width / 2f, 158f);
+        _inventoryBar.Size = new Vector2(width, InventorySlotView.SlotSize);
+
+        Item selected = inventory.SelectedItem;
+        if (_itemNameLabel != null)
+            _itemNameLabel.Text = selected == null ? "" : selected.MakesNoise ? $"{selected.DisplayName} (hold E: throw)" : selected.DisplayName;
+    }
+
+    private void OnTaskCompleted(string taskId)    {
         UpdateObjective();
         UpdateChecklist();
     }
@@ -209,6 +273,7 @@ public partial class HudController : CanvasLayer
         string exit = Violations.Scenario.PortalName(scenario.ExitPortal);
         _objectiveLabel.Text = remaining.Count > 0 ? "Go: " + string.Join(" > ", remaining.ConvertAll(Violations.Scenario.CheckpointName))
             : !_gameManager.HasCompletedMainTask ? $"Do a task, then escape: {exit}"
+            : _gameManager.HasOutstandingLoan ? "Return the borrowed ID to Siomai ni Ki"
             : $"Escape: {exit}";
     }
 

@@ -5,7 +5,6 @@
 [ext_resource type="PackedScene" uid="uid://fkpbs2umjyaw" path="res://scenes/entities/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
 [ext_resource type="PackedScene" path="res://scenes/entities/guard.tscn" id="4_nlwpp"]
-[ext_resource type="Texture2D" uid="uid://dr8kov6qs86xd" path="res://assets/tiles/Game_Floors_and_Buildings/idle-gate.png" id="4_wku18"]
 [ext_resource type="Script" uid="uid://dktsm2043r4j6" path="res://scripts/Events/SideEventManager.cs" id="5_events"]
 [ext_resource type="Texture2D" uid="uid://4egqrenb5p0j" path="res://assets/tiles/Game_Floors_and_Buildings/cafeteria-assets.PNG" id="6_4r1td"]
 [ext_resource type="Texture2D" uid="uid://d1v8peva5jvci" path="res://assets/characters/Guard_idle.png" id="6_bgcko"]
@@ -16,11 +15,22 @@
 [ext_resource type="Texture2D" uid="uid://cs6r17udld416" path="res://assets/tiles/Game_Floors_and_Buildings/library-dorm-assets.PNG" id="10_bgcko"]
 [ext_resource type="PackedScene" path="res://scenes/entities/npc.tscn" id="11_npc"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/exit_gate.tscn" id="12_exitgate"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/turnstile_gate.tscn" id="13_turnstile"]
 [ext_resource type="Script" uid="uid://dbkvp75dcqvpd" path="res://scripts/World/CheckpointArea.cs" id="13_checkpoint"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_spot.tscn" id="20_taskspot"]
-[ext_resource type="PackedScene" path="res://scenes/interactables/task_item.tscn" id="21_item"]
+[ext_resource type="PackedScene" uid="uid://btanro0e2er" path="res://scenes/interactables/task_item.tscn" id="21_item"]
+[ext_resource type="Resource" path="res://resources/items/extra_credit.tres" id="b_extra"]
+[ext_resource type="Resource" path="res://resources/items/gold_star.tres" id="b_star"]
+[ext_resource type="Resource" path="res://resources/items/perfect_quiz.tres" id="b_quiz"]
 [ext_resource type="Resource" path="res://resources/items/black_socks.tres" id="22_socks"]
 [ext_resource type="Resource" path="res://resources/items/shoes.tres" id="23_shoes"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/backpack_spot.tscn" id="30_bagspot"]
+[ext_resource type="Resource" path="res://resources/items/can.tres" id="it_can"]
+[ext_resource type="Resource" path="res://resources/items/dropped_pen.tres" id="it_dropped_pen"]
+[ext_resource type="Resource" path="res://resources/items/laptop_charger.tres" id="it_laptop_charger"]
+[ext_resource type="Resource" path="res://resources/items/stick.tres" id="it_stick"]
+[ext_resource type="Resource" path="res://resources/items/umbrella.tres" id="it_umbrella"]
+[ext_resource type="Resource" path="res://resources/items/water_bottle.tres" id="it_water_bottle"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_k1a7l"]
 atlas = ExtResource("6_bgcko")
@@ -277,6 +287,10 @@ y_sort_enabled = true
 [node name="PortalGuard1" parent="YSort/Guards" unique_id=1835621281 instance=ExtResource("4_nlwpp")]
 position = Vector2(-8, 24)
 Type = 0
+GuardedPortal = 1
+BreakHour = 10.5
+BreakExitPath = NodePath("../PortalGuard1Break")
+BreakActivity = "buys snacks"
 
 [node name="AnimatedSprite2D" parent="YSort/Guards/PortalGuard1" index="0" unique_id=829912243]
 sprite_frames = SubResource("SpriteFrames_kv7hx")
@@ -290,9 +304,37 @@ rotation = 1.5707964
 [node name="PortalGuard2" parent="YSort/Guards" unique_id=467975571 instance=ExtResource("4_nlwpp")]
 position = Vector2(680, 56)
 Type = 0
+GuardedPortal = 2
+BreakHour = 12.0
+BreakExitPath = NodePath("../PortalGuard2Break")
+BreakActivity = "goes to the restroom"
 
 [node name="VisionCone" parent="YSort/Guards/PortalGuard2" index="2" unique_id=416350340]
 rotation = 1.5707964
+
+[node name="PortalGuard1Break" type="Marker2D" parent="YSort/Guards"]
+position = Vector2(44, -40)
+
+[node name="PortalGuard2Break" type="Marker2D" parent="YSort/Guards"]
+position = Vector2(720, 24)
+
+[node name="CanteenRoute" type="Node2D" parent="YSort/Guards"]
+
+[node name="Point1" type="Marker2D" parent="YSort/Guards/CanteenRoute"]
+position = Vector2(600, -288)
+
+[node name="Point2" type="Marker2D" parent="YSort/Guards/CanteenRoute"]
+position = Vector2(840, -288)
+
+[node name="CanteenGuardBreak" type="Marker2D" parent="YSort/Guards"]
+position = Vector2(720, -380)
+
+[node name="CanteenGuard" parent="YSort/Guards" instance=ExtResource("4_nlwpp")]
+position = Vector2(600, -288)
+PatrolPath = NodePath("../CanteenRoute")
+BreakHour = 13.0
+BreakExitPath = NodePath("../CanteenGuardBreak")
+BreakActivity = "takes a snack break"
 
 [node name="Npcs" type="Node2D" parent="YSort" unique_id=1010199983]
 y_sort_enabled = true
@@ -306,15 +348,11 @@ y_sort_enabled = true
 
 [node name="Gate" type="Sprite2D" parent="YSort/Props" unique_id=1683544335]
 
-[node name="IdleGate" type="Sprite2D" parent="YSort/Props" unique_id=1355207129]
+[node name="Portal1Turnstile" parent="YSort/Props" unique_id=1355207129 instance=ExtResource("13_turnstile")]
 position = Vector2(56, 96.00001)
-scale = Vector2(1.6469727, 2.3802087)
-texture = ExtResource("4_wku18")
 
-[node name="IdleGate3" type="Sprite2D" parent="YSort/Props" unique_id=33615045]
+[node name="Portal2Turnstile" parent="YSort/Props" unique_id=33615045 instance=ExtResource("13_turnstile")]
 position = Vector2(720, 95)
-scale = Vector2(1.6469727, 2.3802087)
-texture = ExtResource("4_wku18")
 
 [node name="StreetStalls" type="Node2D" parent="YSort/Props" unique_id=1868463027]
 y_sort_enabled = true
@@ -1229,6 +1267,50 @@ shape = SubResource("RectangleShape2D_fuf7d")
 
 [node name="Interactables" type="Node2D" parent="." unique_id=1108400440]
 
+[node name="Bonus" type="Node2D" parent="Interactables"]
+
+[node name="ExtraCreditCanteen" parent="Interactables/Bonus" instance=ExtResource("21_item")]
+position = Vector2(720, -264)
+Item = ExtResource("b_extra")
+
+[node name="GoldStarStreet" parent="Interactables/Bonus" instance=ExtResource("21_item")]
+position = Vector2(140, 176)
+Item = ExtResource("b_star")
+
+[node name="ExtraCreditStalls" parent="Interactables/Bonus" instance=ExtResource("21_item")]
+position = Vector2(120, 328)
+Item = ExtResource("b_extra")
+
+[node name="CanPortal1" parent="Interactables" unique_id=1959015216 instance=ExtResource("21_item")]
+position = Vector2(20, 176)
+Item = ExtResource("it_can")
+
+[node name="StickPortal1" parent="Interactables" unique_id=1739453742 instance=ExtResource("21_item")]
+position = Vector2(100, 184)
+Item = ExtResource("it_stick")
+
+[node name="CanPortal2" parent="Interactables" unique_id=1994700143 instance=ExtResource("21_item")]
+position = Vector2(680, 180)
+Item = ExtResource("it_can")
+
+[node name="StickPortal2" parent="Interactables" unique_id=819634537 instance=ExtResource("21_item")]
+position = Vector2(764, 176)
+Item = ExtResource("it_stick")
+
+[node name="CanCanteen" parent="Interactables" unique_id=2045255638 instance=ExtResource("21_item")]
+position = Vector2(720, -224)
+Item = ExtResource("it_can")
+
+[node name="BackpackSpots" type="Node2D" parent="Interactables" unique_id=1930302085]
+
+[node name="bush" parent="Interactables/BackpackSpots" unique_id=61444184 instance=ExtResource("30_bagspot")]
+position = Vector2(432, -128)
+SpotName = "bush"
+
+[node name="table" parent="Interactables/BackpackSpots" unique_id=665921457 instance=ExtResource("30_bagspot")]
+position = Vector2(432, -312)
+SpotName = "canteen table"
+
 [node name="Tasks" type="Node2D" parent="Interactables" unique_id=1100892895]
 
 [node name="BuyCoffee" parent="Interactables/Tasks" unique_id=1753341508 instance=ExtResource("20_taskspot")]
@@ -1239,21 +1321,21 @@ TaskId = "buy_coffee"
 position = Vector2(676, -350)
 TaskId = "buy_scantron"
 
-[node name="DroppedPen" parent="Interactables/Tasks" unique_id=283888178 instance=ExtResource("20_taskspot")]
+[node name="DroppedPen" parent="Interactables/Tasks" unique_id=283888178 instance=ExtResource("21_item")]
 position = Vector2(616, -288)
-TaskId = "dropped_pen"
+Item = ExtResource("it_dropped_pen")
 
-[node name="LaptopCharger" parent="Interactables/Tasks" unique_id=1137577670 instance=ExtResource("20_taskspot")]
+[node name="LaptopCharger" parent="Interactables/Tasks" unique_id=1137577670 instance=ExtResource("21_item")]
 position = Vector2(824, -240)
-TaskId = "laptop_charger"
+Item = ExtResource("it_laptop_charger")
 
-[node name="Umbrella" parent="Interactables/Tasks" unique_id=155284538 instance=ExtResource("20_taskspot")]
+[node name="Umbrella" parent="Interactables/Tasks" unique_id=155284538 instance=ExtResource("21_item")]
 position = Vector2(616, -240)
-TaskId = "umbrella"
+Item = ExtResource("it_umbrella")
 
-[node name="WaterBottle" parent="Interactables/Tasks" unique_id=734883496 instance=ExtResource("20_taskspot")]
+[node name="WaterBottle" parent="Interactables/Tasks" unique_id=734883496 instance=ExtResource("21_item")]
 position = Vector2(824, -288)
-TaskId = "water_bottle"
+Item = ExtResource("it_water_bottle")
 
 [node name="BlackSocks" parent="Interactables" unique_id=1930321980 instance=ExtResource("21_item")]
 position = Vector2(-72, 328)
@@ -1306,7 +1388,7 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("13_checkpoint")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Checkpoints/Canteen"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Checkpoints/Canteen" unique_id=1414296167]
 shape = SubResource("canteen_area")
 
 [node name="Events" type="Node" parent="." unique_id=1902101912]

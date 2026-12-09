@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Item" format=3]
+
+[ext_resource type="Script" path="res://scripts/Inventory/Item.cs" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+Id = "can"
+DisplayName = "Empty can"
+Type = 3
+NoiseLoudness = 25.0
+NoiseRadius = 160.0

@@ -5,6 +5,7 @@
  * PURPOSE: Speed Boost ability: increases movement speed for 5 seconds.
  *
  * TODO CHECKLIST:
+ * - [x] Cooldown carries over to the next map (AbilityCooldowns.Restore in _Ready, Save in _ExitTree).
  * - [x] Call player.SetSpeedMultiplier(SpeedMultiplier) on Activate.
  * - [x] Reset to 1.0 on EndEffect.
  * - [ ] Add an afterimage/dust particle while active (optional polish).
@@ -36,6 +37,11 @@ public partial class SpeedBoostAbility : Node, ICharacterAbility
     public string DisplayName => "Speed Boost";
     public bool IsActive => _activeTimeLeft > 0;
     public float CooldownRemaining => (float)_cooldownLeft;
+
+    // The cooldown carries over between maps (each map has a new Player).
+    public override void _Ready() => _cooldownLeft = AbilityCooldowns.Restore(this);
+
+    public override void _ExitTree() => AbilityCooldowns.Save(this, IsActive ? Cooldown : _cooldownLeft);
 
     public bool CanActivate(Player player) => !IsActive && _cooldownLeft <= 0;
 

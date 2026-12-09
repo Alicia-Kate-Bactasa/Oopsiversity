@@ -1,63 +1,70 @@
 /*
  * FILE: InventorySystem.cs
- * OWNER: Member 3
+ * OWNER: Member 3 (rewritten by Member 1 for the inventory milestone)
  * OOP PILLAR: Encapsulation
- * PURPOSE: Player child that manages 1 Hand + 2 Pocket slots, +3 Bag slots after the hidden backpack pickup, 1-3 slot cycling, and Q to drop.
+ * PURPOSE: Player child: the Player-facing side of the run's inventory. 3 slots (6 with the backpack), keys 1-6 or the mouse
+ *          wheel to select, Q to drop, and ThrowSelected for hold-E throws. The data lives in GameManager.Inventory
+ *          (RunInventory) so it survives map changes; this node handles input, world pickups and signals.
  *
  * TODO CHECKLIST:
- * - [ ] Implement TryAdd(): fill Hand, then Pockets, then Bag (if unlocked); return false when full.
- * - [ ] Handle slot_1/slot_2/slot_3 to select the active slot and drop_item (Q) to drop it into the world.
- * - [ ] Implement UnlockBag() for backpack_pickup.tscn and emit InventoryChanged for the HUD.
+ * - [x] TryAdd() fills the selected slot, then the first free one; false when full.
+ * - [x] slot_1..slot_6 and the mouse wheel select; drop_item (Q) drops at the player's feet.
+ * - [x] ThrowSelected(): the item flies up to the target (stops at walls); noisy items make nearby guards look.
+ * - [x] UnlockBag() for backpack spots; InventoryChanged/BagUnlocked for the HUD; RefreshCollectTasks after every change.
  *
  * DEPENDENCIES / HANDOFFS:
- * - Connects to: Player.cs (parent), Item.cs, Task.cs (HasItem), backpack_pickup.tscn, HudController (slots).
+ * - Connects to: GameManager (Inventory, RefreshCollectTasks), RunInventory, ItemPickup (spawns dropped/thrown items), Guard.HearNoise, Player (parent, hold-E), HudController.
  */
 using Godot;
-using OOPsiversity.Core;
+using OOPsiversity.Autoload;
+using OOPsiversity.Entities;
 
 namespace OOPsiversity.Inventory;
 
 public partial class InventorySystem : Node
 {
-    // TODO: [Member 3] Emit after any add/remove/select so HudController redraws the slots.
     [Signal] public delegate void InventoryChangedEventHandler();
-
-    // TODO: [Member 3] Emit when the backpack is picked up (HUD shows 3 extra slots).
     [Signal] public delegate void BagUnlockedEventHandler();
 
-    public const int HandSlots = 1;
-    public const int PocketSlots = 2;
-    public const int BagSlots = 3;
+    private const float ThrowFlightSeconds = 0.35f;
 
-    private const string PickupScenePath = "res://scenes/interactables/task_item.tscn";
+    private GameManager _gameManager;
 
-    private readonly Item[] _hand = new Item[HandSlots];
-    private readonly Item[] _pockets = new Item[PocketSlots];
-    private readonly Item[] _bag = new Item[BagSlots];
-    private bool _hasBag;
-    private int _selectedIndex;
+    private RunInventory Data => _gameManager.Inventory;
 
-    public bool HasBag => _hasBag;
-    public int SelectedIndex => _selectedIndex;
+    public bool HasBag => Data.HasBag;
+    public int SlotCount => Data.SlotCount;
+    public int SelectedIndex => Data.Selected;
+    public Item SelectedItem => Data.SelectedItem;
+    public bool IsFull => Data.IsFull;
+
+    public override void _Ready()
+    {
+        _gameManager = GetNode<GameManager>("/root/GameManager");
+    }
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (@event.IsActionPressed("slot_1"))
+        for (int i = 0; i < RunInventory.MaxSlots; i++)
         {
-            Select(0);
-            GetViewport().SetInputAsHandled();
+            if (@event.IsActionPressed($"slot_{i + 1}"))
+            {
+                Select(i);
+                GetViewport().SetInputAsHandled();
+                return;
+            }
         }
-        else if (@event.IsActionPressed("slot_2"))
+
+        if (@event is InputEventMouseButton { Pressed: true } wheel
+            && (wheel.ButtonIndex == MouseButton.WheelDown || wheel.ButtonIndex == MouseButton.WheelUp))
         {
-            Select(1);
+            Data.SelectNext(wheel.ButtonIndex == MouseButton.WheelDown ? 1 : -1);
+            EmitSignal(SignalName.InventoryChanged);
             GetViewport().SetInputAsHandled();
+            return;
         }
-        else if (@event.IsActionPressed("slot_3"))
-        {
-            Select(2);
-            GetViewport().SetInputAsHandled();
-        }
-        else if (@event.IsActionPressed("drop_item"))
+
+        if (@event.IsActionPressed("drop_item"))
         {
             DropSelected();
             GetViewport().SetInputAsHandled();
@@ -66,126 +73,107 @@ public partial class InventorySystem : Node
 
     public bool TryAdd(Item item)
     {
-        if (item == null)
+        if (!Data.TryAdd(item))
             return false;
-
-        if (TryAddToArray(_hand, item) || TryAddToArray(_pockets, item) || (_hasBag && TryAddToArray(_bag, item)))
-        {
-            EmitSignal(SignalName.InventoryChanged);
-            return true;
-        }
-
-        return false;
+        Changed();
+        return true;
     }
 
-    public bool HasItem(Item item)
+    public bool HasItem(Item item) => item != null && Data.Contains(item.Id);
+
+    public bool HasItem(string itemId) => Data.Contains(itemId);
+
+    /// <summary>Takes an item out of the inventory by id (Siomai ni Ki taking his ID back).</summary>
+    public bool TryRemove(string itemId)
     {
-        if (item == null)
+        if (!Data.Remove(itemId))
             return false;
-
-        return ContainsItem(_hand, item) || ContainsItem(_pockets, item) || (_hasBag && ContainsItem(_bag, item));
+        Changed();
+        return true;
     }
 
-    public Item GetSlot(SlotType type, int index)
-    {
-        Item[] target = GetArrayForType(type);
-        if (target == null || index < 0 || index >= target.Length)
-            return null;
-
-        return target[index];
-    }
+    public Item GetSlot(int index) => Data.GetSlot(index);
 
     public void Select(int index)
     {
-        _selectedIndex = Mathf.Clamp(index, 0, 2);
+        if (index >= SlotCount)
+            return;
+        Data.Select(index);
         EmitSignal(SignalName.InventoryChanged);
     }
 
+    /// <summary>Q: puts the selected item on the floor at the player's feet.</summary>
     public void DropSelected()
     {
-        Item dropped = RemoveSelectedItem();
-        if (dropped == null)
+        if (GetParent() is not Node2D player || SelectedItem == null)
             return;
 
-        EmitSignal(SignalName.InventoryChanged);
+        Item item = Data.RemoveSelected();
+        Changed();
+        SpawnOnFloor(item, player.GlobalPosition, player.GlobalPosition);
+    }
 
-        PackedScene pickupScene = ResourceLoader.Load<PackedScene>(PickupScenePath);
-        if (pickupScene == null)
+    /// <summary>Hold-E throw: the selected item flies toward direction * distance, stopping at walls. Noisy items alert nearby guards.</summary>
+    public void ThrowSelected(Vector2 direction, float distance)
+    {
+        if (GetParent() is not Node2D player || SelectedItem == null || direction == Vector2.Zero)
             return;
 
-        Node pickupNode = pickupScene.Instantiate();
-        Node2D player = GetParent() as Node2D ?? GetTree().GetFirstNodeInGroup("player") as Node2D;
-        Node parent = player?.GetParent() ?? GetTree().CurrentScene ?? GetTree().Root;
-        parent.AddChild(pickupNode);
+        Vector2 from = player.GlobalPosition;
+        Vector2 to = from + direction.Normalized() * distance;
 
-        if (pickupNode is Node2D pickup2D && player != null)
-            pickup2D.GlobalPosition = player.GlobalPosition;
+        // Stop short of walls and props (physics layer 1 = world).
+        var query = PhysicsRayQueryParameters2D.Create(from, to, 1);
+        var hit = player.GetWorld2D().DirectSpaceState.IntersectRay(query);
+        if (hit.Count > 0)
+            to = (Vector2)hit["position"] - direction.Normalized() * 6f;
 
-        pickupNode.Set("Item", dropped);
+        Item item = Data.RemoveSelected();
+        Changed();
+        SpawnOnFloor(item, from, to);
     }
 
     public void UnlockBag()
     {
-        if (_hasBag)
+        if (!Data.UnlockBag())
             return;
-
-        _hasBag = true;
         EmitSignal(SignalName.BagUnlocked);
         EmitSignal(SignalName.InventoryChanged);
     }
 
-    private static bool TryAddToArray(Item[] array, Item item)
+    private void Changed()
     {
-        for (int i = 0; i < array.Length; i++)
-        {
-            if (array[i] == null)
-            {
-                array[i] = item;
-                return true;
-            }
-        }
-        return false;
+        EmitSignal(SignalName.InventoryChanged);
+        _gameManager.RefreshCollectTasks();
     }
 
-    private static bool ContainsItem(Item[] array, Item item)
+    /// <summary>Creates the floor pickup, slides it from -> to, remembers it for this map, and makes noise on landing if the item is noisy.</summary>
+    private void SpawnOnFloor(Item item, Vector2 from, Vector2 to)
     {
-        for (int i = 0; i < array.Length; i++)
+        Node parent = (GetParent() as Node)?.GetParent() ?? GetTree().CurrentScene;
+        string mapPath = GetTree().CurrentScene?.SceneFilePath ?? "";
+        var entry = Data.AddDropped(mapPath, to, item);
+        var pickup = ItemPickup.Spawn(parent, item, from, entry);
+
+        if (from.DistanceTo(to) < 1f)
+            return;
+
+        pickup.SetFlying(true);
+        var tween = pickup.CreateTween();
+        tween.TweenProperty(pickup, "global_position", to, ThrowFlightSeconds)
+            .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
+        tween.TweenCallback(Callable.From(() =>
         {
-            if (array[i] == item)
-                return true;
-        }
-        return false;
+            pickup.SetFlying(false);
+            if (item.MakesNoise)
+                AlertGuards(to, item);
+        }));
     }
 
-    private Item[] GetArrayForType(SlotType type)
+    private void AlertGuards(Vector2 position, Item item)
     {
-        return type switch
-        {
-            SlotType.Hand => _hand,
-            SlotType.Pocket => _pockets,
-            SlotType.Bag => _bag,
-            _ => null
-        };
-    }
-
-    private Item RemoveSelectedItem()
-    {
-        // Slot 0 maps to Hand (1 slot); Slots 1-2 map to Pockets (2 slots)
-        if (_selectedIndex == 0)
-        {
-            Item item = _hand[0];
-            _hand[0] = null;
-            return item;
-        }
-
-        int pocketIndex = _selectedIndex - HandSlots;
-        if (pocketIndex >= 0 && pocketIndex < _pockets.Length)
-        {
-            Item item = _pockets[pocketIndex];
-            _pockets[pocketIndex] = null;
-            return item;
-        }
-
-        return null;
+        foreach (var node in GetTree().GetNodesInGroup("guards"))
+            if (node is Guard guard && guard.GlobalPosition.DistanceTo(position) <= item.NoiseRadius)
+                guard.HearNoise(position, item.NoiseLoudness);
     }
 }

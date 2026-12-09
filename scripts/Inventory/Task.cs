@@ -6,7 +6,7 @@
  *
  * TODO CHECKLIST:
  * - [x] Exports: Id, Description, LocationHint, RequiredItem, Points (scenario points; Points / 100 = pull-up).
- * - [ ] Implement TryComplete(): checks InventorySystem for RequiredItem and marks complete.
+ * - [x] TryComplete() for "do" tasks; SetCompleted() for collect tasks (RequiredItem held in the inventory).
  * - [ ] Emit Completed so HudController ticks the checklist and ExitGate unlocks.
  *
  * DEPENDENCIES / HANDOFFS:
@@ -48,6 +48,16 @@ public partial class Task : Resource
         _isCompleted = true;
         EmitSignal(SignalName.Completed, this);
         return true;
+    }
+
+    /// <summary>Collect tasks: done while the item is in the inventory, undone when it is dropped or thrown.</summary>
+    public void SetCompleted(bool completed)
+    {
+        if (completed == _isCompleted)
+            return;
+        _isCompleted = completed;
+        if (completed)
+            EmitSignal(SignalName.Completed, this);
     }
 
     /// <summary>Call at the start of each run because Resources are shared between scenes.</summary>

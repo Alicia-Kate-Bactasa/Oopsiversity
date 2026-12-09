@@ -1,68 +1,170 @@
 [gd_scene format=3 uid="uid://cnmiuilwwbyad"]
 
-[ext_resource type="Texture2D" uid="uid://ceju82mx0mlbo" path="res://assets/extras/1.png" id="1_j2lur"]
-[ext_resource type="Texture2D" uid="uid://cjhiy46qt7fgm" path="res://assets/extras/OOPSIVERSITY (1).png" id="2_j2lur"]
-[ext_resource type="Texture2D" uid="uid://cebilyfrv8icq" path="res://assets/extras/OOPSIVERSITY (4).png" id="3_tbfit"]
-[ext_resource type="Texture2D" uid="uid://4c14mx671fdb" path="res://assets/extras/OOPSIVERSITY (3).png" id="4_j4pmt"]
-[ext_resource type="FontFile" uid="uid://cxc8txplfwogk" path="res://assets/fonts/Minecraftia-Regular.ttf" id="5_tbfit"]
-[ext_resource type="Script" path="res://scripts/UI/TitleScreen.cs" id="6_script"]
+[ext_resource type="Script" path="res://scripts/UI/TitleScreen.cs" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://ceju82mx0mlbo" path="res://assets/extras/1.png" id="2_bg"]
+[ext_resource type="Texture2D" uid="uid://cjhiy46qt7fgm" path="res://assets/extras/OOPSIVERSITY (1).png" id="3_button"]
+[ext_resource type="Texture2D" uid="uid://4c14mx671fdb" path="res://assets/extras/OOPSIVERSITY (3).png" id="4_button_hover"]
+[ext_resource type="FontFile" uid="uid://cxc8txplfwogk" path="res://assets/fonts/Minecraftia-Regular.ttf" id="5_font"]
 
-[node name="TitleScreen" type="Node2D" unique_id=161097045]
-script = ExtResource("6_script")
+[node name="TitleScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
 
-[node name="1" type="Sprite2D" parent="." unique_id=691970420]
-position = Vector2(160, 90.00001)
-scale = Vector2(0.16666667, 0.16666666)
-texture = ExtResource("1_j2lur")
-
-[node name="START" type="TextureButton" parent="." unique_id=624404792]
-offset_left = 111.00001
-offset_top = 95.0
-offset_right = 666.0
-offset_bottom = 318.0
-scale = Vector2(0.17, 0.17)
-texture_normal = ExtResource("2_j2lur")
-texture_pressed = ExtResource("3_tbfit")
-texture_hover = ExtResource("4_j4pmt")
-
-[node name="Label" type="Label" parent="START" unique_id=1264477771]
+[node name="Background" type="TextureRect" parent="."]
+texture_filter = 2
 layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.49300003
-anchor_top = 0.5
-anchor_right = 0.49300003
-anchor_bottom = 0.5
-offset_left = -161.85037
-offset_top = -70.32353
-offset_right = -101.85037
-offset_bottom = -42.323532
-scale = Vector2(6.5, 6.5)
-theme_override_fonts/font = ExtResource("5_tbfit")
-theme_override_font_sizes/font_size = 14
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Effects" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Menu" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Tagline" type="Label" parent="Menu"]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 78.0
+offset_right = 260.0
+offset_bottom = 92.0
+theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
+theme_override_colors/font_outline_color = Color(0.47451, 0.211765, 0.164706, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_font_sizes/font_size = 8
+text = "Sneak in. Get it done. Don't get caught."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="START" type="TextureButton" parent="Menu"]
+texture_filter = 2
+layout_mode = 0
+offset_left = 111.667
+offset_top = 95.5
+offset_right = 204.167
+offset_bottom = 132.667
+texture_normal = ExtResource("3_button")
+texture_hover = ExtResource("4_button_hover")
+texture_focused = ExtResource("4_button_hover")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Label" type="Label" parent="Menu/START"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 9.0
+offset_bottom = -5.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.47451, 0.211765, 0.164706, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_font_sizes/font_size = 16
 text = "START"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="EXIT" type="TextureButton" parent="." unique_id=1481189825]
-offset_left = 111.00001
-offset_top = 123.0
-offset_right = 666.0
-offset_bottom = 346.0
-scale = Vector2(0.17, 0.17)
-texture_normal = ExtResource("2_j2lur")
-texture_pressed = ExtResource("3_tbfit")
-texture_hover = ExtResource("4_j4pmt")
+[node name="OPTIONS" type="TextureButton" parent="Menu"]
+texture_filter = 2
+layout_mode = 0
+offset_left = 111.667
+offset_top = 124.833
+offset_right = 204.167
+offset_bottom = 162.0
+texture_normal = ExtResource("3_button")
+texture_hover = ExtResource("4_button_hover")
+texture_focused = ExtResource("4_button_hover")
+ignore_texture_size = true
+stretch_mode = 0
 
-[node name="Label2" type="Label" parent="EXIT" unique_id=1334003536]
+[node name="Label" type="Label" parent="Menu/OPTIONS"]
 layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.49300003
-anchor_top = 0.5
-anchor_right = 0.49300003
-anchor_bottom = 0.5
-offset_left = -120.673935
-offset_top = -64.44119
-offset_right = -72.673935
-offset_bottom = -39.441193
-scale = Vector2(6.5, 6.5)
-theme_override_fonts/font = ExtResource("5_tbfit")
-theme_override_font_sizes/font_size = 14
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 9.0
+offset_bottom = -5.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.47451, 0.211765, 0.164706, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_font_sizes/font_size = 16
+text = "OPTIONS"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EXIT" type="TextureButton" parent="Menu"]
+texture_filter = 2
+layout_mode = 0
+offset_left = 266.0
+offset_top = 157.0
+offset_right = 312.25
+offset_bottom = 175.583
+texture_normal = ExtResource("3_button")
+texture_hover = ExtResource("4_button_hover")
+texture_focused = ExtResource("4_button_hover")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Label" type="Label" parent="Menu/EXIT"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 3.5
+offset_bottom = -3.75
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.47451, 0.211765, 0.164706, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_font_sizes/font_size = 8
 text = "EXIT"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Hint" type="Label" parent="Menu"]
+layout_mode = 0
+offset_left = 70.0
+offset_top = 162.0
+offset_right = 250.0
+offset_bottom = 174.0
+theme_override_colors/font_color = Color(1, 0.96, 0.86, 0.85)
+theme_override_colors/font_outline_color = Color(0.47451, 0.211765, 0.164706, 0.85)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_font_sizes/font_size = 8
+text = "Arrows / WASD: choose    Enter: select"
+horizontal_alignment = 1
+vertical_alignment = 1
