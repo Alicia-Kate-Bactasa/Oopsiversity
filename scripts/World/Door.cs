@@ -6,6 +6,7 @@
  *
  * TODO CHECKLIST:
  * - [x] Implement IInteractable: prompt, CanInteract (target set), Interact (teleport + camera snap).
+ * - [x] Floor brackets and an arrow show where to stand (DoorIndicator).
  * - [ ] Add a short fade when moving through the door (optional polish).
  * - [ ] Add a locked state (e.g. classroom locked until a task is done) if the design needs it.
  *
@@ -30,6 +31,7 @@ public partial class Door : Area2D, IInteractable
     {
         if (GetTargetNode() == null)
             GD.PushWarning($"{Name}: Target is not set to a Node2D; this door does nothing. Set it in the Inspector.");
+        AreaIndicator.Attach<DoorIndicator>(this, () => GetTargetNode() != null);
     }
 
     public string GetPrompt() => PromptText;
