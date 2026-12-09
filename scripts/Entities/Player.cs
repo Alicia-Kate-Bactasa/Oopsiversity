@@ -10,6 +10,7 @@
  * - [x] Track nearest IInteractable from InteractArea area_entered/area_exited and call Interact() on the interact action.
  * - [x] On _Ready(), attach the correct ICharacterAbility child for GameManager.SelectedAbility; trigger it on the ability action.
  * - [x] On _Ready(), show the chosen character: Mochi keeps the AnimatedSprite2D frames in player.tscn (Ishie art), Dango swaps in DangoFrames.
+ * - [x] Footstep sounds (walk/run) every stride moved; "denied" when F is pressed during the cooldown.
  * - [x] Tap E interacts; hold E with an item selected to charge a throw, release to throw it the way you face (InventorySystem.ThrowSelected).
  * - [x] While a violation is active, wear its look (assets/sprites/violations/<character>/<LookKey>/); back to normal on ViolationManager.ViolationCured.
  *
@@ -259,6 +260,12 @@ public partial class Player : CampusEntity
             _ability.Activate(this);
             return;
         }
+        if (@event.IsActionPressed("use_ability") && _ability != null && !_ability.IsActive)
+        {
+            SoundManager.Play(SoundManager.Sfx.Denied); // still cooling down
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         // TODO: [Member 3] "slot_1".."slot_3" and "drop_item" are handled by InventorySystem.
     }
 
@@ -298,8 +305,30 @@ public partial class Player : CampusEntity
 
         Velocity = direction * MoveSpeed * multiplier;
         MoveAndSlide();
+        UpdateFootsteps(moving);
 
         PlayDirectional(moving ? "walk" : "idle");
+    }
+
+    // Footsteps: one step sound every stride of distance actually moved (none when walking into a wall).
+    private const float WalkStride = 18f;
+    private const float RunStride = 24f;
+    private float _stepDistance;
+
+    private void UpdateFootsteps(bool moving)
+    {
+        float stride = IsSprinting ? RunStride : WalkStride;
+        if (!moving)
+        {
+            _stepDistance = stride * 0.7f; // the first step sounds soon after starting to move
+            return;
+        }
+
+        _stepDistance += GetPositionDelta().Length();
+        if (_stepDistance < stride)
+            return;
+        _stepDistance = 0f;
+        SoundManager.Play(IsSprinting ? SoundManager.Sfx.StepRun : SoundManager.Sfx.StepWalk, IsSprinting ? -6f : -9f, 0.12f);
     }
 
     /// <summary>8-way input from WASD (move_* actions) or the arrow keys (built-in ui_* actions). Length is at most 1.</summary>

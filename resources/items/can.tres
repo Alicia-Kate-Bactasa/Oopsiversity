@@ -11,3 +11,4 @@ Type = 3
 Icon = ExtResource("2_icon")
 NoiseLoudness = 25.0
 NoiseRadius = 160.0
+LandSound = "land_can"

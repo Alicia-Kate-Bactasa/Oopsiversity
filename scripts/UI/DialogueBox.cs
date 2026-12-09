@@ -26,6 +26,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using OOPsiversity.Autoload;
 
 namespace OOPsiversity.UI;
 
@@ -137,7 +138,10 @@ public partial class DialogueBox : CanvasLayer
         if (!IsOpen || IsLineFinished)
             return;
 
+        int before = (int)_shownCharacters;
         _shownCharacters += CharactersPerSecond * (float)delta;
+        if ((int)_shownCharacters / 3 != before / 3)
+            SoundManager.Play(SoundManager.Sfx.DialogueBlip, 0f, 0.08f); // typewriter blip
         _bodyText.VisibleCharacters = (int)_shownCharacters;
         if (IsLineFinished)
             OnLineFinished();
@@ -150,6 +154,7 @@ public partial class DialogueBox : CanvasLayer
         if (!@event.IsActionPressed("interact") && !@event.IsActionPressed("ui_accept"))
             return;
 
+        SoundManager.Play(SoundManager.Sfx.Select);
         GetViewport().SetInputAsHandled();
 
         if (!IsLineFinished)

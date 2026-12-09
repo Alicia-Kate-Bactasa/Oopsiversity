@@ -93,6 +93,7 @@ public partial class GameManager : Node
     private readonly RandomNumberGenerator _rng = new();
     private double _abilityCooldownLeft;
     private bool _hasMetVendor;
+    private bool _missionCardMinimized;
     private float _lastFinalGrade = FailingGrade;
     private bool _lastRunWasNewBest;
 
@@ -167,6 +168,10 @@ public partial class GameManager : Node
     public bool HasMetVendor => _hasMetVendor;
     public void MarkVendorMet() => _hasMetVendor = true;
 
+    /// <summary>The HUD mission card was closed with X; it stays minimized on the next map until the player opens it.</summary>
+    public bool MissionCardMinimized => _missionCardMinimized;
+    public void SetMissionCardMinimized(bool minimized) => _missionCardMinimized = minimized;
+
     public override void _Process(double delta)
 {
     if (!_isRunActive)
@@ -219,6 +224,7 @@ public partial class GameManager : Node
         _inventory.SetCureSpot(PickCureSpot(backpackSpots));
         _abilityCooldownLeft = 0.0;
         _hasMetVendor = false;
+        _missionCardMinimized = false;
         _isRunActive = true;
 
         EmitSignal(SignalName.TimerTicked, _timeRemaining);

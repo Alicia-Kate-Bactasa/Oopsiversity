@@ -63,6 +63,7 @@ public partial class SceneTransition : Area2D, IInteractable
             return;
         }
 
+        SoundManager.Play(RequiresInteract ? SoundManager.Sfx.Door : SoundManager.Sfx.Stairs);
         GetNode<GameManager>("/root/GameManager").ChangeMap(TargetScenePath, TargetSpawnName);
     }
 }

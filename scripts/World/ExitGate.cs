@@ -62,6 +62,7 @@ public partial class ExitGate : SceneTransition
             return;
         }
 
+        SoundManager.Play(SoundManager.Sfx.Escape);
         float finalGrade = GameManager.CompleteRun();
         EmitSignal(SignalName.Extracted, finalGrade);
     }

@@ -122,6 +122,7 @@ public partial class ItemPickup : Area2D, IInteractable
 
         if (Item?.Type == ItemType.Cure)
         {
+            SoundManager.Play(SoundManager.Sfx.Equip);
             Item.Use(player); // cures the violation; the player switches back to the normal look
             DialogueBox.Get(this).ShowLines(_gameManager.SelectedCharacter.ToString(), new[] { $"{Item.DisplayName}! Now I look like I belong here." });
             Taken();
@@ -134,7 +135,14 @@ public partial class ItemPickup : Area2D, IInteractable
 
         bool added = IsBackpack ? AddBackpack(inventory) : inventory.TryAdd(Item);
         if (added)
+        {
+            SoundManager.Play(IsBackpack ? SoundManager.Sfx.BackpackFound : Item?.Type == ItemType.Bonus ? SoundManager.Sfx.PickupBonus : SoundManager.Sfx.Pickup);
             Taken();
+        }
+        else
+        {
+            SoundManager.Play(SoundManager.Sfx.Denied); // inventory full
+        }
     }
 
     private float BonusAmount => GameManager.BonusPullUp(Item);

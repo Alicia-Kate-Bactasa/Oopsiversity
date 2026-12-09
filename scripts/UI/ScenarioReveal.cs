@@ -7,6 +7,7 @@
  *
  * TODO CHECKLIST:
  * - [x] Roulette: names tick faster -> slower, land on ViolationManager.ActiveViolation. E/Space skips.
+ * - [x] Sounds: a wheel clack on every name, a reveal sting when it lands, a paper flick for the briefing.
  * - [x] Briefing from ViolationManager.ActiveScenario: story, RouteText, tasks (points), cure hint.
  * - [x] Start (button, E or Space) -> GameManager.BeginScenario(). Esc -> back to the time-limit screen.
  * - [x] Roulette card and paper briefing built with UiKit (campus backdrop, orange header, pink violation chip, two columns).
@@ -94,6 +95,8 @@ public partial class ScenarioReveal : Control
         }
         _nameIndex = (_nameIndex + 1) % _names.Count;
         _spinLabel.Text = _names[_nameIndex];
+        // Wheel clack; it drops in pitch as the roulette slows down.
+        SoundManager.Play(SoundManager.Sfx.RouletteTick, -2f, 0.04f, Mathf.Lerp(1.2f, 0.8f, (float)(_tickInterval / 0.38)));
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -116,12 +119,16 @@ public partial class ScenarioReveal : Control
 
     private void Land()
     {
+        SoundManager.Play(SoundManager.Sfx.RouletteLand);
         _spinLabel.Text = _rolledName;
         _landedTimer = 0;
     }
 
     private void ShowBriefing()
     {
+        if (_briefingShown)
+            return;
+        SoundManager.Play(SoundManager.Sfx.Paper);
         _briefingShown = true;
         _spinPhase.Hide();
         _briefingPhase.Show();

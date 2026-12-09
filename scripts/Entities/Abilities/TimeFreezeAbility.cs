@@ -15,6 +15,7 @@
  * - Connects to: Guard.IsFrozen, VisionCone (stops rotating), group "guards", HudController (cooldown).
  */
 using Godot;
+using OOPsiversity.Autoload;
 
 namespace OOPsiversity.Entities.Abilities;
 
@@ -50,6 +51,7 @@ public partial class TimeFreezeAbility : Node, ICharacterAbility
 
         SetGuardsFrozen(true);
         _activeTimeLeft = Duration;
+        SoundManager.Play("ability_timefreeze");
         EmitSignal(SignalName.Activated);
     }
 
@@ -72,6 +74,7 @@ public partial class TimeFreezeAbility : Node, ICharacterAbility
         SetGuardsFrozen(false);
         _activeTimeLeft = 0;
         _cooldownLeft = Cooldown;
+        SoundManager.Play(SoundManager.Sfx.AbilityEnd);
         EmitSignal(SignalName.Ended);
     }
 

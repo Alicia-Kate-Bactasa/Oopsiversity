@@ -184,7 +184,7 @@ public partial class OptionsMenu : Control
         var center = new CenterContainer();
         center.AddChild(grid);
         column.AddChild(center);
-        column.AddChild(MakeLabel($"{interact} also taps your ID at the gates.", 8, Muted.Darkened(0.3f), HorizontalAlignment.Center));
+        column.AddChild(MakeLabel($"Hold Tab: task list.   {interact} taps your ID at gates.", 8, Muted.Darkened(0.3f), HorizontalAlignment.Center));
         return column;
     }
 

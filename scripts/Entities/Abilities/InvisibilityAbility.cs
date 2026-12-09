@@ -14,6 +14,7 @@
  * - Connects to: Player.IsInvisible, VisionCone.cs (skips invisible player), HudController (cooldown).
  */
 using Godot;
+using OOPsiversity.Autoload;
 
 namespace OOPsiversity.Entities.Abilities;
 
@@ -53,6 +54,7 @@ public partial class InvisibilityAbility : Node, ICharacterAbility
         _owner = player;
         SetInvisible(true);
         _activeTimeLeft = Duration;
+        SoundManager.Play("ability_invisibility");
         EmitSignal(SignalName.Activated);
     }
 
@@ -75,6 +77,7 @@ public partial class InvisibilityAbility : Node, ICharacterAbility
         SetInvisible(false);
         _activeTimeLeft = 0;
         _cooldownLeft = Cooldown;
+        SoundManager.Play(SoundManager.Sfx.AbilityEnd);
         EmitSignal(SignalName.Ended);
     }
 
