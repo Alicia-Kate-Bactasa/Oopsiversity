@@ -1,11 +1,10 @@
-[gd_resource type="Resource" script_class="Item" format=3]
+[gd_resource type="Resource" script_class="Item" format=3 uid="uid://dl7wng4rbdh0a"]
 
-[ext_resource type="Script" path="res://scripts/Inventory/Item.cs" id="1_item"]
+[ext_resource type="Script" uid="uid://coeoyarcjfur4" path="res://scripts/Inventory/Item.cs" id="1_item"]
 [ext_resource type="Texture2D" uid="uid://cg0dxb1qn5deo" path="res://assets/tiles/Items_Collectible/Pen.png" id="2_icon"]
 
 [resource]
 script = ExtResource("1_item")
 Id = "dropped_pen"
 DisplayName = "Pen"
-Type = 0
 Icon = ExtResource("2_icon")
