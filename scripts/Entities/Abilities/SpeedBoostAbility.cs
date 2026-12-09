@@ -14,6 +14,7 @@
  * - Connects to: Player.SetSpeedMultiplier(), NoiseEmitter (faster steps = more noise?), HudController (cooldown).
  */
 using Godot;
+using OOPsiversity.Autoload;
 
 namespace OOPsiversity.Entities.Abilities;
 
@@ -53,6 +54,7 @@ public partial class SpeedBoostAbility : Node, ICharacterAbility
         _owner = player;
         _owner.SetSpeedMultiplier(SpeedMultiplier);
         _activeTimeLeft = Duration;
+        SoundManager.Play("ability_speedboost");
         EmitSignal(SignalName.Activated);
     }
 
@@ -75,6 +77,7 @@ public partial class SpeedBoostAbility : Node, ICharacterAbility
         _owner.SetSpeedMultiplier(1f);
         _activeTimeLeft = 0;
         _cooldownLeft = Cooldown;
+        SoundManager.Play(SoundManager.Sfx.AbilityEnd);
         EmitSignal(SignalName.Ended);
     }
 }

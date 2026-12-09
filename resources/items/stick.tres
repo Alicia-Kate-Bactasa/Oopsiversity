@@ -10,3 +10,4 @@ DisplayName = "Stick"
 Type = 3
 Icon = ExtResource("2_icon")
 NoiseLoudness = 20.0
+LandSound = "land_stick"

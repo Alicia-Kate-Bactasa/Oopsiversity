@@ -53,6 +53,7 @@ public partial class PauseMenu : Control
 
     private void Open()
     {
+        SoundManager.Play(SoundManager.Sfx.Pause);
         GetTree().Paused = true;
         Show();
         _panel.PivotOffset = _panel.Size / 2;
@@ -63,6 +64,7 @@ public partial class PauseMenu : Control
 
     private void Resume()
     {
+        SoundManager.Play(SoundManager.Sfx.Pause, -3f);
         Hide();
         GetTree().Paused = false;
     }

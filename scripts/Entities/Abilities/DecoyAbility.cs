@@ -15,6 +15,7 @@
  * - Connects to: scenes/entities/decoy.tscn, Guard.HearNoise(), MapController (YSort parent), HudController (cooldown).
  */
 using Godot;
+using OOPsiversity.Autoload;
 
 namespace OOPsiversity.Entities.Abilities;
 
@@ -55,6 +56,7 @@ public partial class DecoyAbility : Node, ICharacterAbility
 
         SpawnDecoy(player);
         _activeTimeLeft = Duration;
+        SoundManager.Play("ability_decoy");
         EmitSignal(SignalName.Activated);
 
         // Instant ability: the cooldown starts right away.
@@ -81,6 +83,7 @@ public partial class DecoyAbility : Node, ICharacterAbility
     {
         _activeTimeLeft = 0;
         _cooldownLeft = Cooldown;
+        SoundManager.Play(SoundManager.Sfx.AbilityEnd);
         EmitSignal(SignalName.Ended);
     }
 

@@ -13,9 +13,11 @@
  * - [x] Ability slot from Player.Ability every frame: READY (gold, pulsing name), ON, or cooldown with a shrinking shade.
  * - [x] Objective line: next route checkpoints, then the exit portal (GameManager.CheckpointVisited); a borrowed ID goes back to Siomai ni Ki first.
  * - [x] Task checklist with checkboxes and points, refreshed on GameManager.TaskCompleted (the panel flashes).
+ * - [x] Mission card centered with an X; minimized it is a notepad icon top-left (click it, or hold Tab to peek). Remembered across maps.
  * - [x] Hotbar (bottom center): 3 slots, 6 with the backpack, selected slot rises, item name pill (InventorySystem.InventoryChanged).
  * - [x] Panels slide in when the map loads.
  * - [x] Danger vignette (red edges pulse when chased or under 30 s), "TASK DONE +N" toast, throw charge meter (hold E).
+ * - [x] Sounds: task done, checkpoint, guard "?" / "!", last-10-seconds tick, ability ready again (SoundManager).
  * - [x] Adds the pause menu (pause_menu.tscn / PauseMenu.cs) so every map can be paused with Esc.
  *
  * DEPENDENCIES / HANDOFFS:
@@ -194,10 +196,24 @@ public partial class HudController : CanvasLayer
         _throwMeter.AddChild(_throwFill);
     }
 
+    // ── Mission card: centered with an X; closed, it shrinks to a notepad icon top-left. Click the icon to open it again,
+    //    or hold Tab to peek (release to put it away). ──
+
+    private static readonly Vector2 ScreenSize = new(320, 180);
+    private const string MissionIconPath = "res://assets/tiles/Items_Collectible/Clipboard.png";
+
+    private Button _missionIcon;
+    private bool _missionOpen = true;
+    private bool _tabPeek;    // opened by holding Tab: closes again on release
+    private bool _tabCloses;  // Tab pressed while the card was already open: release closes it
+    private Tween _missionTween;
+
     private void BuildMissionPanel()
     {
-        _missionPanel = new PanelContainer { Position = new Vector2(4, 4), CustomMinimumSize = new Vector2(118, 0), ClipContents = true, MouseFilter = Control.MouseFilterEnum.Ignore };
-        _missionPanel.AddThemeStyleboxOverride("panel", UiKit.Pixel("hud_panel", new Color(0.08f, 0.06f, 0.12f, 0.82f), new Color(0.8f, 0.75f, 0.62f)));
+        _missionPanel = new PanelContainer { CustomMinimumSize = new Vector2(118, 0), ClipContents = true, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _missionPanel.AddThemeStyleboxOverride("panel", UiKit.Pixel("hud_panel", new Color(0.08f, 0.06f, 0.12f, 0.9f), new Color(0.8f, 0.75f, 0.62f)));
+        _missionPanel.ZIndex = 5; // above the timer and the hotbar
+        _missionPanel.Resized += CenterMissionPanel;
         _root.AddChild(_missionPanel);
 
         var margin = new MarginContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -210,6 +226,13 @@ public partial class HudController : CanvasLayer
         var column = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         column.AddThemeConstantOverride("separation", 1);
         margin.AddChild(column);
+
+        var header = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        var title = HudText("MISSION", Gold);
+        title.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        header.AddChild(title);
+        header.AddChild(BuildCloseButton());
+        column.AddChild(header);
 
         _violationLabel = HudText("", Pink);
         _violationLabel.CustomMinimumSize = new Vector2(106, 0);
@@ -226,6 +249,130 @@ public partial class HudController : CanvasLayer
         _checklist = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         _checklist.AddThemeConstantOverride("separation", 0);
         column.AddChild(_checklist);
+
+        column.AddChild(HudText("X or Tab: hide", new Color(Cream, 0.5f), HorizontalAlignment.Center));
+
+        BuildMissionIcon();
+        bool open = !(GetNodeOrNull<GameManager>("/root/GameManager")?.MissionCardMinimized ?? false);
+        _missionOpen = open;
+        _missionPanel.Visible = open;
+        _missionIcon.Visible = !open;
+    }
+
+    private Button BuildCloseButton()
+    {
+        var close = new Button
+        {
+            CustomMinimumSize = new Vector2(12, 12),
+            SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
+            FocusMode = Control.FocusModeEnum.None, // keep Tab free for the peek
+            MouseDefaultCursorShape = Control.CursorShape.PointingHand,
+        };
+        close.AddThemeStyleboxOverride("normal", UiKit.Pixel("hud_alarm", new Color(0.36f, 0.06f, 0.12f), Red));
+        close.AddThemeStyleboxOverride("hover", UiKit.Pixel("hud_gold", new Color(0.32f, 0.26f, 0.06f), Gold));
+        close.AddThemeStyleboxOverride("pressed", UiKit.Pixel("hud_gold", new Color(0.32f, 0.26f, 0.06f), Gold));
+        close.AddChild(UiKit.FillCentered(UiKit.Text("x", 8, Colors.White, HorizontalAlignment.Center)));
+        close.Pressed += () => SetMissionOpen(false, remember: true);
+        return close;
+    }
+
+    /// <summary>Top-left notepad button shown while the card is minimized, with a Tab key cap.</summary>
+    private void BuildMissionIcon()
+    {
+        _missionIcon = new Button
+        {
+            Position = new Vector2(4, 4),
+            Size = new Vector2(42, 20),
+            FocusMode = Control.FocusModeEnum.None,
+            MouseDefaultCursorShape = Control.CursorShape.PointingHand,
+        };
+        _missionIcon.PivotOffset = _missionIcon.Size / 2;
+        _missionIcon.AddThemeStyleboxOverride("normal", UiKit.Pixel("hud_panel", new Color(0.08f, 0.06f, 0.12f, 0.82f), new Color(0.8f, 0.75f, 0.62f)));
+        _missionIcon.AddThemeStyleboxOverride("hover", UiKit.Pixel("hud_gold", new Color(0.32f, 0.26f, 0.06f), Gold));
+        _missionIcon.AddThemeStyleboxOverride("pressed", UiKit.Pixel("hud_gold", new Color(0.32f, 0.26f, 0.06f), Gold));
+        _missionIcon.AddChild(new TextureRect
+        {
+            Texture = GD.Load<Texture2D>(MissionIconPath),
+            Position = new Vector2(2, 2),
+            Size = new Vector2(16, 16),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.Scale,
+            TextureFilter = CanvasItem.TextureFilterEnum.Linear, // halves the 32x32 art cleanly
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+        });
+        var key = AddPanel(_missionIcon, "hud_key_gold", new Vector2(19, 4), new Vector2(20, 12), Gold, UiKit.Ink);
+        key.AddChild(UiKit.FillCentered(UiKit.Text("Tab", 8, new Color(0.1f, 0.07f, 0.15f), HorizontalAlignment.Center)));
+        _missionIcon.Pressed += () => SetMissionOpen(true, remember: true);
+        _root.AddChild(_missionIcon);
+    }
+
+    private void CenterMissionPanel()
+    {
+        // Centered, but kept below the timer plaque (bottom at y 33) when there is room.
+        float x = Mathf.Round((ScreenSize.X - _missionPanel.Size.X) / 2f);
+        float y = Mathf.Round((ScreenSize.Y - _missionPanel.Size.Y) / 2f);
+        y = Mathf.Max(4f, Mathf.Min(Mathf.Max(y, 36f), ScreenSize.Y - 4f - _missionPanel.Size.Y));
+        _missionPanel.Position = new Vector2(x, y);
+        _missionPanel.PivotOffset = _missionPanel.Size / 2f;
+    }
+
+    /// <summary>Opens or minimizes the card. remember = the player chose it (X / icon / Tab tap), so it carries to the next map.</summary>
+    private void SetMissionOpen(bool open, bool remember)
+    {
+        if (remember)
+            _gameManager?.SetMissionCardMinimized(!open);
+        if (open == _missionOpen)
+            return;
+        _missionOpen = open;
+        SoundManager.Play(SoundManager.Sfx.Paper);
+
+        _missionTween?.Kill();
+        _missionTween = CreateTween().SetParallel();
+        if (open)
+        {
+            _missionIcon.Hide();
+            _missionPanel.Show();
+            _missionPanel.Scale = new Vector2(0.85f, 0.85f);
+            _missionPanel.Modulate = new Color(1, 1, 1, 0);
+            _missionTween.TweenProperty(_missionPanel, "scale", Vector2.One, 0.16f).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+            _missionTween.TweenProperty(_missionPanel, "modulate", Colors.White, 0.1f);
+        }
+        else
+        {
+            _missionTween.TweenProperty(_missionPanel, "scale", new Vector2(0.85f, 0.85f), 0.1f);
+            _missionTween.TweenProperty(_missionPanel, "modulate", new Color(1, 1, 1, 0), 0.1f);
+            _missionTween.Chain().TweenCallback(Callable.From(_missionPanel.Hide));
+            _missionIcon.Show();
+            _missionIcon.Scale = new Vector2(1.25f, 1.25f);
+            _missionTween.TweenProperty(_missionIcon, "scale", Vector2.One, 0.2f).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+        }
+    }
+
+    /// <summary>Hold Tab: peek at the card, release to put it away. Tab while it is open (and released): minimize.</summary>
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (@event is not InputEventKey key || key.Echo || (key.PhysicalKeycode != Key.Tab && key.Keycode != Key.Tab))
+            return;
+        GetViewport().SetInputAsHandled();
+
+        if (key.Pressed)
+        {
+            if (!_missionOpen)
+            {
+                _tabPeek = true;
+                SetMissionOpen(true, remember: false);
+            }
+            else
+            {
+                _tabCloses = true;
+            }
+            return;
+        }
+
+        if (_tabPeek || _tabCloses)
+            SetMissionOpen(false, remember: _tabCloses);
+        _tabPeek = false;
+        _tabCloses = false;
     }
 
     private static Label HudText(string text, Color color, HorizontalAlignment align = HorizontalAlignment.Left)
@@ -323,7 +470,7 @@ public partial class HudController : CanvasLayer
     {
         (Control node, Vector2 offset)[] moves =
         {
-            (_missionPanel, new Vector2(-150, 0)),
+            (_missionIcon, new Vector2(-60, 0)),
             (_timerPlaque, new Vector2(0, -40)),
             (_abilityPanel, new Vector2(100, 0)),
             (_staminaBack, new Vector2(0, 30)),
@@ -377,6 +524,8 @@ public partial class HudController : CanvasLayer
         AbilityState state = ability.IsActive ? AbilityState.Active : ability.CooldownRemaining > 0 ? AbilityState.Cooling : AbilityState.Ready;
         if (state != _abilityState)
         {
+            if (state == AbilityState.Ready && _abilityState == AbilityState.Cooling)
+                SoundManager.Play(SoundManager.Sfx.AbilityReady);
             _abilityState = state;
             switch (state)
             {
@@ -499,12 +648,27 @@ public partial class HudController : CanvasLayer
 
     // ── Updates ──
 
+    // Clock tick for each of the last 10 seconds.
+    private int _lastTickSecond = -1;
+
+    private void TickLastSeconds(double secondsRemaining)
+    {
+        int second = Mathf.CeilToInt(secondsRemaining);
+        if (second == _lastTickSecond)
+            return;
+        bool counting = _lastTickSecond >= 0;
+        _lastTickSecond = second;
+        if (counting && second <= 10 && second > 0 && _gameManager is { IsRunActive: true })
+            SoundManager.Play(SoundManager.Sfx.TimerTick, second <= 5 ? 0f : -4f);
+    }
+
     public void UpdateTimer(double secondsRemaining)
     {
         if (_timerLabel == null)
             return;
 
         _timerLabel.Text = GameManager.FormatTime(secondsRemaining);
+        TickLastSeconds(secondsRemaining);
         if (_clockLabel != null && _gameManager != null)
             _clockLabel.Text = GameManager.FormatClock(_gameManager.ClockHours, 5);
 
@@ -558,6 +722,8 @@ public partial class HudController : CanvasLayer
 
         if (highest == _shownAlert)
             return;
+        if (highest > _shownAlert)
+            SoundManager.Play(highest == AlertState.Chasing ? SoundManager.Sfx.GuardAlert : SoundManager.Sfx.GuardSuspicious);
         _shownAlert = highest;
         UpdateDanger();
 
@@ -589,7 +755,11 @@ public partial class HudController : CanvasLayer
         _violationLabel.Modulate = _violations.IsCured ? Green : Colors.White;
     }
 
-    private void OnCheckpointVisited(Checkpoint checkpoint) => UpdateObjective();
+    private void OnCheckpointVisited(Checkpoint checkpoint)
+    {
+        SoundManager.Play(SoundManager.Sfx.Checkpoint);
+        UpdateObjective();
+    }
 
     private void OnTasksChanged()
     {
@@ -599,6 +769,7 @@ public partial class HudController : CanvasLayer
 
     private void OnTaskCompleted(string taskId)
     {
+        SoundManager.Play(SoundManager.Sfx.TaskDone);
         UpdateObjective();
         UpdateChecklist();
 
@@ -606,7 +777,16 @@ public partial class HudController : CanvasLayer
             if (task.Id == taskId)
                 ShowToast($"TASK DONE  +{task.Points}");
 
-        // A quick gold flash on the mission panel.
+        // A quick gold flash on the mission card, or a bounce of its icon while it is minimized.
+        if (!_missionOpen)
+        {
+            _missionIcon.Modulate = new Color(1.5f, 1.4f, 1f);
+            _missionIcon.Scale = new Vector2(1.3f, 1.3f);
+            var bounce = CreateTween().SetParallel();
+            bounce.TweenProperty(_missionIcon, "modulate", Colors.White, 0.5f);
+            bounce.TweenProperty(_missionIcon, "scale", Vector2.One, 0.4f).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+            return;
+        }
         _missionPanel.Modulate = new Color(1.5f, 1.4f, 1f);
         CreateTween().TweenProperty(_missionPanel, "modulate", Colors.White, 0.4f);
     }

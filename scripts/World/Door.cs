@@ -15,6 +15,7 @@
  * - Use SceneTransition instead when the destination is a different map.
  */
 using Godot;
+using OOPsiversity.Autoload;
 using OOPsiversity.Core;
 using OOPsiversity.Entities;
 
@@ -44,6 +45,7 @@ public partial class Door : Area2D, IInteractable
         if (target == null)
             return;
 
+        SoundManager.Play(SoundManager.Sfx.Door);
         player.GlobalPosition = target.GlobalPosition;
 
         // Snap the camera instead of sliding across the map.

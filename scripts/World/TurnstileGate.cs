@@ -103,11 +103,13 @@ public partial class TurnstileGate : Area2D, IInteractable
         var violation = GetNode<ViolationManager>("/root/ViolationManager").ActiveViolation;
         if (violation != null && !violation.CanTapGate)
         {
+            SoundManager.Play(SoundManager.Sfx.Denied);
             string who = GetNode<GameManager>("/root/GameManager").SelectedCharacter.ToString();
             DialogueBox.Get(this).ShowLines(who, new[] { "*taps empty pocket* ...Right. No ID, no entry. Maybe someone outside can help." });
             return;
         }
 
+        SoundManager.Play(SoundManager.Sfx.Beep); // ID tap accepted
         _player = player;
         _lane = NearestLane(ToLocal(player.GlobalPosition).X);
         _tapSide = Mathf.Sign(ToLocal(player.GlobalPosition).Y - BarrierCenterY);

@@ -78,13 +78,16 @@ public partial class BackpackSpot : Area2D, IInteractable
         var inventory = player.Inventory;
         bool hasBackpackHere = _key != null && _gameManager.Inventory.HasBackpackAt(_key);
 
+        SoundManager.Play(SoundManager.Sfx.Search);
         string line;
         if (TryTakeCure(player, out string cureLine))
         {
             line = cureLine;
+            SoundManager.Play(SoundManager.Sfx.Equip);
         }
         else if (hasBackpackHere && inventory != null && !inventory.HasBag)
         {
+            SoundManager.Play(SoundManager.Sfx.BackpackFound);
             inventory.UnlockBag();
             line = "A backpack! Now I can carry 3 more things.";
         }

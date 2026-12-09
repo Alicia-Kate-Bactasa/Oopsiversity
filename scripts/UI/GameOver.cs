@@ -34,6 +34,7 @@ public partial class GameOver : Control
         var violation = GetNode<ViolationManager>("/root/ViolationManager").ActiveViolation;
 
         string reason = string.IsNullOrEmpty(gameManager.LastFailReason) ? "Caught by a guard" : gameManager.LastFailReason;
+        SoundManager.Play(SoundManager.Sfx.Caught); // also plays for time running out
 
         var title = GetNodeOrNull<Label>("%TitleLabel");
         if (title != null)

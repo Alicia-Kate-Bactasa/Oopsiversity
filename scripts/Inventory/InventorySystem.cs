@@ -59,6 +59,7 @@ public partial class InventorySystem : Node
             && (wheel.ButtonIndex == MouseButton.WheelDown || wheel.ButtonIndex == MouseButton.WheelUp))
         {
             Data.SelectNext(wheel.ButtonIndex == MouseButton.WheelDown ? 1 : -1);
+            SoundManager.Play(SoundManager.Sfx.Select);
             EmitSignal(SignalName.InventoryChanged);
             GetViewport().SetInputAsHandled();
             return;
@@ -98,6 +99,8 @@ public partial class InventorySystem : Node
     {
         if (index >= SlotCount)
             return;
+        if (index != Data.Selected)
+            SoundManager.Play(SoundManager.Sfx.Select);
         Data.Select(index);
         EmitSignal(SignalName.InventoryChanged);
     }
@@ -111,6 +114,7 @@ public partial class InventorySystem : Node
         Item item = Data.RemoveSelected();
         Changed();
         SpawnOnFloor(item, player.GlobalPosition, player.GlobalPosition);
+        SoundManager.Play(item.LandSound, -4f, 0.1f);
     }
 
     /// <summary>Hold-E throw: the selected item flies toward direction * distance, stopping at walls. Noisy items alert nearby guards.</summary>
@@ -128,6 +132,7 @@ public partial class InventorySystem : Node
         if (hit.Count > 0)
             to = (Vector2)hit["position"] - direction.Normalized() * 6f;
 
+        SoundManager.Play(SoundManager.Sfx.Throw, 0f, 0.1f);
         Item item = Data.RemoveSelected();
         Changed();
         SpawnOnFloor(item, from, to);
@@ -165,6 +170,7 @@ public partial class InventorySystem : Node
         tween.TweenCallback(Callable.From(() =>
         {
             pickup.SetFlying(false);
+            SoundManager.PlayAt(item.LandSound, pickup, to);
             if (item.MakesNoise)
                 AlertGuards(to, item);
         }));

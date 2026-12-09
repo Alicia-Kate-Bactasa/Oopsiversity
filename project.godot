@@ -20,6 +20,7 @@ config/icon="res://icon.svg"
 GameManager="*res://scripts/Autoload/GameManager.cs"
 ViolationManager="*res://scripts/Autoload/ViolationManager.cs"
 SaveManager="*res://scripts/Autoload/SaveManager.cs"
+SoundManager="*res://scripts/Autoload/SoundManager.cs"
 
 [display]
 

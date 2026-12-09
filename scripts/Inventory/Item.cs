@@ -9,6 +9,7 @@
  * - [x] Use(Player): Cure -> ViolationManager.CureViolation(Id); Throwable -> spawn Distraction; Bonus -> pull-up.
  * - [ ] Keep item behavior here so InventorySystem never switches on ItemType.
  * - [x] NoiseLoudness / NoiseRadius: any item can be thrown (hold E); only noisy ones (can, stick) make guards look.
+ * - [x] LandSound: each item picks its own landing sound (can clanks, stick clacks, the rest thud).
  *
  * DEPENDENCIES / HANDOFFS:
  * - Connects to: InventorySystem (stores), Task.cs (RequiredItem), ViolationManager (cure), GameManager.ApplyPullUp (bonus), Distraction.cs (throwables), HudController (Icon).
@@ -42,6 +43,9 @@ public partial class Item : Resource
 
     /// <summary>Guards within this many pixels of the landing spot hear it.</summary>
     [Export] public float NoiseRadius { get; set; } = 128f;
+
+    /// <summary>Sound when the item hits the floor after a throw or drop (assets/audio/sfx/&lt;name&gt;.wav): "land_can", "land_stick"...</summary>
+    [Export] public string LandSound { get; set; } = "land_soft";
 
     public bool MakesNoise => NoiseLoudness > 0f;
 
