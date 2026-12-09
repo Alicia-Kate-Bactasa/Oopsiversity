@@ -339,7 +339,7 @@ BreakActivity = "takes a snack break"
 
 [node name="StudentCrowd" type="Node2D" parent="YSort"]
 script = ExtResource("ambient_crowd")
-Count = 10
+Count = 32
 
 [node name="Npcs" type="Node2D" parent="YSort" unique_id=1010199983]
 y_sort_enabled = true

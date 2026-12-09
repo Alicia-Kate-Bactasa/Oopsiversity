@@ -335,7 +335,7 @@ BreakActivity = "steps into the lab for coffee"
 
 [node name="StudentCrowd" type="Node2D" parent="YSort"]
 script = ExtResource("ambient_crowd")
-Count = 6
+Count = 16
 
 [node name="Npcs" type="Node2D" parent="YSort" unique_id=794619504]
 y_sort_enabled = true

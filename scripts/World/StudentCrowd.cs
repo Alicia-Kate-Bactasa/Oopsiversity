@@ -13,7 +13,7 @@
  *
  * DEPENDENCIES / HANDOFFS:
  * - Place ONE node with this script under the map's YSort. Students are added as siblings so they y-sort with the Player.
- * - Needs assets/sprites/students/s1..s8_idle.png (96x32, 3 frames). Open the project in the Godot editor once so they import.
+ * - Needs assets/sprites/students/s1..s12_idle.png (96x32, 3 frames). Open the project in the Godot editor once so they import.
  * - Reads TileLayers/Floor, TileLayers/Walls and SpawnPoints of the map; queries the physics space for anything solid.
  */
 using System.Collections.Generic;
@@ -24,12 +24,15 @@ namespace OOPsiversity.World;
 public partial class StudentCrowd : Node2D
 {
     private const string SheetFolder = "res://assets/sprites/students";
-    private const int VariantCount = 8;
+    private const int VariantCount = 12;
     private const int FrameSize = 32;
 
-    [Export] public int Count { get; set; } = 8;
+    /// <summary>Total students to place (groups count toward it).</summary>
+    [Export] public int Count { get; set; } = 20;
+    /// <summary>Chance that a spot becomes a small group (2-4 students facing each other) instead of a loner.</summary>
+    [Export] public float GroupChance { get; set; } = 0.6f;
     /// <summary>Minimum distance between two students (pairs chatting are placed closer on purpose).</summary>
-    [Export] public float Spacing { get; set; } = 40f;
+    [Export] public float Spacing { get; set; } = 44f;
     /// <summary>Clear space needed around a student (bigger than the 12x6 foot box, keeps them out of tight corridors and lanes).</summary>
     [Export] public Vector2 Clearance { get; set; } = new Vector2(28, 20);
     [Export] public float KeepAwayFromPlayer { get; set; } = 72f;
@@ -80,30 +83,35 @@ public partial class StudentCrowd : Node2D
 
         int placed = 0;
         int attempts = 0;
-        while (placed < Count && attempts < 600)
+        while (placed < Count && attempts < 1500)
         {
             attempts++;
             var cell = new Vector2I(rng.RandiRange(used.Position.X, used.End.X - 1), rng.RandiRange(used.Position.Y, used.End.Y - 1));
             Vector2 pos = floor.ToGlobal(floor.MapToLocal(cell)) + new Vector2(rng.RandiRange(-4, 4), rng.RandiRange(-4, 4));
-            // The first half of the attempts also avoid decoration tiles; if the map is crowded with decor, that rule is relaxed.
-            bool strict = attempts < 300;
+            // The first part of the attempts also avoid decoration tiles; if the map is crowded with decor, that rule is relaxed.
+            bool strict = attempts < 750;
             if (!IsGoodSpot(pos, floor, walls, decor, avoid, strict))
                 continue;
 
-            Spawn(pos, rng);
+            Spawn(pos, rng, flip: false);
             placed++;
 
-            // Sometimes a second student stands close by, as if chatting.
-            if (placed < Count && rng.Randf() < 0.4f)
+            // Often a small group stands together: 1-3 more students around the first, turned toward the middle.
+            if (rng.Randf() < GroupChance)
             {
-                for (int tries = 0; tries < 8; tries++)
+                int extra = rng.RandiRange(1, 3);
+                for (int k = 0; k < extra && placed < Count; k++)
                 {
-                    Vector2 buddy = pos + new Vector2(rng.RandiRange(0, 1) == 0 ? -1 : 1, 0) * rng.RandfRange(17f, 22f);
-                    if (IsGoodSpot(buddy, floor, walls, decor, avoid, strict, spacing: 14f))
+                    for (int tries = 0; tries < 10; tries++)
                     {
-                        Spawn(buddy, rng);
-                        placed++;
-                        break;
+                        float angle = rng.RandfRange(0f, Mathf.Tau);
+                        Vector2 buddy = pos + new Vector2(Mathf.Cos(angle) * rng.RandfRange(17f, 24f), Mathf.Sin(angle) * rng.RandfRange(10f, 16f));
+                        if (IsGoodSpot(buddy, floor, walls, decor, avoid, strict, spacing: 15f))
+                        {
+                            Spawn(buddy, rng, flip: buddy.X > pos.X);
+                            placed++;
+                            break;
+                        }
                     }
                 }
             }
@@ -164,7 +172,7 @@ public partial class StudentCrowd : Node2D
         return GetWorld2D().DirectSpaceState.IntersectShape(query, 1).Count == 0;
     }
 
-    private void Spawn(Vector2 pos, RandomNumberGenerator rng)
+    private void Spawn(Vector2 pos, RandomNumberGenerator rng, bool flip)
     {
         _placed.Add(pos);
         var sprite = new AnimatedSprite2D
@@ -174,6 +182,7 @@ public partial class StudentCrowd : Node2D
             Animation = "idle",
             Offset = new Vector2(0, -13),
             GlobalPosition = pos,
+            FlipH = flip || rng.Randf() < 0.3f,
             SpeedScale = rng.RandfRange(0.75f, 1.25f),
         };
         sprite.AddToGroup("ambient_students");
