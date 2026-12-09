@@ -1,5 +1,6 @@
 [gd_scene format=4 uid="uid://kgkl2bavy43e"]
 
+[ext_resource type="Script" path="res://scripts/World/StudentCrowd.cs" id="ambient_crowd"]
 [ext_resource type="Script" uid="uid://xber8attayns" path="res://scripts/World/MapController.cs" id="1_script"]
 [ext_resource type="TileSet" uid="uid://djgwyk3y1yxmr" path="res://resources/tilesets/campus_tileset.tres" id="2_tiles"]
 [ext_resource type="PackedScene" uid="uid://fkpbs2umjyaw" path="res://scenes/entities/player.tscn" id="3_player"]
@@ -335,6 +336,10 @@ PatrolPath = NodePath("../CanteenRoute")
 BreakHour = 13.0
 BreakExitPath = NodePath("../CanteenGuardBreak")
 BreakActivity = "takes a snack break"
+
+[node name="StudentCrowd" type="Node2D" parent="YSort"]
+script = ExtResource("ambient_crowd")
+Count = 10
 
 [node name="Npcs" type="Node2D" parent="YSort" unique_id=1010199983]
 y_sort_enabled = true
