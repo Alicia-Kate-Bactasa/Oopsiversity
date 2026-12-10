@@ -169,7 +169,6 @@ Web export is not available for Godot 4 C# projects, which is why the site hosts
 
 ### Ownership map
 
-Work is split by area. Search for `TODO: [Member N]` in the code to find yours.
 
 | Member | Area | Files |
 | :--- | :--- | :--- |
